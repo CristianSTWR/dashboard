@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import logo from "./assets/logo.png";
 import Dashboard from "./pages/dashboard";
 import API from "./config/api";
+import Menu from "./components/Menu";
 
 function RutaProtegida() {
     const [usuario, setUsuario] = useState(null);
@@ -14,32 +15,19 @@ function RutaProtegida() {
 
         const verificarSesion = async () => {
             try {
-                console.log("VERIFICANDO SESIÓN...");
-                console.log("API:", API);
-
                 const response = await fetch(`${API}/auth/me`, {
                     method: "GET",
                     credentials: "include"
                 });
 
-                console.log("ESTADO AUTH:", response.status);
-
                 if (!response.ok) {
-                    const error = await response.text();
-                    console.error("ERROR AUTH:", error);
-
                     if (activo) setUsuario(null);
                     return;
                 }
 
                 const data = await response.json();
 
-                console.log("RESPUESTA AUTH:", data);
-                console.log("USUARIO RECIBIDO:", data.usuario);
-
                 if (!data.usuario) {
-                    console.error("LA API NO DEVOLVIÓ UN USUARIO");
-
                     if (activo) setUsuario(null);
                     return;
                 }
@@ -51,8 +39,6 @@ function RutaProtegida() {
                         "usuario",
                         JSON.stringify(data.usuario)
                     );
-
-                    console.log("SESIÓN VALIDADA CORRECTAMENTE");
                 }
 
             } catch (error) {
@@ -61,10 +47,7 @@ function RutaProtegida() {
                 if (activo) setUsuario(null);
 
             } finally {
-                if (activo) {
-                    setCargando(false);
-                    console.log("VERIFICACIÓN DE SESIÓN FINALIZADA");
-                }
+                if (activo) setCargando(false);
             }
         };
 
@@ -93,7 +76,12 @@ function RutaProtegida() {
         return null;
     }
 
-    return <Outlet />;
+    return (
+        <>
+            <Menu />
+            <Outlet />
+        </>
+    );
 }
 
 function App() {

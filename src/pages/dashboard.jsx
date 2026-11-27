@@ -1,11 +1,16 @@
 import useEmpresa from "../hooks/useEmpresa";
+import Loader from "../components/Loader";
 
-function Dashboard() {
+export default function Dashboard() {
     const { empresa, cargando } = useEmpresa();
 
-    if (cargando) return null;
+    if (cargando) {
+        return <Loader texto="Cargando empresa..." pantallaCompleta />;
+    }
 
-    if (!empresa) return <p>No se pudieron cargar los datos de la empresa.</p>;
+    if (!empresa) {
+        return <p>No se pudieron cargar los datos de la empresa.</p>;
+    }
 
     return (
         <div>
@@ -16,5 +21,3 @@ function Dashboard() {
         </div>
     );
 }
-
-export default Dashboard;

@@ -1,0 +1,41 @@
+
+.loader-general {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px;
+}
+
+.loader-completo {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: var(--background, #152530);
+}
+
+.loader-logo {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+    animation: loaderPulse 1.4s ease-in-out infinite;
+}
+
+.loader-general p {
+    margin: 0;
+    color: var(--text-secondary, #aaa);
+    font-size: 0.9rem;
+}
+
+@keyframes loaderPulse {
+    0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.94);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
