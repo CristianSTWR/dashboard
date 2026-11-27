@@ -183,9 +183,9 @@ export default function Inventario() {
         setPagina(nuevaPagina);
     };
 
-    if (cargando && productos.length === 0) {
+    /* if (cargando && productos.length === 0) {
         return <Loader texto="Cargando inventario..." pantallaCompleta />;
-    }
+    } */
 
     return (
         <div className="inventario-web">
