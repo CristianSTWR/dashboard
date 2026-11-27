@@ -1,7 +1,7 @@
 
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
-
+import logo from "./assets/logo.png";
 import Dashboard from "./pages/dashboard";
 import API from "./config/api";
 
@@ -76,7 +76,11 @@ function RutaProtegida() {
     }, []);
 
     if (cargando) {
-        return <p>Verificando sesión...</p>;
+        return (
+            <div className="pantalla-cargando">
+                <img src={logo} alt="FactuPlus" className="loader-logo" />
+            </div>
+        );
     }
 
     if (!usuario) {
