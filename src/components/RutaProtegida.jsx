@@ -13,20 +13,7 @@ export default function RutaProtegida({ children }) {
                     credentials: "include"
                 });
 
-                console.log("ESTADO AUTH:", response.status);
-
-                const data = await response.json().catch(() => ({}));
-
-                console.log("RESPUESTA AUTH:", data);
-
-                if (!response.ok) {
-                    if (activo) setUsuario(null);
-                    return;
-                }
-
-                if (activo) {
-                    setUsuario(data.usuario);
-                }
+                setEstado(response.ok ? "autorizado" : "no_autorizado");
             } catch {
                 setEstado("no_autorizado");
             }

@@ -14,17 +14,35 @@ function RutaProtegida() {
 
         const verificarSesion = async () => {
             try {
+                console.log("VERIFICANDO SESIÓN...");
+                console.log("API:", API);
+
                 const response = await fetch(`${API}/auth/me`, {
                     method: "GET",
                     credentials: "include"
                 });
 
+                console.log("ESTADO AUTH:", response.status);
+
                 if (!response.ok) {
+                    const error = await response.text();
+                    console.error("ERROR AUTH:", error);
+
                     if (activo) setUsuario(null);
                     return;
                 }
 
                 const data = await response.json();
+
+                console.log("RESPUESTA AUTH:", data);
+                console.log("USUARIO RECIBIDO:", data.usuario);
+
+                if (!data.usuario) {
+                    console.error("LA API NO DEVOLVIÓ UN USUARIO");
+
+                    if (activo) setUsuario(null);
+                    return;
+                }
 
                 if (activo) {
                     setUsuario(data.usuario);
@@ -33,13 +51,20 @@ function RutaProtegida() {
                         "usuario",
                         JSON.stringify(data.usuario)
                     );
+
+                    console.log("SESIÓN VALIDADA CORRECTAMENTE");
                 }
+
             } catch (error) {
                 console.error("ERROR VERIFICANDO SESIÓN:", error);
 
                 if (activo) setUsuario(null);
+
             } finally {
-                if (activo) setCargando(false);
+                if (activo) {
+                    setCargando(false);
+                    console.log("VERIFICACIÓN DE SESIÓN FINALIZADA");
+                }
             }
         };
 
