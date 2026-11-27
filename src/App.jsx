@@ -2,9 +2,11 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import logo from "./assets/logo.png";
-import Dashboard from "./pages/dashboard";
 import API from "./config/api";
-import Menu from "./components/Menu";
+
+import DashboardLayout from "./layouts/DashboardLayout";
+import Dashboard from "./pages/dashboard";
+import Inventario from "./pages/inventario";
 
 function RutaProtegida() {
     const [usuario, setUsuario] = useState(null);
@@ -76,12 +78,7 @@ function RutaProtegida() {
         return null;
     }
 
-    return (
-        <>
-            <Menu />
-            <Outlet />
-        </>
-    );
+    return <Outlet />;
 }
 
 function App() {
@@ -89,8 +86,11 @@ function App() {
         <BrowserRouter>
             <Routes>
                 <Route element={<RutaProtegida />}>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route element={<DashboardLayout />}>
+                        <Route path="/" element={<Dashboard />} />
+                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/inventario" element={<Inventario />} />
+                    </Route>
                 </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,542 @@
+
+import { useCallback, useEffect, useState } from "react";
+import {
+    Search,
+    RefreshCw,
+    Package,
+    Plus,
+    ChevronLeft,
+    ChevronRight,
+    MoreVertical,
+    X
+} from "lucide-react";
+
+import API from "../config/api";
+import Loader from "../components/Loader";
+import "../styles/inventario.css";
+
+const formatoMoneda = (valor) =>
+    new Intl.NumberFormat("es-DO", {
+        style: "currency",
+        currency: "DOP",
+        minimumFractionDigits: 2
+    }).format(Number(valor || 0));
+
+const formatoStock = (producto) => {
+    const cantidad = Number(producto.stock || 0);
+
+    return new Intl.NumberFormat("es-DO", {
+        maximumFractionDigits: producto.permitir_decimal ? 3 : 0
+    }).format(cantidad);
+};
+
+export default function Inventario() {
+    const [productos, setProductos] = useState([]);
+    const [unidades, setUnidades] = useState([]);
+
+    const [busqueda, setBusqueda] = useState("");
+    const [busquedaAplicada, setBusquedaAplicada] = useState("");
+
+    const [stock, setStock] = useState("Todos");
+    const [itbis, setItbis] = useState("Todos");
+    const [unidadFiltro, setUnidadFiltro] = useState("");
+    const [ordenar, setOrdenar] = useState("reciente");
+
+    const [pagina, setPagina] = useState(1);
+    const [porPagina, setPorPagina] = useState(25);
+
+    const [totalProductos, setTotalProductos] = useState(0);
+    const [totalPaginas, setTotalPaginas] = useState(0);
+
+    const [cargando, setCargando] = useState(true);
+    const [cargandoUnidades, setCargandoUnidades] = useState(true);
+    const [error, setError] = useState("");
+
+    const [seleccionados, setSeleccionados] = useState([]);
+    const [menuAbierto, setMenuAbierto] = useState(null);
+
+    const obtenerUnidades = useCallback(async () => {
+        try {
+            const response = await fetch(`${API}/unidades-medida`, {
+                method: "GET",
+                credentials: "include"
+            });
+
+            if (!response.ok) {
+                throw new Error("No se pudieron obtener las unidades");
+            }
+
+            const data = await response.json();
+            setUnidades(data.unidades || []);
+
+        } catch (error) {
+            console.error("ERROR OBTENIENDO UNIDADES:", error);
+        } finally {
+            setCargandoUnidades(false);
+        }
+    }, []);
+
+    const cargarProductos = useCallback(async () => {
+        setCargando(true);
+        setError("");
+
+        try {
+            const parametros = new URLSearchParams({
+                pagina: String(pagina),
+                por_pagina: String(porPagina),
+                busqueda: busquedaAplicada,
+                stock,
+                itbis,
+                ordenar
+            });
+
+            if (unidadFiltro) {
+                parametros.set("unidad_id", unidadFiltro);
+            }
+
+            const response = await fetch(
+                `${API}/productos?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudo cargar el inventario"
+                );
+            }
+
+            setProductos(data.productos || []);
+            setTotalProductos(data.paginacion?.total || 0);
+            setTotalPaginas(data.paginacion?.total_paginas || 0);
+
+            setSeleccionados([]);
+
+        } catch (error) {
+            console.error("ERROR CARGANDO INVENTARIO:", error);
+            setError(error.message);
+            setProductos([]);
+        } finally {
+            setCargando(false);
+        }
+    }, [
+        pagina,
+        porPagina,
+        busquedaAplicada,
+        stock,
+        itbis,
+        ordenar,
+        unidadFiltro
+    ]);
+
+    useEffect(() => {
+        obtenerUnidades();
+    }, [obtenerUnidades]);
+
+    useEffect(() => {
+        cargarProductos();
+    }, [cargarProductos]);
+
+    useEffect(() => {
+        const temporizador = setTimeout(() => {
+            if (busqueda !== busquedaAplicada) {
+                setPagina(1);
+                setBusquedaAplicada(busqueda);
+            }
+        }, 350);
+
+        return () => clearTimeout(temporizador);
+    }, [busqueda, busquedaAplicada]);
+
+    const cambiarFiltro = (setter, valor) => {
+        setter(valor);
+        setPagina(1);
+    };
+
+    const actualizar = () => {
+        cargarProductos();
+        obtenerUnidades();
+    };
+
+    const toggleSeleccion = (id) => {
+        setSeleccionados((actuales) =>
+            actuales.includes(id)
+                ? actuales.filter((item) => item !== id)
+                : [...actuales, id]
+        );
+    };
+
+    const seleccionarTodos = () => {
+        if (seleccionados.length === productos.length) {
+            setSeleccionados([]);
+        } else {
+            setSeleccionados(productos.map((producto) => producto.id));
+        }
+    };
+
+    const irAPagina = (nuevaPagina) => {
+        if (nuevaPagina < 1 || nuevaPagina > totalPaginas) return;
+        setPagina(nuevaPagina);
+    };
+
+    if (cargando && productos.length === 0) {
+        return <Loader texto="Cargando inventario..." pantallaCompleta />;
+    }
+
+    return (
+        <div className="inventario-web">
+
+            <div className="inventario-titulo">
+                <div>
+                    <h1>Inventario</h1>
+                    <p>Administra tus productos y existencias.</p>
+                </div>
+
+                <button
+                    className="inventario-actualizar"
+                    onClick={actualizar}
+                    disabled={cargando}
+                    title="Actualizar inventario"
+                >
+                    <RefreshCw size={17} />
+                    <span>Actualizar</span>
+                </button>
+            </div>
+
+            <div className="inventario-herramientas">
+
+                <div className="inventario-buscador">
+                    <Search size={19} />
+
+                    <input
+                        type="search"
+                        placeholder="Buscar por código o nombre..."
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                    />
+
+                    {busqueda && (
+                        <button
+                            onClick={() => setBusqueda("")}
+                            aria-label="Limpiar búsqueda"
+                        >
+                            <X size={17} />
+                        </button>
+                    )}
+                </div>
+
+                <div className="inventario-filtros-web">
+
+                    <select
+                        value={stock}
+                        onChange={(e) =>
+                            cambiarFiltro(setStock, e.target.value)
+                        }
+                    >
+                        <option value="Todos">Todos los stocks</option>
+                        <option value="Disponible">Disponible</option>
+                        <option value="Stock bajo">Stock bajo</option>
+                        <option value="Sin stock">Sin stock</option>
+                    </select>
+
+                    <select
+                        value={itbis}
+                        onChange={(e) =>
+                            cambiarFiltro(setItbis, e.target.value)
+                        }
+                    >
+                        <option value="Todos">Todos los ITBIS</option>
+                        <option value="18">ITBIS 18%</option>
+                        <option value="16">ITBIS 16%</option>
+                        <option value="0">ITBIS 0%</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+
+                    <select
+                        value={unidadFiltro}
+                        onChange={(e) =>
+                            cambiarFiltro(setUnidadFiltro, e.target.value)
+                        }
+                    >
+                        <option value="">Todas las unidades</option>
+
+                        {unidades.map((unidad) => (
+                            <option key={unidad.id} value={unidad.id}>
+                                {unidad.nombre}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={ordenar}
+                        onChange={(e) =>
+                            cambiarFiltro(setOrdenar, e.target.value)
+                        }
+                    >
+                        <option value="reciente">Más recientes</option>
+                        <option value="nombre">Nombre</option>
+                        <option value="precio-asc">Precio menor</option>
+                        <option value="precio-desc">Precio mayor</option>
+                        <option value="stock-asc">Stock menor</option>
+                        <option value="stock-desc">Stock mayor</option>
+                    </select>
+
+                </div>
+            </div>
+
+            <div className="inventario-resumen-web">
+                <div>
+                    <Package size={18} />
+                    <span>
+                        {totalProductos} productos registrados
+                    </span>
+                </div>
+
+                {seleccionados.length > 0 && (
+                    <span>
+                        {seleccionados.length} seleccionados
+                    </span>
+                )}
+            </div>
+
+            {error && (
+                <div className="inventario-error">
+                    {error}
+                    <button onClick={cargarProductos}>Reintentar</button>
+                </div>
+            )}
+
+            <div className="inventario-tabla-contenedor">
+
+                <table className="inventario-tabla-web">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input
+                                    type="checkbox"
+                                    checked={
+                                        productos.length > 0 &&
+                                        seleccionados.length === productos.length
+                                    }
+                                    onChange={seleccionarTodos}
+                                    aria-label="Seleccionar todos"
+                                />
+                            </th>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Unidad</th>
+                            <th>Precio</th>
+                            <th>ITBIS</th>
+                            <th>Stock</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {productos.map((producto) => (
+                            <tr key={producto.id}>
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        checked={seleccionados.includes(producto.id)}
+                                        onChange={() => toggleSeleccion(producto.id)}
+                                    />
+                                </td>
+
+                                <td className="inventario-codigo">
+                                    {producto.es_balanza
+                                        ? producto.codigo_balanza
+                                        : producto.codigo_barras || producto.codigo_interno}
+                                </td>
+
+                                <td className="inventario-nombre">
+                                    {producto.nombre}
+                                </td>
+
+                                <td>{producto.unidad_nombre || "-"}</td>
+
+                                <td className="inventario-precio">
+                                    {formatoMoneda(producto.precio)}
+                                </td>
+
+                                <td>{Number(producto.itbis)}%</td>
+
+                                <td>
+                                    <span
+                                        className={`inventario-stock ${
+                                            Number(producto.stock) === 0
+                                                ? "agotado"
+                                                : Number(producto.stock) <= Number(producto.stock_minimo)
+                                                    ? "bajo"
+                                                    : "disponible"
+                                        }`}
+                                    >
+                                        {formatoStock(producto)}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <button
+                                        className="inventario-acciones"
+                                        onClick={() =>
+                                            setMenuAbierto(
+                                                menuAbierto === producto.id
+                                                    ? null
+                                                    : producto.id
+                                            )
+                                        }
+                                        aria-label={`Acciones de ${producto.nombre}`}
+                                    >
+                                        <MoreVertical size={19} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                <div className="inventario-tarjetas">
+                    {productos.map((producto) => (
+                        <article
+                            className="inventario-producto-card"
+                            key={producto.id}
+                        >
+                            <div className="inventario-card-superior">
+                                <input
+                                    type="checkbox"
+                                    checked={seleccionados.includes(producto.id)}
+                                    onChange={() => toggleSeleccion(producto.id)}
+                                    aria-label={`Seleccionar ${producto.nombre}`}
+                                />
+
+                                <span
+                                    className={`inventario-stock ${
+                                        Number(producto.stock) === 0
+                                            ? "agotado"
+                                            : Number(producto.stock) <= Number(producto.stock_minimo)
+                                                ? "bajo"
+                                                : "disponible"
+                                    }`}
+                                >
+                                    {formatoStock(producto)} disponibles
+                                </span>
+
+                                <button
+                                    className="inventario-acciones"
+                                    onClick={() =>
+                                        setMenuAbierto(
+                                            menuAbierto === producto.id
+                                                ? null
+                                                : producto.id
+                                        )
+                                    }
+                                    aria-label={`Acciones de ${producto.nombre}`}
+                                >
+                                    <MoreVertical size={19} />
+                                </button>
+                            </div>
+
+                            <h3>{producto.nombre}</h3>
+
+                            <span className="inventario-card-codigo">
+                                {producto.es_balanza
+                                    ? producto.codigo_balanza
+                                    : producto.codigo_barras || producto.codigo_interno}
+                            </span>
+
+                            <div className="inventario-card-datos">
+                                <div>
+                                    <span>Unidad</span>
+                                    <strong>{producto.unidad_nombre || "-"}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Precio</span>
+                                    <strong>{formatoMoneda(producto.precio)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>ITBIS</span>
+                                    <strong>{Number(producto.itbis)}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>Stock</span>
+                                    <strong>
+                                        {formatoStock(producto)}{" "}
+                                        {producto.unidad_nombre?.toLowerCase() || ""}
+                                    </strong>
+                                </div>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+
+                {!cargando && productos.length === 0 && !error && (
+                    <div className="inventario-vacio">
+                        <Package size={36} />
+                        <h3>No se encontraron productos</h3>
+                        <p>Prueba cambiando los filtros o la búsqueda.</p>
+                    </div>
+                )}
+
+            </div>
+
+            <div className="inventario-paginacion">
+
+                <div className="inventario-paginacion-cantidad">
+                    <span>Mostrar</span>
+
+                    <select
+                        value={porPagina}
+                        onChange={(e) => {
+                            setPorPagina(Number(e.target.value));
+                            setPagina(1);
+                        }}
+                    >
+                        <option value={10}>10</option>
+                        <option value={25}>25</option>
+                        <option value={50}>50</option>
+                        <option value={100}>100</option>
+                    </select>
+
+                    <span>por página</span>
+                </div>
+
+                <div className="inventario-paginacion-botones">
+                    <button
+                        onClick={() => irAPagina(pagina - 1)}
+                        disabled={pagina <= 1}
+                        aria-label="Página anterior"
+                    >
+                        <ChevronLeft size={18} />
+                    </button>
+
+                    <span>
+                        {pagina} de {totalPaginas || 1}
+                    </span>
+
+                    <button
+                        onClick={() => irAPagina(pagina + 1)}
+                        disabled={pagina >= totalPaginas}
+                        aria-label="Página siguiente"
+                    >
+                        <ChevronRight size={18} />
+                    </button>
+                </div>
+
+            </div>
+
+            {cargando && productos.length > 0 && (
+                <div className="inventario-actualizando">
+                    Actualizando inventario...
+                </div>
+            )}
+
+        </div>
+    );
+}

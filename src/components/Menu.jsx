@@ -20,7 +20,7 @@ import {
 import "../styles/menu.css";
 
 const opciones = [
-    { nombre: "POS", ruta: "/pos", icono: Home },
+    { nombre: "POS", ruta: "/", icono: Home },
     { nombre: "Inventario", ruta: "/inventario", icono: Package },
     { nombre: "Clientes", ruta: "/clientes", icono: Users },
     { nombre: "Sesiones", ruta: "/sesiones", icono: Clock },

@@ -29,5 +29,5 @@ export default function RutaProtegida({ children }) {
         return null;
     }
 
-    return children;
+    return <Outlet />;
 }
