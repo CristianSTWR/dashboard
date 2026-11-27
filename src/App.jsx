@@ -79,14 +79,7 @@ function RutaProtegida() {
     if (cargando) {
         return (
             <div className="pantalla-cargando">
-                <div className="loader-contenido">
-                    <img src={logo} alt="FactuPlus" className="loader-logo" />
-
-                    <div className="loader-spinner"></div>
-
-                    <h3>Preparando tu espacio</h3>
-                    <p>Estamos verificando tu sesión...</p>
-                </div>
+                <img src={logo} alt="FactuPlus" className="loader-logo" />
             </div>
         );
     }
