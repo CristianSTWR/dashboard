@@ -80,8 +80,13 @@ function RutaProtegida() {
     }
 
     if (!usuario) {
-        console.warn("MODO DIAGNÓSTICO: sesión no reconocida");
-        return <Outlet />;
+        window.location.replace(
+            import.meta.env.DEV
+                ? "http://localhost:5173/login"
+                : "https://app.factuplus.com.do/login"
+        );
+
+        return null;
     }
 
     return <Outlet />;
