@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import Dashboard from "./pages/dashboard";
 import API from "./config/api";
+import logo from "./assets/logohd.png";
 
 function RutaProtegida() {
     const [usuario, setUsuario] = useState(null);
