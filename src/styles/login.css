@@ -1,0 +1,48 @@
+
+.login .card{
+    width:100%;
+    max-width: 36rem;
+    border-radius:35px;
+    padding:20px 55px 55px 55px;
+    text-align:center;
+    box-shadow:
+    0 30px 80px rgba(15,23,42,.08),
+    0 10px 30px rgba(15,23,42,.05);
+    margin: 3rem auto;
+    z-index:2;
+}
+
+
+.login .logo{
+    width:110px;
+    
+}
+
+.login .olvide-contraseña-contenedor{
+    margin-top: 1rem;
+}
+
+.login .olvide-contraseña-contenedor button{
+    background-color: transparent;
+    text-decoration: underline;
+    border: none;
+    font-size: .9rem;
+    
+  font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+  color: var(--accent);
+}
+
+
+
+@media (max-width: 480px) {
+    .login .card{
+        box-shadow: none;
+        padding-left: 1.4rem;
+        padding-right: 1.4rem;
+        margin: 0;
+    }
+
+    .login .input-label{
+        padding-left: .4rem;
+    }
+}
