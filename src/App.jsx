@@ -55,13 +55,8 @@ function RutaProtegida() {
     }
 
     if (!usuario) {
-        window.location.replace(
-            import.meta.env.DEV
-                ? "http://localhost:5173/login"
-                : "https://app.factuplus.com.do/login"
-        );
-
-        return null;
+        console.warn("MODO DIAGNÓSTICO: sesión no reconocida");
+        return <Outlet />;
     }
 
     return <Outlet />;
