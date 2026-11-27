@@ -1,19 +1,20 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { soloGamil, formatearTexto, validarGmail, soloMasNumerosYGuiones } from "../hooks/Helper";
-import "../styles/login.css";
-
-import logo from "../assets/logohd.png";
-import API from "../config/api";
+import useEmpresa from "../hooks/useEmpresa";
 
 function Dashboard() {
+    const { empresa, cargando } = useEmpresa();
 
-    return(
+    if (cargando) return null;
+
+    if (!empresa) return <p>No se pudieron cargar los datos de la empresa.</p>;
+
+    return (
         <div>
-            <h2>Dashboard</h2>
+            <h1>Bienvenido a FactuPlus</h1>
+            <h2>{empresa.nombre}</h2>
+            <p>{empresa.rnc}</p>
+            <p>{empresa.direccion}</p>
         </div>
-    )
-
+    );
 }
 
 export default Dashboard;
