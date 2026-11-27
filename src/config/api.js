@@ -7,6 +7,6 @@ https://api.factuplus.com.do
 */
 
 
-const API = "http://localhost:8000";
+const API = "https://api.factuplus.com.do";
 
 export default API;
