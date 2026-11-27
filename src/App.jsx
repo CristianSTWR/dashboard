@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 import Dashboard from "./pages/dashboard";
 import API from "./config/api";
-import logo from "./assets/logohd.png";
 
 function RutaProtegida() {
     const [usuario, setUsuario] = useState(null);
@@ -77,11 +76,7 @@ function RutaProtegida() {
     }, []);
 
     if (cargando) {
-        return (
-            <div className="pantalla-cargando">
-                <img src={logo} alt="FactuPlus" className="loader-logo" />
-            </div>
-        );
+        return <p>Verificando sesión...</p>;
     }
 
     if (!usuario) {

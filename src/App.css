@@ -17,34 +17,6 @@
   }
 }
 
-.pantalla-cargando {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--background, #152530);
-}
-
-.loader-logo {
-    width: 160px;
-    height: auto;
-    object-fit: contain;
-    animation: logoPulse 1.5s ease-in-out infinite;
-}
-
-@keyframes logoPulse {
-    0%, 100% {
-        opacity: .65;
-        transform: scale(.96);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
 .hero {
   position: relative;
 
