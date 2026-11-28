@@ -352,45 +352,33 @@ function AgregarProductosModal({
                                                     Código de barra
                                                 </label>
 
-                                                <input
-                                                    ref={inputRef}
-                                                    className="input-field-two nombre-input"
-                                                    type="text"
-                                                    value={codigoBarra}
-                                                    onChange={(e) => setCodigoBarra(e.target.value.toUpperCase())}
-                                                    style={inputStyles.base}
-                                                    required
-                                                />
-
-                                                <div style={{ display: "flex", gap: "8px", width: "100%" }}>
+                                                <div className="codigo-barra-contenedor">
                                                     <input
                                                         ref={inputRef}
-                                                        className="input-field-two nombre-input"
+                                                        className="input-field-two nombre-input codigo-barra-input"
                                                         type="text"
                                                         value={codigoBarra}
                                                         onChange={(e) => setCodigoBarra(e.target.value.toUpperCase())}
-                                                        style={{ ...inputStyles.base, flex: 1, minWidth: 0 }}
+                                                        style={inputStyles.base}
                                                         required
                                                     />
 
                                                     <button
                                                         type="button"
+                                                        className="codigo-barra-escanear"
                                                         onClick={() => setMostrarEscaner(true)}
                                                         title="Escanear código de barras"
-                                                        style={{
-                                                            border: "none",
-                                                            borderRadius: "8px",
-                                                            padding: "0 15px",
-                                                            background: "#152530",
-                                                            color: "white",
-                                                            cursor: "pointer",
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            justifyContent: "center"
-                                                        }}
                                                     >
-                                                        <svg viewBox="0 0 24 24" width="23" height="23" fill="none"
-                                                            stroke="currentColor" strokeWidth="2">
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            width="22"
+                                                            height="22"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
                                                             <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
                                                             <path d="M7 8v8M10 8v8M13 8v8M16 8v8" />
                                                         </svg>
@@ -917,14 +905,15 @@ function AgregarProductosModal({
                             </button>
                         )}
 
-                        <EscanerCodigoBarras
-                            mostrar={mostrarEscaner}
-                            onClose={() => setMostrarEscaner(false)}
-                            onDetected={handleCodigoDetectado}
-                        />
+
                     </div>
 
                 </div>
+                <EscanerCodigoBarras
+                    mostrar={mostrarEscaner}
+                    onClose={() => setMostrarEscaner(false)}
+                    onDetected={handleCodigoDetectado}
+                />
             </div>
         </div>
     );

@@ -75,7 +75,7 @@ function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
     if (!mostrar) return null;
 
     return (
-        <div className="escaner-overlay">
+        <div className="blur">
             <div className="escaner-modal">
                 <div className="escaner-header">
                     <h3>Escanear código de barras</h3>
