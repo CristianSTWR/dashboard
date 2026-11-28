@@ -1,11 +1,6 @@
-
 * {
     box-sizing: border-box;
 }
-
-/* =====================================
-   MENÚ PRINCIPAL
-===================================== */
 
 .menu-principal {
     width: 100%;
@@ -14,13 +9,8 @@
     height: 48px;
     background: #152530;
     color: white;
-
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-
-    z-index: 10000;
+    position: relative;
+    z-index: 1000;
 }
 
 .menu-escritorio {
@@ -74,23 +64,12 @@
     display: none;
 }
 
-/* =====================================
-   ESPACIO PARA EL MENÚ FIJO
-===================================== */
-
-#root {
-    padding-top: 48px;
-}
-
-/* =====================================
-   TABLETS Y TELÉFONOS
-===================================== */
-
+/* TABLETS Y TELÉFONOS */
 @media (max-width: 1024px) {
-
     .menu-principal {
         height: calc(54px + env(safe-area-inset-top));
         padding-top: env(safe-area-inset-top);
+        box-sizing: border-box;
         background: #152530;
     }
 
@@ -125,56 +104,39 @@
         cursor: pointer;
     }
 
-    /* FONDO DEL MENÚ DESPLEGABLE */
-
     .menu-fondo {
         display: block;
         position: fixed;
-        top: calc(54px + env(safe-area-inset-top));
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: calc(54px + env(safe-area-inset-top)) 0 0;
         width: 100%;
         height: auto;
         background: rgba(0, 0, 0, .55);
         border: none;
-        z-index: 10001;
+        z-index: 1001;
     }
-
-    /* PANEL LATERAL */
 
     .menu-panel-movil {
         display: flex;
         flex-direction: column;
-
         position: fixed;
         top: calc(54px + env(safe-area-inset-top));
         right: 0;
-
         width: min(85%, 320px);
         height: calc(100dvh - 54px - env(safe-area-inset-top));
-
         padding: 14px;
-        padding-bottom: calc(14px + env(safe-area-inset-bottom));
-
         background: #152530;
         overflow-y: auto;
         overflow-x: hidden;
-
         transform: translateX(100%);
         visibility: hidden;
-
         transition: transform .25s ease, visibility .25s;
-
-        z-index: 10002;
+        z-index: 1002;
     }
 
     .menu-panel-movil.visible {
         transform: translateX(0);
         visibility: visible;
     }
-
-    /* ENCABEZADO DEL PANEL */
 
     .menu-panel-titulo {
         display: flex;
@@ -183,7 +145,7 @@
         padding: 12px 10px 18px;
         color: #aebdc6;
         font-weight: 700;
-        border-bottom: 1px solid rgba(255,255,255,.1);
+        border-bottom: 1px solid rgba(255, 255, 255, .1);
         margin-bottom: 10px;
     }
 
@@ -194,8 +156,6 @@
         padding: 6px;
         cursor: pointer;
     }
-
-    /* OPCIONES MÓVILES */
 
     .menu-item-movil {
         width: 100%;
@@ -210,7 +170,6 @@
         font-size: 14px;
         font-weight: 600;
         margin-bottom: 4px;
-        flex-shrink: 0;
     }
 
     .menu-item-movil:hover,
@@ -222,18 +181,9 @@
     .menu-item-movil.activo {
         box-shadow: inset 3px 0 white;
     }
-
-    /* ESPACIO DEL CONTENIDO */
-
-    #root {
-        padding-top: calc(54px + env(safe-area-inset-top));
-    }
 }
 
-/* =====================================
-   EVITAR DESBORDAMIENTO HORIZONTAL
-===================================== */
-
+/* EVITAR DESBORDAMIENTO HORIZONTAL */
 html,
 body,
 #root {
