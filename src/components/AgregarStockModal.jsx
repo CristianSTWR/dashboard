@@ -272,7 +272,7 @@ export default function AgregarStockModal({
                             </div>
                         )}
 
-                        <div className="acciones-agregar-stock">
+                        <div className="acciones-form">
                             <button
                                 type="submit"
                                 className="boton-general"

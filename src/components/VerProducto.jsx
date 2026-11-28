@@ -42,12 +42,12 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
     return (
         <div
-            className="blur blur-ver-producto"
+            className="blur"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div className="blur-contenedor ver-producto-web">
+            <div className="blur-contenedor">
 
                 <div className="blur-encabezado">
                     <div>
