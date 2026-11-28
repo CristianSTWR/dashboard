@@ -262,7 +262,7 @@ body {
 
 .input-two label {
   pointer-events: none;
-  font-size: 17px;
+  font-size: 13px;
   color: var(--card);
   background-color: transparent;
 

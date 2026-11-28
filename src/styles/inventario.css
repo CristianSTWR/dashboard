@@ -625,7 +625,7 @@
         flex-shrink: 0;
     }
 
-    .inventario-producto-card h3 {
+    .inventario-producto-card h3, h3 {
         margin: 13px 0 5px;
         color: #1f2937;
         font-size: 14px;

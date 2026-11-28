@@ -1,0 +1,107 @@
+.blur-registrar-productos{
+    max-height: 80vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.cuerpo-agregar-unidad{
+    flex: 1;
+    overflow-y: auto;
+}
+
+.blur-registrar-productos{	
+    background-color: white;
+    max-width: 55rem;
+    width: 100%;
+
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.089);
+    border-radius: 20px;
+ 
+    margin: 0 auto;
+    text-align: left;
+    position: relative;
+    animation: modalScaleIn2 0.3s ease-out forwards;
+}
+
+.productos-agregados-contenedor{
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    margin-right: 1rem;
+    margin-left: 1rem;
+    
+
+}
+
+.productos-agregados-contenedor div{
+    padding: 0;
+    margin: 0;
+}
+
+.productos-agregados-contenedor h3{
+    color: var(--card);
+    padding: 0;
+    margin: 0;
+}
+
+
+
+.acciones-registrar-productos {
+    position: sticky;
+    bottom: 0;
+    background-color: white;
+    border-top: 1px solid var(--muted2);
+    width: 100%;
+    padding-right: 1rem;
+    padding-left: 1rem;
+    padding-bottom: 1rem;
+    border-bottom-right-radius: 20px;
+    border-bottom-left-radius: 20px;
+}
+
+.productos-agregados-get button{
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+    border: none;
+    padding: .3rem;
+    color: red;
+    border: 1px solid rgb(275, 75,75 );
+    border-radius: .3rem;
+}
+
+.productos-agregados-get button:hover{
+    background-color: rgb(275, 75, 75);
+    color: white;
+}
+
+/*  */
+
+.tab-agregar-productos {
+    background-color: transparent;
+
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    color: var(--card);
+}
+
+.tab-agregar-productos.activa {
+    border-bottom: 2px solid var(--card);
+    
+}
+
+.generar-codigo-interno-boton{
+    background-color: transparent;
+    color: var(--card);
+    padding: 0;
+    margin: 0;
+    border: none;
+}
+
+@media (max-width: 650px) {
+
+    .registrar-productos-form{
+        flex-direction: column;
+    }
+}
+

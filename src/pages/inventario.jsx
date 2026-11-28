@@ -17,6 +17,7 @@ import {
 
 import VerProducto from "../components/VerProducto";
 import AgregarStockModal from "../components/AgregarStockModal";
+import AgregarProductosModal from "../components/AgregarProductosModal";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
@@ -444,6 +445,14 @@ export default function Inventario() {
         };
     }, [empresaUuid]);
 
+    /* Agregar productos */
+    const [mostrarAgregarProducto, setMostrarAgregarProducto] = useState(false);
+    const [loaderAgregarProducto, setLoaderAgregarProducto] = useState(false);
+
+    const registrarProductos = async () => {
+        console.log("Registrando producto")
+    }
+
 
 
 
@@ -455,11 +464,11 @@ export default function Inventario() {
                 <div style={{ width: "100%" }}>
                     <h1>Inventario</h1>
                     <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
-                        <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
+                        <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                             Agregar producto
                         </button>
-                        <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
-                            
+                        <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }}>
+
                             Ver unidades registradas
                         </button>
                     </div>
@@ -557,7 +566,7 @@ export default function Inventario() {
                 </div>
 
                 <div className="botones-movil" style={{ display: "none", alignItems: "center", gap: 5, width: "100%" }}>
-                    <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
+                    <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                         Agregar producto
                     </button>
                     <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
@@ -843,6 +852,19 @@ export default function Inventario() {
                         setProductoActivo(null);
                     }}
                     onSubmit={agregarStockRegistrar}
+                />
+            )}
+
+            {mostrarAgregarProducto && (
+                <AgregarProductosModal
+                    mostrar={true}
+                    onClose={() => setMostrarAgregarProducto(false)}
+                    empresaCache={empresa}
+                    loader={loaderAgregarProducto}
+                    onSubmit={registrarProductos}
+                    unidades={unidades}
+                    /* permisos={permisos}
+                    puedeAgregarProducto={puedeAgregarProducto} */
                 />
             )}
 
