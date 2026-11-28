@@ -40,16 +40,27 @@ export default function VerProducto({ mostrar, producto, onClose }) {
         ? producto.codigo_balanza
         : producto.codigo_barras || producto.codigo_interno;
 
+    useEffect(() => {
+        const esSafari =
+            /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+        document.body.classList.toggle("es-safari", esSafari);
+
+        return () => {
+            document.body.classList.remove("es-safari");
+        };
+    }, []);
+
     return (
         <div
             className="blur"
-            style={{background: "red"}}
+            style={{ background: "red" }}
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
             <div className="blur-contenedor ver-producto-contenedor" style={{
-               
+
                 maxHeight: "80vh",
                 overflow: "hidden",
                 display: "flex",
