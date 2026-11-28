@@ -178,6 +178,28 @@ body {
   animation: logoPulse 1.5s ease-in-out infinite;
 }
 
+  .blur,
+  .blur-sin-fondo {
+    position: fixed;
+    inset: 30px 0 0;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 9999;
+    overflow: auto;
+    animation: blurFadeIn 0.3s ease-out forwards;
+  }
+
+  .blur {
+    background-color: rgba(0, 0, 0, 0.205);
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+
+  .blur-sin-fondo {
+    background-color: rgba(0, 0, 0, 0.062);
+  }
+
+
 @keyframes logoPulse {
 
   0%,

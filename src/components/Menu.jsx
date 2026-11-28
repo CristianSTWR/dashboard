@@ -78,9 +78,7 @@ export default function Menu() {
             <div className={`menu-panel-movil ${abierto ? "visible" : ""}`}>
                 <div className="menu-panel-titulo">
                     <span>Navegación</span>
-                    <button onClick={() => setAbierto(false)} aria-label="Cerrar menú">
-                        <X size={21} />
-                    </button>
+                 
                 </div>
 
                 {opciones.map(({ nombre, ruta, icono: Icono }) => (

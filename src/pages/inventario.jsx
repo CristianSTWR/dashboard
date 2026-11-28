@@ -15,6 +15,7 @@ import {
     Trash2
 } from "lucide-react";
 
+import VerProducto from "../components/VerProducto";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
@@ -266,7 +267,11 @@ export default function Inventario() {
 
     useEffect(() => {
         const cerrarMenu = (e) => {
-            if (menuRef.current && !menuRef.current.contains(e.target)) {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(e.target) &&
+                !e.target.closest(".inventario-acciones-wrapper")
+            ) {
                 setMenuAbierto(null);
             }
         };
@@ -310,7 +315,10 @@ export default function Inventario() {
         </div>
     );
 
+
+
     return (
+
         <div className="inventario-web">
 
             <div className="inventario-titulo">
@@ -502,55 +510,22 @@ export default function Inventario() {
                                 </td>
 
                                 <td>
+                                    <div className="inventario-acciones-wrapper">
+                                        <button
+                                            className="inventario-acciones"
+                                            onClick={(e) => abrirMenuProducto(e, producto)}
+                                            aria-label={`Acciones de ${producto.nombre}`}
+                                            aria-expanded={menuAbierto === producto.id}
+                                        >
+                                            <MoreVertical size={19} />
+                                        </button>
 
-                                    <button
-                                        className="inventario-acciones"
-                                        onClick={(e) => {
-                                            if (menuAbierto === producto.id) {
-                                                setMenuAbierto(null);
-                                                return;
-                                            }
-
-                                            const rect = e.currentTarget.getBoundingClientRect();
-
-                                            const viewport = window.visualViewport;
-
-                                            const limiteSuperior = viewport?.offsetTop ?? 0;
-
-                                            const limiteInferior = limiteSuperior +
-                                                (viewport?.height ?? window.innerHeight);
-
-                                            const espacioArriba = rect.top - limiteSuperior;
-                                            const espacioAbajo = limiteInferior - rect.bottom;
-
-                                            const alturaMenu = 250;
-
-                                            let posicion;
-
-                                            if (espacioAbajo >= alturaMenu) {
-                                                posicion = "abajo";
-                                            } else if (espacioArriba >= alturaMenu) {
-                                                posicion = "arriba";
-                                            } else {
-                                                posicion = espacioArriba > espacioAbajo
-                                                    ? "arriba"
-                                                    : "abajo";
-                                            }
-
-                                            setMenuPosicion(posicion);
-                                            setMenuLateral("izquierda");
-                                            setMenuAbierto(producto.id);
-                                        }}
-                                        aria-label={`Acciones de ${producto.nombre}`}
-                                    >
-                                        <MoreVertical size={19} />
-                                    </button>
-
-                                    {menuAbierto === producto.id && (
-                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
-                                            {renderMenuAcciones(producto)}
-                                        </div>
-                                    )}
+                                        {menuAbierto === producto.id && (
+                                            <div className={`inventario-menu-posicion ${menuPosicion}`}>
+                                                {renderMenuAcciones(producto)}
+                                            </div>
+                                        )}
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -594,6 +569,12 @@ export default function Inventario() {
                                 >
                                     <MoreVertical size={19} />
                                 </button>
+
+                                {menuAbierto === producto.id && (
+                                    <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
+                                        {renderMenuAcciones(producto)}
+                                    </div>
+                                )}
                             </div>
 
                             <h3>{producto.nombre}</h3>
@@ -692,6 +673,18 @@ export default function Inventario() {
                     Actualizando inventario...
                 </div>
             )}
+
+            {modalAccion === "detalles" && productoActivo && (
+                <VerProducto
+                    mostrar={true}
+                    producto={productoActivo}
+                    onClose={() => {
+                        setModalAccion(null);
+                        setProductoActivo(null);
+                    }}
+                />
+            )}
+
 
         </div>
     );
