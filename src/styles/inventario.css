@@ -1,4 +1,3 @@
-
 .inventario-web {
     font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
     width: 100%;
@@ -386,12 +385,150 @@
     }
 }
 
+/* Menu */
+
+.inventario-menu-acciones {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 210px;
+    border: 1px solid var(--muted2);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    overflow: visible;
+    animation: inventarioMenuFade 0.15s ease;
+}
+
+.inventario-menu-acciones button {
+    background: transparent;
+    color: var(--card);
+    border: none;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.85rem 0.9rem;
+    text-align: left;
+}
+
+.inventario-menu-acciones button:hover {
+    background: var(--muted2);
+}
+
+.inventario-menu-acciones .inventario-accion-eliminar {
+    color: rgb(220, 75, 75);
+    border-top: 1px solid var(--muted2);
+}
+
+.inventario-menu-acciones .inventario-accion-eliminar:hover {
+    background: rgba(220, 75, 75, 0.1);
+}
+
+.inventario-tabla-web td:last-child,
+.inventario-card-superior {
+    position: relative;
+}
+
+@keyframes inventarioMenuFade {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.inventario-menu-acciones {
+    position: absolute;
+    right: 0;
+    z-index: 9999;
+    width: 210px;
+    background: white;
+    border: 1px solid var(--muted2);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    animation: inventarioMenuFade 0.15s ease;
+}
+
+.inventario-menu-acciones.abajo {
+    top: calc(100% + 5px);
+}
+
+.inventario-menu-acciones.arriba {
+    bottom: calc(100% + 5px);
+}
+
+.inventario-menu-contenedor {
+    position: absolute;
+    z-index: 9999;
+    max-height: calc(100vh - 24px);
+}
+
+.inventario-menu-contenedor .inventario-menu-acciones {
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.inventario-menu-contenedor.arriba {
+    bottom: calc(100% + 5px);
+    top: auto;
+}
+
+.inventario-menu-contenedor.abajo {
+    top: calc(100% + 5px);
+    bottom: auto;
+}
+
+.inventario-menu-contenedor.abajo {
+    top: calc(100% + 1px);
+}
+
+.inventario-menu-contenedor.arriba {
+    bottom: calc(100% + 1px);
+}
+
+.inventario-menu-contenedor .inventario-menu-acciones {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+}
+
+.inventario-menu-contenedor.izquierda {
+    right: 0;
+    left: auto;
+}
+
+.inventario-menu-contenedor.derecha {
+    left: 0;
+    right: auto;
+}
+
 /* Teléfonos */
 
+/* Teléfonos */
 @media (max-width: 650px) {
+
     .inventario-web {
         padding: 20px 14px;
     }
+
+    /* Título */
 
     .inventario-titulo {
         align-items: center;
@@ -416,6 +553,8 @@
         display: none;
     }
 
+    /* Filtros */
+
     .inventario-filtros-web {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -434,24 +573,37 @@
         font-size: 13px;
     }
 
+    /* Resumen */
+
     .inventario-resumen-web {
         font-size: 12px;
     }
 
+    /* Tabla y contenedores */
+
     .inventario-tabla-web {
         display: none;
+    }
+
+    .inventario-tabla-contenedor {
+        overflow: visible !important;
     }
 
     .inventario-tarjetas {
         display: flex;
         flex-direction: column;
         width: 100%;
+        overflow: visible;
     }
 
+    /* Tarjetas */
+
     .inventario-producto-card {
+        position: relative;
         padding: 15px;
         border-bottom: 1px solid #eef2f6;
         background: #fff;
+        overflow: visible;
     }
 
     .inventario-producto-card:last-child {
@@ -462,6 +614,8 @@
         display: flex;
         align-items: center;
         gap: 9px;
+        position: relative;
+        overflow: visible;
     }
 
     .inventario-card-superior .inventario-acciones {
@@ -483,6 +637,8 @@
         font-size: 12px;
         font-variant-numeric: tabular-nums;
     }
+
+    /* Datos del producto */
 
     .inventario-card-datos {
         display: grid;
@@ -512,6 +668,54 @@
         overflow-wrap: anywhere;
     }
 
+    /* Menú de acciones */
+
+    .inventario-menu-contenedor {
+        position: absolute !important;
+        z-index: 99999;
+        width: 210px;
+        max-width: calc(100vw - 32px);
+    }
+
+    .inventario-menu-contenedor.abajo {
+        top: calc(100% + 5px) !important;
+        bottom: auto !important;
+    }
+
+    .inventario-menu-contenedor.arriba {
+        bottom: calc(100% + 5px) !important;
+        top: auto !important;
+    }
+
+    .inventario-menu-contenedor.izquierda {
+        right: 0;
+        left: auto;
+    }
+
+    .inventario-menu-contenedor.derecha {
+        left: 0;
+        right: auto;
+    }
+
+    .inventario-menu-contenedor .inventario-menu-acciones {
+        position: relative !important;
+        inset: auto !important;
+        width: 100%;
+        max-height: 250px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 9px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .inventario-menu-acciones button {
+        min-height: 44px;
+        padding: 0.75rem 0.85rem;
+        font-size: 14px;
+    }
+
+    /* Paginación */
+
     .inventario-paginacion {
         flex-direction: column;
         align-items: stretch;
@@ -522,5 +726,17 @@
     .inventario-paginacion-botones {
         justify-content: space-between;
         width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .inventario-menu-contenedor.arriba {
+        bottom: calc(100% + 5px) !important;
+        top: auto !important;
+    }
+
+    .inventario-menu-contenedor.abajo {
+        top: calc(100% + 5px) !important;
+        bottom: auto !important;
     }
 }

@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import {
     Search,
     RefreshCw,
@@ -8,7 +7,12 @@ import {
     ChevronLeft,
     ChevronRight,
     MoreVertical,
-    X
+    X,
+    Eye,
+    PackagePlus,
+    PackageMinus,
+    Pencil,
+    Trash2
 } from "lucide-react";
 
 import API from "../config/api";
@@ -54,6 +58,36 @@ export default function Inventario() {
 
     const [seleccionados, setSeleccionados] = useState([]);
     const [menuAbierto, setMenuAbierto] = useState(null);
+    const [productoActivo, setProductoActivo] = useState(null);
+    const [modalAccion, setModalAccion] = useState(null);
+
+    const [menuPosicion, setMenuPosicion] = useState("abajo");
+    const menuRef = useRef(null);
+    const botonMenuRef = useRef(null);
+
+    const [menuLateral, setMenuLateral] = useState("izquierda");
+
+    const calcularPosicionMenu = (elemento) => {
+        if (!elemento) return;
+
+        const rect = elemento.getBoundingClientRect();
+
+        const espacioAbajo = window.innerHeight - rect.bottom;
+        const espacioArriba = rect.top;
+
+        const alturaMenu = 250;
+        const anchoMenu = 210;
+        const espacioLateral = 12;
+
+        const arriba = espacioAbajo < alturaMenu &&
+            espacioArriba > espacioAbajo;
+
+        const derecha =
+            rect.right + anchoMenu > window.innerWidth - espacioLateral;
+
+        setMenuPosicion(arriba ? "arriba" : "abajo");
+        setMenuLateral(derecha ? "derecha" : "izquierda");
+    };
 
     const obtenerUnidades = useCallback(async () => {
         try {
@@ -186,6 +220,58 @@ export default function Inventario() {
     /* if (cargando && productos.length === 0) {
         return <Loader texto="Cargando inventario..." pantallaCompleta />;
     } */
+
+    const abrirAccion = (accion, producto) => {
+        setProductoActivo(producto);
+        setModalAccion(accion);
+        setMenuAbierto(null);
+    };
+
+    useEffect(() => {
+        const cerrarMenu = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setMenuAbierto(null);
+            }
+        };
+
+        document.addEventListener("mousedown", cerrarMenu);
+
+        return () => {
+            document.removeEventListener("mousedown", cerrarMenu);
+        };
+    }, []);
+
+    const renderMenuAcciones = (producto) => (
+        <div className="inventario-menu-acciones" ref={menuRef}>
+            <button onClick={() => abrirAccion("detalles", producto)}>
+                <Eye size={17} />
+                Ver detalles
+            </button>
+
+            <button onClick={() => abrirAccion("agregar-stock", producto)}>
+                <PackagePlus size={17} />
+                Agregar stock
+            </button>
+
+            <button onClick={() => abrirAccion("reducir-stock", producto)}>
+                <PackageMinus size={17} />
+                Reducir stock
+            </button>
+
+            <button onClick={() => abrirAccion("editar", producto)}>
+                <Pencil size={17} />
+                Editar producto
+            </button>
+
+            <button
+                className="inventario-accion-eliminar"
+                onClick={() => abrirAccion("eliminar", producto)}
+            >
+                <Trash2 size={17} />
+                Eliminar producto
+            </button>
+        </div>
+    );
 
     return (
         <div className="inventario-web">
@@ -367,32 +453,80 @@ export default function Inventario() {
 
                                 <td>
                                     <span
-                                        className={`inventario-stock ${
-                                            Number(producto.stock) === 0
-                                                ? "agotado"
-                                                : Number(producto.stock) <= Number(producto.stock_minimo)
-                                                    ? "bajo"
-                                                    : "disponible"
-                                        }`}
+                                        className={`inventario-stock ${Number(producto.stock) === 0
+                                            ? "agotado"
+                                            : Number(producto.stock) <= Number(producto.stock_minimo)
+                                                ? "bajo"
+                                                : "disponible"
+                                            }`}
                                     >
                                         {formatoStock(producto)}
                                     </span>
                                 </td>
 
                                 <td>
+
                                     <button
                                         className="inventario-acciones"
-                                        onClick={() =>
-                                            setMenuAbierto(
-                                                menuAbierto === producto.id
-                                                    ? null
-                                                    : producto.id
-                                            )
-                                        }
+                                        onClick={(e) => {
+                                            if (menuAbierto === producto.id) {
+                                                setMenuAbierto(null);
+                                                return;
+                                            }
+
+                                            const rect = e.currentTarget.getBoundingClientRect();
+
+                                            const viewport = window.visualViewport;
+
+                                            const limiteSuperior = viewport?.offsetTop ?? 0;
+
+                                            const limiteInferior = limiteSuperior +
+                                                (viewport?.height ?? window.innerHeight);
+
+                                            const espacioArriba = rect.top - limiteSuperior;
+                                            const espacioAbajo = limiteInferior - rect.bottom;
+
+                                            const alturaMenu = 250;
+
+                                            let posicion;
+
+                                            if (espacioAbajo >= alturaMenu) {
+                                                posicion = "abajo";
+                                            } else if (espacioArriba >= alturaMenu) {
+                                                posicion = "arriba";
+                                            } else {
+                                                posicion = espacioArriba > espacioAbajo
+                                                    ? "arriba"
+                                                    : "abajo";
+                                            }
+
+                                            setMenuPosicion(posicion);
+                                            setMenuLateral("izquierda");
+                                            setMenuAbierto(producto.id);
+                                        }}
                                         aria-label={`Acciones de ${producto.nombre}`}
                                     >
                                         <MoreVertical size={19} />
                                     </button>
+
+
+                                    {menuAbierto === producto.id && (
+                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
+                                            {renderMenuAcciones(producto)}
+                                        </div>
+                                    )}
+
+                                    {menuAbierto === producto.id && (
+                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
+                                            {renderMenuAcciones(producto)}
+                                        </div>
+                                    )}
+
+                                    {menuAbierto === producto.id && (
+                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
+                                            {renderMenuAcciones(producto)}
+                                        </div>
+                                    )}
                                 </td>
                             </tr>
                         ))}
@@ -406,6 +540,11 @@ export default function Inventario() {
                             key={producto.id}
                         >
                             <div className="inventario-card-superior">
+                                {menuAbierto === producto.id && (
+                                    <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
+                                        {renderMenuAcciones(producto)}
+                                    </div>
+                                )}
                                 <input
                                     type="checkbox"
                                     checked={seleccionados.includes(producto.id)}
@@ -414,13 +553,12 @@ export default function Inventario() {
                                 />
 
                                 <span
-                                    className={`inventario-stock ${
-                                        Number(producto.stock) === 0
-                                            ? "agotado"
-                                            : Number(producto.stock) <= Number(producto.stock_minimo)
-                                                ? "bajo"
-                                                : "disponible"
-                                    }`}
+                                    className={`inventario-stock ${Number(producto.stock) === 0
+                                        ? "agotado"
+                                        : Number(producto.stock) <= Number(producto.stock_minimo)
+                                            ? "bajo"
+                                            : "disponible"
+                                        }`}
                                 >
                                     {formatoStock(producto)} disponibles
                                 </span>
