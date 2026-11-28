@@ -1,8 +1,8 @@
-import useEmpresa from "../hooks/useEmpresa";
+import { useEmpresaCompartida } from "../components/EmpresaContext";
 import Loader from "../components/Loader";
 
 export default function Dashboard() {
-    const { empresa, cargando } = useEmpresa();
+    const { empresa, cargando } = useEmpresaCompartida();
 
     if (cargando) {
         return <Loader texto="Cargando empresa..." pantallaCompleta />;
@@ -16,7 +16,7 @@ export default function Dashboard() {
         <div>
             <h1>Bienvenido a FactuPlus</h1>
             <h2>{empresa.nombre}</h2>
-            <p>{empresa.rnc}</p>
+            <p>{empresa.uuid}</p>
             <p>{empresa.direccion}</p>
         </div>
     );

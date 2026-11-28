@@ -36,8 +36,14 @@ const formatoStock = (producto) => {
         maximumFractionDigits: producto.permitir_decimal ? 3 : 0
     }).format(cantidad);
 };
+import { useEmpresaCompartida } from "../components/EmpresaContext";
 
 export default function Inventario() {
+
+    const { empresa } = useEmpresaCompartida();
+
+    const empresaUuid = empresa?.uuid;
+
     const [productos, setProductos] = useState([]);
     const [unidades, setUnidades] = useState([]);
 
