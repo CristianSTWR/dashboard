@@ -21,6 +21,7 @@ import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
 
+
 const formatoMoneda = (valor) =>
     new Intl.NumberFormat("es-DO", {
         style: "currency",
@@ -361,6 +362,81 @@ export default function Inventario() {
             setLoaderAgregarStock(false);
         }
     };
+
+    /*  */
+
+    useEffect(() => {
+        if (!empresaUuid) return;
+
+        const WS_URL = API.replace(/^http/, "ws");
+
+        const ws = new WebSocket(
+            `${WS_URL}/ws?empresa_uuid=${encodeURIComponent(empresaUuid)}`
+        );
+
+        ws.onopen = () => {
+            console.log("INVENTARIO WEBSOCKET CONECTADO");
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+
+                console.log("EVENTO INVENTARIO:", data);
+
+                if (
+                    data.tipo !== "producto_actualizado" ||
+                    data.accion !== "stock_actualizado"
+                ) {
+                    return;
+                }
+
+                setProductos((actuales) =>
+                    actuales.map((producto) => {
+                        if (String(producto.id) !== String(data.producto_id)) {
+                            return producto;
+                        }
+
+                        return {
+                            ...producto,
+                            stock: data.stock_despues,
+                            updated_at: data.updated_at
+                        };
+                    })
+                );
+
+                setProductoActivo((actual) => {
+                    if (
+                        !actual ||
+                        String(actual.id) !== String(data.producto_id)
+                    ) {
+                        return actual;
+                    }
+
+                    return {
+                        ...actual,
+                        stock: data.stock_despues,
+                        updated_at: data.updated_at
+                    };
+                });
+
+            } catch (error) {
+                console.error("ERROR PROCESANDO EVENTO INVENTARIO:", error);
+            }
+        };
+
+        ws.onerror = (error) => {
+            console.error("ERROR WEBSOCKET INVENTARIO:", error);
+        };
+
+        ws.onclose = () => {
+            console.log("INVENTARIO WEBSOCKET DESCONECTADO");
+        };
+
+        return () => {
+            ws.close();
+        };
+    }, [empresaUuid]);
 
 
 
