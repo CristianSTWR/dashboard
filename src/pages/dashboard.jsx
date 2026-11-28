@@ -16,6 +16,7 @@ export default function Dashboard() {
         <div>
             <h1>Bienvenido a FactuPlus</h1>
             <h2>{empresa.nombre}</h2>
+            <p>{empresa.rnc}</p>
             <p>{empresa.uuid}</p>
             <p>{empresa.direccion}</p>
         </div>
