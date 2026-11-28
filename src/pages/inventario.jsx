@@ -449,9 +449,47 @@ export default function Inventario() {
     const [mostrarAgregarProducto, setMostrarAgregarProducto] = useState(false);
     const [loaderAgregarProducto, setLoaderAgregarProducto] = useState(false);
 
-    const registrarProductos = async () => {
-        console.log("Registrando producto")
-    }
+    const registrarProductos = async (productos) => {
+        if (!productos?.length || loaderAgregarProducto) return;
+
+        setLoaderAgregarProducto(true);
+
+        try {
+            const response = await fetch(`${API}/productos`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    productos
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudieron registrar los productos"
+                );
+            }
+
+            setMostrarAgregarProducto(false);
+            setPagina(1);
+
+            await cargarProductos();
+
+            return data;
+
+        } catch (error) {
+            console.error("ERROR REGISTRANDO PRODUCTOS:", error);
+            alert(error.message || "Ocurrió un error al registrar los productos");
+            throw error;
+
+        } finally {
+            setLoaderAgregarProducto(false);
+        }
+    };
 
 
 
@@ -863,8 +901,8 @@ export default function Inventario() {
                     loader={loaderAgregarProducto}
                     onSubmit={registrarProductos}
                     unidades={unidades}
-                    /* permisos={permisos}
-                    puedeAgregarProducto={puedeAgregarProducto} */
+                /* permisos={permisos}
+                puedeAgregarProducto={puedeAgregarProducto} */
                 />
             )}
 
