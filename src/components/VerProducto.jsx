@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
+import useEsPWA from "../hooks/useEsPWA";
 import "../styles/ver-producto.css";
 
 const formatoMoneda = (valor) =>
@@ -23,7 +24,9 @@ const normalizarItbis = (valor) => {
 export default function VerProducto({ mostrar, producto, onClose }) {
     const [tabActiva, setTabActiva] = useState("general");
 
-    if (!mostrar || !producto) return null;
+    const esPWA = useEsPWA();
+
+
 
     const tasaItbis = normalizarItbis(producto.itbis);
 
@@ -41,16 +44,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
         ? producto.codigo_balanza
         : producto.codigo_barras || producto.codigo_interno;
 
-    useEffect(() => {
-        const esSafari =
-            /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-        document.body.classList.toggle("es-safari", esSafari);
-
-        return () => {
-            document.body.classList.remove("es-safari");
-        };
-    }, []);
 
     useEffect(() => {
         if (!mostrar) return;
@@ -96,8 +90,10 @@ export default function VerProducto({ mostrar, producto, onClose }) {
         };
     }, [mostrar]);
 
+    if (!mostrar || !producto) return null;
+
     return createPortal(
-        <div className="blur">
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div className="blur-contenedor ver-producto-contenedor" style={{
 
                 maxHeight: "80vh",
