@@ -49,6 +49,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
         >
             <div className="blur-contenedor ver-producto-contenedor" style={{
                
+                maxHeight: "80vh",
                 overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",

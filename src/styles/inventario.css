@@ -519,6 +519,8 @@
     right: auto;
 }
 
+
+
 /* Teléfonos */
 
 /* Teléfonos */
@@ -726,6 +728,14 @@
     .inventario-paginacion-botones {
         justify-content: space-between;
         width: 100%;
+    }
+
+    .botones-pc {
+        display: none !important;
+    }
+
+    .botones-movil {
+        display: flex !important;
     }
 }
 

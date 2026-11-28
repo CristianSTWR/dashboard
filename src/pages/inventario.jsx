@@ -12,7 +12,8 @@ import {
     PackagePlus,
     PackageMinus,
     Pencil,
-    Trash2
+    Trash2,
+    Ruler
 } from "lucide-react";
 
 import VerProducto from "../components/VerProducto";
@@ -452,9 +453,18 @@ export default function Inventario() {
         <div className="inventario-web">
 
             <div className="inventario-titulo">
-                <div>
+                <div style={{ width: "100%" }}>
                     <h1>Inventario</h1>
-                    <p>Administra tus productos y existencias.</p>
+                    <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
+                        <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
+                            <PackagePlus size={17} />
+                            Agregar producto
+                        </button>
+                        <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
+                            <Ruler size={17} />
+                            Ver unidades registradas
+                        </button>
+                    </div>
                 </div>
 
                 <button
@@ -546,6 +556,17 @@ export default function Inventario() {
                         <option value="stock-desc">Stock mayor</option>
                     </select>
 
+                </div>
+
+                <div className="botones-movil" style={{ display: "none", alignItems: "center", gap: 5, width: "100%" }}>
+                    <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
+                        <PackagePlus size={17} />
+                        Agregar producto
+                    </button>
+                    <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
+                        <Ruler size={17} />
+                        Ver unidades registradas
+                    </button>
                 </div>
             </div>
 
