@@ -43,6 +43,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
     return (
         <div
             className="blur"
+            style={{background: "red"}}
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
