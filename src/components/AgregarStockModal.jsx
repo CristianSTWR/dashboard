@@ -1,7 +1,9 @@
 
 import { useState, useMemo, useEffect } from "react";
-import { X, PackagePlus } from "lucide-react";
 
+import { createPortal } from "react-dom";
+import { X, PackagePlus } from "lucide-react";
+import useBloqueoModal from "../hooks/useBloqueoModal";
 import {
     inputStyles,
     formatearStock,
@@ -20,7 +22,7 @@ export default function AgregarStockModal({
     const [cantidad, setCantidad] = useState("");
     const [motivo, setMotivo] = useState("");
     const [motivoOtro, setMotivoOtro] = useState("");
-
+    useBloqueoModal(mostrar);
     useEffect(() => {
         if (mostrar) {
             setCantidad("");
@@ -72,7 +74,7 @@ export default function AgregarStockModal({
         ? producto.unidad_nombre
         : producto.plural || producto.unidad_nombre;
 
-    return (
+    return createPortal(
         <div className="blur">
             <div className="blur-contenedor">
                 <div className="blur-encabezado">
@@ -293,6 +295,7 @@ export default function AgregarStockModal({
                     </form>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

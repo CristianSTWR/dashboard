@@ -1,4 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
+import useBloqueoModal from "../hooks/useBloqueoModal";
 import "../styles/agregar-productos.css";
 import { inputStyles, capitalizarCadaPalabra, primeraMayuscula, formatearStock } from "../hooks/Helper";
 import EscanerCodigoBarras from "../components/EscanerCodigoBarras";
@@ -37,6 +39,8 @@ function AgregarProductosModal({
     const [productosTemp, setProductosTemp] = useState([]);
 
     const [mostrarEscaner, setMostrarEscaner] = useState(false);
+
+    useBloqueoModal(mostrar);
 
 
     useEffect(() => {
@@ -214,8 +218,8 @@ function AgregarProductosModal({
 
     if (!mostrar) return null;
 
-    return (
-        <div className="blur" style={{ overflow: "hidden" }}>
+    return createPortal(
+        <div className="blur">
             <div
                 style={{
                     maxWidth: "950px",
@@ -915,7 +919,8 @@ function AgregarProductosModal({
                     onDetected={handleCodigoDetectado}
                 />
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
