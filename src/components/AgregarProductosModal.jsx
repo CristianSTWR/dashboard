@@ -456,7 +456,7 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="text"
+                                                type="number"
                                                 value={margen}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -497,7 +497,7 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="text"
+                                                type="number"
                                                 value={costo}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -555,7 +555,7 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two"
-                                                type="text"
+                                                type="number"
                                                 disabled={!puedeAgregarStock}
                                                 value={stock}
                                                 onChange={(e) => {
@@ -600,7 +600,7 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="text"
+                                                type="number"
                                                 value={stockAlerta}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
