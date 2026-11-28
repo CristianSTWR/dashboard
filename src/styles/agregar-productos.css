@@ -108,4 +108,129 @@
     }
 }
 
+@media (max-width: 650px) {
+
+    .productos-agregados-contenedor {
+        margin: 0.75rem;
+        padding: 0;
+        width: auto;
+        overflow: visible;
+    }
+
+    .tabla-productos-agregados {
+        display: block;
+        width: 100%;
+        border: none;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .tabla-productos-agregados thead {
+        display: none;
+    }
+
+    .tabla-productos-agregados tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .tabla-productos-agregados tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+        width: 100%;
+        padding: 14px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .tabla-productos-agregados tbody td {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        font-size: 14px;
+        color: var(--card);
+        overflow-wrap: anywhere;
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(1)::before {
+        content: "Tipo";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(2)::before {
+        content: "Código";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(3)::before {
+        content: "Nombre";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(4)::before {
+        content: "Costo";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(5)::before {
+        content: "Margen";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(6)::before {
+        content: "Precio";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(7)::before {
+        content: "Stock";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(8)::before {
+        content: "Stock alerta";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(9)::before {
+        content: "ITBIS";
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(10)::before {
+        content: "Unidad";
+    }
+
+    .tabla-productos-agregados tbody td::before {
+        font-size: 11px;
+        font-weight: 600;
+        color: #8a929e;
+        margin-bottom: 4px;
+    }
+
+    .tabla-productos-agregados tbody td:nth-child(3) {
+        grid-column: 1 / -1;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .tabla-productos-agregados tbody td:last-child {
+        grid-column: 1 / -1;
+        align-items: stretch;
+    }
+
+    .tabla-productos-agregados tbody td:last-child button {
+        width: 100%;
+        padding: 10px;
+        border-radius: 9px;
+        background: #fff1f1;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        font-weight: 600;
+    }
+
+    .tabla-productos-agregados tbody td:last-child button:hover {
+        background: #dc2626;
+        color: white;
+    }
+}
+
 

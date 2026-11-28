@@ -786,7 +786,7 @@ function AgregarProductosModal({
                         {tabActiva === "agregados" &&
                             (productosTemp.length > 0 ? (
                                 <div className="productos-agregados-contenedor">
-                                    <table className="roles-tabla-config">
+                                    <table className="roles-tabla-config tabla-productos-agregados">
                                         <thead>
                                             <tr>
                                                 <th>Tipo</th>
@@ -865,7 +865,7 @@ function AgregarProductosModal({
                         {productosTemp.length > 0 && (
                             <button
                                 className={`boton-general boton-enviar-productos ${loader ? "loading" : ""}`}
-                                style={{background: "green"}}
+                                style={{ background: "green" }}
                                 onClick={handleEnviarTodos}
                                 disabled={!puedeAgregarProducto || loader}
                             >
