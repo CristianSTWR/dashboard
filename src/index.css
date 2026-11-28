@@ -414,8 +414,13 @@ body {
     height: 100dvh;
     display: flex;
     flex-direction: column;
+    position: fixed;
 
 
+  }
+
+  .blur{
+    background-color: white !important;
   }
 
   .cuerpo {
