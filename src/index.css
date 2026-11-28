@@ -437,4 +437,23 @@ body {
     top: calc(100% + 5px) !important;
     bottom: auto !important;
   }
+
+  /* Ver productos */
+  .blur-ver-producto {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .blur-ver-producto .ver-producto-web {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 16px 13px;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+  }
 }
