@@ -47,7 +47,15 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div className="blur-contenedor blur-ver-producto">
+            <div className="blur-contenedor ver-producto-contenedor" style={{
+               
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                padding: "0 .2rem",
+                margin: 0,
+
+            }}>
 
                 <div className="blur-encabezado">
                     <div>
@@ -94,7 +102,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                             <section className="seccion-detalle">
                                 <h3 className="titulo-seccion">
-                                    
+
                                     Información general
                                 </h3>
 
@@ -138,7 +146,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                             <section className="seccion-detalle">
                                 <h3 className="titulo-seccion">
-                                   
+
                                     Precios
                                 </h3>
 
@@ -180,7 +188,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                             <section className="seccion-detalle">
                                 <h3 className="titulo-seccion">
-                                  
+
                                     Inventario
                                 </h3>
 
@@ -209,7 +217,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                             <section className="seccion-detalle">
                                 <h3 className="titulo-seccion">
-                                    
+
                                     Códigos
                                 </h3>
 

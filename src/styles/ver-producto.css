@@ -3,7 +3,7 @@
 
 
 
-.blur-ver-producto .ver-producto-web {
+.ver-producto-contenedor .ver-producto-web {
     width: 100%;
     max-width: 850px;
     max-height: 85vh;
@@ -22,7 +22,7 @@
 
 /* ENCABEZADO */
 
-.blur-ver-producto .blur-encabezado {
+.ver-producto-contenedor .blur-encabezado {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -30,7 +30,7 @@
     flex-shrink: 0;
 }
 
-.blur-ver-producto .blur-encabezado h2 {
+.ver-producto-contenedor .blur-encabezado h2 {
     margin: 0;
     padding: 0;
     color: var(--card);
@@ -38,14 +38,14 @@
     font-weight: 700;
 }
 
-.blur-ver-producto .blur-encabezado p {
+.ver-producto-contenedor .blur-encabezado p {
     margin: 5px 0 0;
     padding: 0;
     color: var(--muted);
     font-size: 0.8rem;
 }
 
-.blur-ver-producto .boton-cerrar {
+.ver-producto-contenedor .boton-cerrar {
     width: 36px;
     height: 36px;
     flex-shrink: 0;
@@ -60,13 +60,13 @@
     transition: background 0.2s ease;
 }
 
-.blur-ver-producto .boton-cerrar:hover {
+.ver-producto-contenedor .boton-cerrar:hover {
     background: var(--muted2);
 }
 
 /* PESTAÑAS */
 
-.blur-ver-producto .tabs {
+.ver-producto-contenedor .tabs {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -76,7 +76,7 @@
     flex-shrink: 0;
 }
 
-.blur-ver-producto .tabs button {
+.ver-producto-contenedor .tabs button {
     padding: 8px 16px;
     border: none;
     border-radius: 8px;
@@ -88,11 +88,11 @@
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-.blur-ver-producto .tabs button:hover {
+.ver-producto-contenedor .tabs button:hover {
     background: #f1f5f9;
 }
 
-.blur-ver-producto .tabs button.activo {
+.ver-producto-contenedor .tabs button.activo {
     background: var(--card);
     color: white;
     font-weight: 700;
@@ -100,7 +100,7 @@
 
 /* CONTENIDO CON SCROLL */
 
-.blur-ver-producto .contenido-scroll {
+.ver-producto-contenedor .contenido-scroll {
     flex: 1;
     min-height: 0;
     margin-top: 5px;
@@ -110,31 +110,31 @@
     scrollbar-color: #cbd5e1 transparent;
 }
 
-.blur-ver-producto .contenido-scroll::-webkit-scrollbar {
+.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar {
     width: 6px;
 }
 
-.blur-ver-producto .contenido-scroll::-webkit-scrollbar-thumb {
+.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 10px;
 }
 
 /* SECCIONES */
 
-.blur-ver-producto .detalle-secciones {
+.ver-producto-contenedor .detalle-secciones {
     display: flex;
     flex-direction: column;
     gap: 20px;
     padding: 12px 5px 15px;
 }
 
-.blur-ver-producto .seccion-detalle {
+.ver-producto-contenedor .seccion-detalle {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.blur-ver-producto .titulo-seccion {
+.ver-producto-contenedor .titulo-seccion {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -147,7 +147,7 @@
 
 /* GRID */
 
-.blur-ver-producto .grid {
+.ver-producto-contenedor .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
@@ -155,7 +155,7 @@
     padding: 0;
 }
 
-.blur-ver-producto .card {
+.ver-producto-contenedor .card {
     min-width: 0;
     padding: 13px;
     border-radius: 9px;
@@ -163,18 +163,18 @@
     box-sizing: border-box;
 }
 
-.blur-ver-producto .card.full {
+.ver-producto-contenedor .card.full {
     grid-column: span 3;
 }
 
-.blur-ver-producto .label {
+.ver-producto-contenedor .label {
     margin: 0 0 7px;
     color: #64748b;
     font-size: 12px;
     font-weight: 500;
 }
 
-.blur-ver-producto .valor {
+.ver-producto-contenedor .valor {
     margin: 0;
     color: #243142;
     font-size: 14px;
@@ -184,25 +184,25 @@
 
 /* ESTADO DEL STOCK */
 
-.blur-ver-producto .card.estado.disponible {
+.ver-producto-contenedor .card.estado.disponible {
     background: rgba(0, 200, 0, 0.12);
 }
 
-.blur-ver-producto .card.estado.bajo {
+.ver-producto-contenedor .card.estado.bajo {
     background: rgba(255, 165, 0, 0.16);
 }
 
-.blur-ver-producto .card.estado.agotado {
+.ver-producto-contenedor .card.estado.agotado {
     background: rgba(255, 0, 0, 0.12);
 }
 
 /* HISTORIAL */
 
-.blur-ver-producto .historial-stock {
+.ver-producto-contenedor .historial-stock {
     padding: 15px 5px;
 }
 
-.blur-ver-producto .historial-web-pendiente {
+.ver-producto-contenedor .historial-web-pendiente {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -213,13 +213,13 @@
     color: #64748b;
 }
 
-.blur-ver-producto .historial-web-pendiente h3 {
+.ver-producto-contenedor .historial-web-pendiente h3 {
     margin: 12px 0 5px;
     color: var(--card);
     font-size: 16px;
 }
 
-.blur-ver-producto .historial-web-pendiente p {
+.ver-producto-contenedor .historial-web-pendiente p {
     max-width: 350px;
     margin: 0;
     font-size: 13px;
@@ -251,86 +251,87 @@
 }
 
 /* TABLETS */
-
+/* 
 @media (max-width: 768px) {
-    .blur-ver-producto {
+    .ver-producto-contenedor {
         padding: 15px;
     }
 
-    .blur-ver-producto .ver-producto-web {
+    .ver-producto-contenedor .ver-producto-web {
         max-width: 600px;
         max-height: 88vh;
         padding: 19px;
     }
 
-    .blur-ver-producto .grid {
+    .ver-producto-contenedor .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .blur-ver-producto .card.full {
+    .ver-producto-contenedor .card.full {
         grid-column: span 2;
     }
-}
+} */
+
 
 /* TELÉFONOS */
 
-@media (max-width: 480px) {
-    .blur-ver-producto {
+/* @media (max-width: 480px) {
+    .ver-producto-contenedor {
         align-items: center;
         padding: 10px;
     }
 
-    .blur-ver-producto .ver-producto-web {
+    .ver-producto-contenedor .ver-producto-web {
         width: 100%;
         max-height: 92vh;
         padding: 16px 13px;
         border-radius: 12px;
     }
 
-    .blur-ver-producto .blur-encabezado h2 {
+    .ver-producto-contenedor .blur-encabezado h2 {
         font-size: 1rem;
     }
 
-    .blur-ver-producto .blur-encabezado p {
+    .ver-producto-contenedor .blur-encabezado p {
         font-size: 11px;
     }
 
-    .blur-ver-producto .tabs {
+    .ver-producto-contenedor .tabs {
         margin-top: 15px;
     }
 
-    .blur-ver-producto .tabs button {
+    .ver-producto-contenedor .tabs button {
         padding: 8px 12px;
         font-size: 12px;
     }
 
-    .blur-ver-producto .detalle-secciones {
+    .ver-producto-contenedor .detalle-secciones {
         gap: 17px;
         padding: 10px 2px;
     }
 
-    .blur-ver-producto .grid {
+    .ver-producto-contenedor .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px;
     }
 
-    .blur-ver-producto .card {
+    .ver-producto-contenedor .card {
         padding: 11px 10px;
     }
 
-    .blur-ver-producto .card.full {
+    .ver-producto-contenedor .card.full {
         grid-column: span 2;
     }
 
-    .blur-ver-producto .titulo-seccion {
+    .ver-producto-contenedor .titulo-seccion {
         font-size: 14px;
     }
 
-    .blur-ver-producto .label {
+    .ver-producto-contenedor .label {
         font-size: 11px;
     }
 
-    .blur-ver-producto .valor {
+    .ver-producto-contenedor .valor {
         font-size: 13px;
     }
-}
+} */
