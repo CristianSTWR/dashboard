@@ -12,8 +12,7 @@ import {
     PackagePlus,
     PackageMinus,
     Pencil,
-    Trash2,
-    Ruler
+    Trash2
 } from "lucide-react";
 
 import VerProducto from "../components/VerProducto";
@@ -457,11 +456,10 @@ export default function Inventario() {
                     <h1>Inventario</h1>
                     <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
                         <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
-                            <PackagePlus size={17} />
                             Agregar producto
                         </button>
                         <button className="boton-general" style={{ width: "auto", marginTop: "0.5rem" }}>
-                            <Ruler size={17} />
+                            
                             Ver unidades registradas
                         </button>
                     </div>
@@ -560,11 +558,9 @@ export default function Inventario() {
 
                 <div className="botones-movil" style={{ display: "none", alignItems: "center", gap: 5, width: "100%" }}>
                     <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
-                        <PackagePlus size={17} />
                         Agregar producto
                     </button>
                     <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
-                        <Ruler size={17} />
                         Ver unidades registradas
                     </button>
                 </div>
