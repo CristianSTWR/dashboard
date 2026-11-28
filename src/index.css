@@ -270,7 +270,7 @@ body {
 .input-field-two {
   width: 94%;
   padding: 0.7rem;
-  border: 2px solid var(--card);
+  border: 1px solid #d7dce3;
   border-radius: 0.5rem;
   font-size: 16px;
   color: var(--txt);
