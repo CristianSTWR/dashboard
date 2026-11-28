@@ -217,9 +217,9 @@ function AgregarProductosModal({
                     flexDirection: "column"
                 }}
             >
-                <div className="blur-contenedor "
+                <div className="blur-contenedor " style={{ maxWidth: "950px",paddingLeft: ".2rem", paddingRight: ".2rem" }}
 
-                
+
                 >
                     <div className="blur-encabezado" style={{ paddingLeft: "0.5rem", paddingRight: "0.5rem" }}>
                         <h2>
@@ -236,16 +236,16 @@ function AgregarProductosModal({
                     </div>
 
                     <div>
-                        <div className="tabs-agregar-productos" style={{ marginTop: "0.5rem" }}>
+                        <div className="tabs" style={{ marginTop: "0.5rem", paddingLeft: "0.5rem", paddingRight: "0.5rem" }}>
                             <button
-                                className={`tab-agregar-productos ${tabActiva === "registrar" ? "activa" : ""}`}
+                                className={`tab-agregar-productos ${tabActiva === "registrar" ? "activo" : ""}`}
                                 onClick={() => setTabActiva("registrar")}
                             >
                                 Registrar producto
                             </button>
 
                             <button
-                                className={`tab-agregar-productos ${tabActiva === "agregados" ? "activa" : ""}`}
+                                className={`tab-agregar-productos ${tabActiva === "agregados" ? "activo" : ""}`}
                                 onClick={() => setTabActiva("agregados")}
                             >
                                 Productos agregados ({productosTemp.length})
@@ -253,7 +253,7 @@ function AgregarProductosModal({
                         </div>
                     </div>
 
-                    <div className="cuerpo-agregar-unidad contenido-scroll">
+                    <div className="contenido-scroll">
                         {tabActiva === "registrar" && (
                             <form
                                 onSubmit={handleAgregar}
@@ -263,7 +263,7 @@ function AgregarProductosModal({
                                         handleAgregar(e);
                                     }
                                 }}
-                                
+
                                 autoComplete="off"
                                 noValidate
                                 style={{
@@ -275,7 +275,7 @@ function AgregarProductosModal({
                                     marginRight: "1rem"
                                 }}
                             >
-                                <div className="registrar-productos-form"  style={{ display: "flex", gap: "1rem", flexWrap: "wrap", width: "100%" }}>
+                                <div className="registrar-productos-form" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", width: "100%" }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div
                                             className="input-two"
@@ -530,7 +530,7 @@ function AgregarProductosModal({
 
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div
-                                            className="input-two"
+                                            className="input-two input-stock-movil"
                                             style={{
                                                 display: "flex",
                                                 flexDirection: "column",
@@ -714,7 +714,7 @@ function AgregarProductosModal({
                                                 flexDirection: "column",
                                                 alignItems: "flex-start",
                                                 gap: 7,
-                                                marginBottom: 15,
+                                               
                                                 marginTop: 10
                                             }}
                                         >
@@ -769,7 +769,10 @@ function AgregarProductosModal({
 
 
                                     </div>
+
+
                                 </div>
+
 
 
                             </form>
@@ -842,19 +845,20 @@ function AgregarProductosModal({
                             ))}
                     </div>
 
-                    {productosTemp.length > 0 && (
-                        <div className="acciones-registrar-productos">
-                            <button
-                                type="submit"
-                                className="boton-general"
-                                disabled={!formularioValido}
-                                style={{
-                                    backgroundColor: formularioValido ? "var(--card)" : "#bfc3c7",
-                                    marginTop: 0
-                                }}
-                            >
-                                Agregar producto
-                            </button>
+
+                    <div className="acciones-registrar-productos">
+                        <button
+                            type="submit"
+                            className="boton-general"
+                            disabled={!formularioValido}
+                            style={{
+                                backgroundColor: formularioValido ? "var(--card)" : "#bfc3c7",
+                                marginTop: 0
+                            }}
+                        >
+                            Agregar producto
+                        </button>
+                        {productosTemp.length > 0 && (
                             <button
                                 className={`boton-general boton-enviar-productos ${loader ? "loading" : ""}`}
                                 onClick={handleEnviarTodos}
@@ -864,8 +868,9 @@ function AgregarProductosModal({
                                     ? <span className="loader-white"></span>
                                     : `Enviar todos los productos (${productosTemp.length})`}
                             </button>
-                        </div>
-                    )}
+                        )}
+                    </div>
+
                 </div>
             </div>
         </div>
