@@ -89,6 +89,43 @@ export default function Inventario() {
         setMenuLateral(derecha ? "derecha" : "izquierda");
     };
 
+    const abrirMenuProducto = (e, producto) => {
+        if (menuAbierto === producto.id) {
+            setMenuAbierto(null);
+            return;
+        }
+
+        const rect = e.currentTarget.getBoundingClientRect();
+
+        const viewport = window.visualViewport;
+
+        const limiteSuperior = viewport?.offsetTop ?? 0;
+
+        const limiteInferior =
+            limiteSuperior + (viewport?.height ?? window.innerHeight);
+
+        const espacioArriba = rect.top - limiteSuperior;
+        const espacioAbajo = limiteInferior - rect.bottom;
+
+        const alturaMenu = 250;
+
+        let posicion;
+
+        if (espacioAbajo >= alturaMenu) {
+            posicion = "abajo";
+        } else if (espacioArriba >= alturaMenu) {
+            posicion = "arriba";
+        } else {
+            posicion = espacioArriba > espacioAbajo
+                ? "arriba"
+                : "abajo";
+        }
+
+        setMenuPosicion(posicion);
+        setMenuLateral("izquierda");
+        setMenuAbierto(producto.id);
+    };
+
     const obtenerUnidades = useCallback(async () => {
         try {
             const response = await fetch(`${API}/unidades-medida`, {
@@ -509,19 +546,6 @@ export default function Inventario() {
                                         <MoreVertical size={19} />
                                     </button>
 
-
-                                    {menuAbierto === producto.id && (
-                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
-                                            {renderMenuAcciones(producto)}
-                                        </div>
-                                    )}
-
-                                    {menuAbierto === producto.id && (
-                                        <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
-                                            {renderMenuAcciones(producto)}
-                                        </div>
-                                    )}
-
                                     {menuAbierto === producto.id && (
                                         <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
                                             {renderMenuAcciones(producto)}
@@ -565,13 +589,7 @@ export default function Inventario() {
 
                                 <button
                                     className="inventario-acciones"
-                                    onClick={() =>
-                                        setMenuAbierto(
-                                            menuAbierto === producto.id
-                                                ? null
-                                                : producto.id
-                                        )
-                                    }
+                                    onClick={(e) => abrirMenuProducto(e, producto)}
                                     aria-label={`Acciones de ${producto.nombre}`}
                                 >
                                     <MoreVertical size={19} />
