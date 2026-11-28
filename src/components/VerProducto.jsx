@@ -47,7 +47,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div className="blur-contenedor">
+            <div className="blur-contenedor blur-ver-producto">
 
                 <div className="blur-encabezado">
                     <div>
