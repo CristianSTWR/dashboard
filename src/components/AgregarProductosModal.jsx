@@ -217,7 +217,7 @@ function AgregarProductosModal({
                     flexDirection: "column"
                 }}
             >
-                <div className="blur-contenedor " style={{ maxWidth: "950px",paddingLeft: ".2rem", paddingRight: ".2rem" }}
+                <div className="blur-contenedor " style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
 
 
                 >
@@ -456,7 +456,8 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="number"
+                                                type="text"
+                                                inputMode="decimal"
                                                 value={margen}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -497,7 +498,8 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="number"
+                                                type="text"
+                                                inputMode="decimal"
                                                 value={costo}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -555,7 +557,8 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two"
-                                                type="number"
+                                                type="text"
+                                                inputMode="decimal"
                                                 disabled={!puedeAgregarStock}
                                                 value={stock}
                                                 onChange={(e) => {
@@ -600,7 +603,8 @@ function AgregarProductosModal({
 
                                             <input
                                                 className="input-field-two nombre-input"
-                                                type="number"
+                                                type="text"
+                                                inputMode="decimal"
                                                 value={stockAlerta}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -714,7 +718,7 @@ function AgregarProductosModal({
                                                 flexDirection: "column",
                                                 alignItems: "flex-start",
                                                 gap: 7,
-                                               
+
                                                 marginTop: 10
                                             }}
                                         >
@@ -733,7 +737,7 @@ function AgregarProductosModal({
                                             <input
                                                 className="input-field-two nombre-input"
                                                 type="text"
-
+                                                inputMode="decimal"
                                                 value={calcularPrecioAutomaticamente ? precioCalculado : precio}
                                                 disabled={calcularPrecioAutomaticamente}
                                                 onChange={(e) => {
