@@ -256,6 +256,7 @@ function AgregarProductosModal({
                     <div className="contenido-scroll">
                         {tabActiva === "registrar" && (
                             <form
+                                id="form-agregar-producto"
                                 onSubmit={handleAgregar}
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter") {
@@ -851,20 +852,20 @@ function AgregarProductosModal({
 
 
                     <div className="acciones-registrar-productos">
-                        <button
-                            type="submit"
-                            className="boton-general"
-                            disabled={!formularioValido}
-                            style={{
-                                backgroundColor: formularioValido ? "var(--card)" : "#bfc3c7",
-                                marginTop: 0
-                            }}
-                        >
-                            Agregar producto
-                        </button>
+                        {tabActiva === "registrar" && (
+                            <button
+                                type="submit"
+                                form="form-agregar-producto"
+                                className="boton-general"
+                                disabled={!formularioValido || loader}
+                            >
+                                Agregar producto
+                            </button>
+                        )}
                         {productosTemp.length > 0 && (
                             <button
                                 className={`boton-general boton-enviar-productos ${loader ? "loading" : ""}`}
+                                style={{background: "green"}}
                                 onClick={handleEnviarTodos}
                                 disabled={!puedeAgregarProducto || loader}
                             >
