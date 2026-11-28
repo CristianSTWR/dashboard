@@ -110,8 +110,8 @@
 
 @media (max-width: 650px) {
     .blur-contenedor {
-        height: 90dvh;
-        max-height: 90dvh;
+        height: 100dvh;
+        max-height: 100dvh;
         display: flex;
         flex-direction: column;
         overflow: hidden;
