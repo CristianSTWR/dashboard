@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import VerProducto from "../components/VerProducto";
+import AgregarStockModal from "../components/AgregarStockModal";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
@@ -314,6 +315,53 @@ export default function Inventario() {
             </button>
         </div>
     );
+
+    /* Agregar stock */
+    const [loaderAgregarStock, setLoaderAgregarStock] = useState(false);
+
+    const agregarStockRegistrar = async ({ cantidad, motivo }) => {
+        if (!productoActivo || loaderAgregarStock) return;
+
+        setLoaderAgregarStock(true);
+
+        try {
+            const response = await fetch(
+                `${API}/productos/${productoActivo.id}/stock/entrada`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        cantidad: Number(cantidad),
+                        motivo,
+                        movimiento_id: crypto.randomUUID()
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudo agregar el stock"
+                );
+            }
+
+            setModalAccion(null);
+            setProductoActivo(null);
+
+            await cargarProductos();
+
+        } catch (error) {
+            console.error("ERROR AGREGANDO STOCK:", error);
+            alert(error.message || "Ocurrió un error al agregar stock");
+        } finally {
+            setLoaderAgregarStock(false);
+        }
+    };
+
 
 
 
@@ -682,6 +730,20 @@ export default function Inventario() {
                         setModalAccion(null);
                         setProductoActivo(null);
                     }}
+                />
+            )}
+
+            {modalAccion === "agregar-stock" && productoActivo && (
+                <AgregarStockModal
+                    mostrar={true}
+                    producto={productoActivo}
+                    /* loader={loaderAgregarStock} */
+                    onClose={() => {
+                        /* if (loaderAgregarStock) return; */
+                        setModalAccion(null);
+                        setProductoActivo(null);
+                    }}
+                    onSubmit={agregarStockRegistrar}
                 />
             )}
 

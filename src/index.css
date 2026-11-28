@@ -178,17 +178,40 @@ body {
   animation: logoPulse 1.5s ease-in-out infinite;
 }
 
-  .blur,
-  .blur-sin-fondo {
+  .blur {
     position: fixed;
-    inset: 30px 0 0;
-    justify-content: center;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
     align-items: center;
-    text-align: center;
-    z-index: 9999;
-    overflow: auto;
-    animation: blurFadeIn 0.3s ease-out forwards;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.48);
+
+    box-sizing: border-box;
+    animation: verProductoFondo 0.2s ease;
+}
+
+  .blur-contenedor {
+    background-color: white;
+    max-width: 33rem;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    width: 100%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    top: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.089);
+    padding: 0 8px;
+    border-radius: 20px;
+    text-align: left;
+    padding-bottom: 1rem;
+  
+    /* Animación */
+    animation: modalScaleIn 0.3s ease-out forwards;
   }
+
+
 
   .blur {
     background-color: rgba(0, 0, 0, 0.205);
@@ -198,7 +221,92 @@ body {
   .blur-sin-fondo {
     background-color: rgba(0, 0, 0, 0.062);
   }
+.blur-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0.5rem 0.5rem 0.5rem;
+}
 
+
+.blur-encabezado h2 {
+  color: var(--card);
+  font-size: 1.2rem;
+  padding: 0;
+  margin: 0;
+}
+
+
+.blur-encabezado button {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+
+}
+
+
+
+  /* Inout 2 */
+
+  
+.input-two {
+  position: relative;
+  margin: 0;
+  font-family: "Gabarito", cursive;
+
+}
+
+.input-two label {
+  pointer-events: none;
+  font-size: 17px;
+  color: var(--card);
+  background-color: transparent;
+
+
+}
+
+.input-field-two {
+  width: 94%;
+  padding: 0.7rem;
+  border: 2px solid var(--card);
+  border-radius: 0.5rem;
+  font-size: 16px;
+  color: var(--txt);
+  outline: none;
+  font-family: "Gabarito", cursive;
+  background-color: transparent;
+  color: var(--txt);
+}
+
+
+.blur-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0.5rem 0.5rem 0.5rem;
+}
+
+
+.blur-encabezado h2 {
+  color: var(--card);
+  font-size: 1.2rem;
+  padding: 0;
+  margin: 0;
+}
+
+
+.blur-encabezado button {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+
+}
 
 @keyframes logoPulse {
 

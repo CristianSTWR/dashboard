@@ -1,20 +1,7 @@
 
 /* MODAL PRINCIPAL */
 
-.blur-ver-producto {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    box-sizing: border-box;
-    animation: verProductoFondo 0.2s ease;
-}
+
 
 .blur-ver-producto .ver-producto-web {
     width: 100%;
