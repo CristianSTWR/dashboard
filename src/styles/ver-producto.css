@@ -335,3 +335,9 @@
         font-size: 13px;
     }
 } */
+
+@supports (padding-top: env(safe-area-inset-top)) {
+    .blur {
+        padding-top: env(safe-area-inset-top);
+    }
+}

@@ -189,7 +189,7 @@ body {
   justify-content: center;
   padding: 20px;
   background: rgba(15, 23, 42, 0.48);
-
+  padding-top: calc(20px + env(safe-area-inset-top));
   box-sizing: border-box;
   animation: verProductoFondo 0.2s ease;
 }
@@ -419,7 +419,7 @@ body {
 
   }
 
-  .blur{
+  .blur {
     background-color: white !important;
   }
 
