@@ -1,4 +1,5 @@
-import { useState, useEffect  } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import "../styles/ver-producto.css";
 
@@ -51,14 +52,52 @@ export default function VerProducto({ mostrar, producto, onClose }) {
         };
     }, []);
 
-    return (
-        <div
-            className="blur"
-            style={{ background: "red" }}
-            onMouseDown={(e) => {
-                if (e.target === e.currentTarget) onClose();
-            }}
-        >
+    useEffect(() => {
+        if (!mostrar) return;
+
+        const scrollY = window.scrollY;
+        const body = document.body;
+        const html = document.documentElement;
+
+        const estilosAnteriores = {
+            position: body.style.position,
+            top: body.style.top,
+            left: body.style.left,
+            right: body.style.right,
+            width: body.style.width,
+            overflow: body.style.overflow,
+            htmlOverflow: html.style.overflow
+        };
+
+        body.classList.add("modal-abierto");
+
+        body.style.position = "fixed";
+        body.style.top = `-${scrollY}px`;
+        body.style.left = "0";
+        body.style.right = "0";
+        body.style.width = "100%";
+        body.style.overflow = "hidden";
+
+        html.style.overflow = "hidden";
+
+        return () => {
+            body.classList.remove("modal-abierto");
+
+            body.style.position = estilosAnteriores.position;
+            body.style.top = estilosAnteriores.top;
+            body.style.left = estilosAnteriores.left;
+            body.style.right = estilosAnteriores.right;
+            body.style.width = estilosAnteriores.width;
+            body.style.overflow = estilosAnteriores.overflow;
+
+            html.style.overflow = estilosAnteriores.htmlOverflow;
+
+            window.scrollTo(0, scrollY);
+        };
+    }, [mostrar]);
+
+    return createPortal(
+        <div className="blur">
             <div className="blur-contenedor ver-producto-contenedor" style={{
 
                 maxHeight: "80vh",
@@ -279,6 +318,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                     )}
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

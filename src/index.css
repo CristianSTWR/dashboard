@@ -179,19 +179,37 @@ body {
   object-fit: contain;
   animation: logoPulse 1.5s ease-in-out infinite;
 }
-
+/* OVERLAY GLOBAL */
 .blur {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.48);
-  padding-top: calc(20px + env(safe-area-inset-top));
-  box-sizing: border-box;
-  animation: verProductoFondo 0.2s ease;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.48);
+
+    box-sizing: border-box;
+    overflow-y: auto;
+
+    animation: verProductoFondo 0.2s ease;
+}
+
+/* BLOQUEAR SCROLL DEL BODY */
+body.modal-abierto {
+    overflow: hidden !important;
+}
+
+html:has(body.modal-abierto) {
+    overflow: hidden;
 }
 
 .blur-contenedor {
