@@ -1,35 +1,73 @@
+
 import { useEffect, useState } from "react";
 import API from "../config/api";
+
+let refreshEnCurso = null;
+
+async function renovarSesion() {
+    if (!refreshEnCurso) {
+        refreshEnCurso = fetch(`${API}/auth/refresh`, {
+            method: "POST",
+            credentials: "include"
+        }).finally(() => {
+            refreshEnCurso = null;
+        });
+    }
+
+    return refreshEnCurso;
+}
 
 export default function useSesion() {
     const [usuario, setUsuario] = useState(null);
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
+        let cancelado = false;
+
         const verificarSesion = async () => {
             try {
-                const response = await fetch(`${API}/auth/me`, {
+                let response = await fetch(`${API}/auth/me`, {
                     method: "GET",
                     credentials: "include"
                 });
 
+                if (response.status === 401) {
+                    const refresh = await renovarSesion();
+
+                    if (refresh.ok) {
+                        response = await fetch(`${API}/auth/me`, {
+                            method: "GET",
+                            credentials: "include"
+                        });
+                    }
+                }
+
                 if (!response.ok) {
-                    setUsuario(null);
+                    if (!cancelado) setUsuario(null);
                     return;
                 }
 
                 const data = await response.json();
-                setUsuario(data.usuario);
+
+                if (!cancelado) {
+                    setUsuario(data.usuario);
+                }
 
             } catch (error) {
                 console.error("ERROR VERIFICANDO SESIÓN:", error);
-                setUsuario(null);
+
+                if (!cancelado) setUsuario(null);
+
             } finally {
-                setCargando(false);
+                if (!cancelado) setCargando(false);
             }
         };
 
         verificarSesion();
+
+        return () => {
+            cancelado = true;
+        };
     }, []);
 
     return { usuario, cargando };
