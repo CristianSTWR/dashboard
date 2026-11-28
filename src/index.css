@@ -456,4 +456,46 @@ body {
     box-shadow: none;
     transform: none;
   }
+
+  .blur-ver-producto {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        padding: 0;
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .blur-ver-producto .ver-producto-web {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: 16px;
+        box-sizing: border-box;
+        border-radius: 0;
+    }
+
+    .blur-ver-producto .contenido-scroll {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .blur-ver-producto .detalle-secciones {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .blur-ver-producto .grid {
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        box-sizing: border-box;
+    }
+
+    .blur-ver-producto .card {
+        min-width: 0;
+    }
 }
