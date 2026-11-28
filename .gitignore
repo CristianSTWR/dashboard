@@ -23,5 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-# Configuración local
+# Configuración local git update-index --no-skip-worktree src/config/api.js -- quitarla: git update-index --skip-worktree src/config/api.js
 src/config/api.js
