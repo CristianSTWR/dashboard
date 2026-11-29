@@ -543,4 +543,10 @@
     }
 }
 
-
+@media (max-width: 650px) {
+    .historial-stock-tabla,
+    .historial-stock-tabla th,
+    .historial-stock-tabla td {
+        border: none !important;
+    }
+}
