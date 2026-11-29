@@ -200,7 +200,6 @@ body {
     box-sizing: border-box;
     overflow-y: auto;
 
-    animation: verProductoFondo 0.2s ease;
 }
 
 /* BLOQUEAR SCROLL DEL BODY */
