@@ -399,51 +399,45 @@ export default function Inventario() {
 
                 console.log("EVENTO INVENTARIO:", data);
 
-                if (
-                    data.tipo !== "producto_actualizado" ||
-                    data.accion !== "crear"
-                ) {
-
-                    actualizar()
-
+                if (data.tipo !== "producto_actualizado") {
                     return;
                 }
 
-                if (
-                    data.tipo !== "producto_actualizado" ||
-                    data.accion !== "stock_actualizado"
-                ) {
+                if (data.accion === "crear") {
+                    actualizar();
                     return;
                 }
 
-                setProductos((actuales) =>
-                    actuales.map((producto) => {
-                        if (String(producto.id) !== String(data.producto_id)) {
-                            return producto;
+                if (data.accion === "stock_actualizado") {
+                    setProductos((actuales) =>
+                        actuales.map((producto) => {
+                            if (String(producto.id) !== String(data.producto_id)) {
+                                return producto;
+                            }
+
+                            return {
+                                ...producto,
+                                stock: data.stock_despues,
+                                updated_at: data.updated_at
+                            };
+                        })
+                    );
+
+                    setProductoActivo((actual) => {
+                        if (
+                            !actual ||
+                            String(actual.id) !== String(data.producto_id)
+                        ) {
+                            return actual;
                         }
 
                         return {
-                            ...producto,
+                            ...actual,
                             stock: data.stock_despues,
                             updated_at: data.updated_at
                         };
-                    })
-                );
-
-                setProductoActivo((actual) => {
-                    if (
-                        !actual ||
-                        String(actual.id) !== String(data.producto_id)
-                    ) {
-                        return actual;
-                    }
-
-                    return {
-                        ...actual,
-                        stock: data.stock_despues,
-                        updated_at: data.updated_at
-                    };
-                });
+                    });
+                }
 
             } catch (error) {
                 console.error("ERROR PROCESANDO EVENTO INVENTARIO:", error);
