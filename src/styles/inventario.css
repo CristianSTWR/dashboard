@@ -753,3 +753,30 @@
         bottom: auto !important;
     }
 }
+
+.inventario-tabla-contenedor {
+    overflow: visible !important;
+}
+
+.inventario-tarjetas {
+    position: relative;
+    overflow: visible !important;
+}
+
+.inventario-producto-card {
+    position: relative;
+    overflow: visible !important;
+}
+
+.inventario-producto-card.menu-activo {
+    z-index: 99999;
+}
+
+.inventario-menu-contenedor {
+    z-index: 1000000 !important;
+}
+
+.inventario-menu-contenedor .inventario-menu-acciones {
+    position: relative;
+    z-index: 1000001 !important;
+}

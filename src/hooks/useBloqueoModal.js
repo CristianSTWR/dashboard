@@ -9,24 +9,16 @@ export default function useBloqueoModal(mostrar) {
 
         const scrollY = window.scrollY;
 
-        const propiedadesBody = [
-            "position",
-            "top",
-            "left",
-            "right",
-            "width",
-            "overflow"
-        ];
+        const estilosBody = {
+            position: body.style.position,
+            top: body.style.top,
+            left: body.style.left,
+            right: body.style.right,
+            width: body.style.width,
+            overflow: body.style.overflow
+        };
 
-        const estilosOriginales = {};
-
-        propiedadesBody.forEach((propiedad) => {
-            estilosOriginales[propiedad] = body.style[propiedad];
-        });
-
-        const overflowHtml = html.style.overflow;
-
-        body.classList.add("modal-abierto");
+        const overflowHTML = html.style.overflow;
 
         body.style.position = "fixed";
         body.style.top = `-${scrollY}px`;
@@ -38,13 +30,8 @@ export default function useBloqueoModal(mostrar) {
         html.style.overflow = "hidden";
 
         return () => {
-            body.classList.remove("modal-abierto");
-
-            propiedadesBody.forEach((propiedad) => {
-                body.style[propiedad] = estilosOriginales[propiedad];
-            });
-
-            html.style.overflow = overflowHtml;
+            Object.assign(body.style, estilosBody);
+            html.style.overflow = overflowHTML;
 
             window.scrollTo(0, scrollY);
         };

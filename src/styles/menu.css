@@ -184,17 +184,24 @@
 }
 
 /* EVITAR DESBORDAMIENTO HORIZONTAL */
-html,
-body,
-#root {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
+html {
+    height: 100%;
     margin: 0;
+    padding: 0;
+    font-family: "Gabarito", system-ui, sans-serif;
 }
 
 body {
-    overflow-x: clip;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: white;
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 /* SAFE AREA EXCLUSIVA PARA PWA */

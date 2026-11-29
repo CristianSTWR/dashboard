@@ -1,4 +1,3 @@
-
 /* MODAL PRINCIPAL */
 
 
@@ -66,7 +65,8 @@
 
 /* PESTAÑAS */
 
-.ver-producto-contenedor .tabs, .tabs {
+.ver-producto-contenedor .tabs,
+.tabs {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -76,7 +76,8 @@
     flex-shrink: 0;
 }
 
-.ver-producto-contenedor .tabs button, .tabs button {
+.ver-producto-contenedor .tabs button,
+.tabs button {
     padding: 8px 16px;
     border: none;
     border-radius: 8px;
@@ -88,11 +89,13 @@
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-.ver-producto-contenedor .tabs button:hover, .tabs button:hover {
+.ver-producto-contenedor .tabs button:hover,
+.tabs button:hover {
     background: #f1f5f9;
 }
 
-.ver-producto-contenedor .tabs button.activo, .tabs button.activo {
+.ver-producto-contenedor .tabs button.activo,
+.tabs button.activo {
     background: var(--card);
     color: white;
     font-weight: 700;
@@ -100,23 +103,32 @@
 
 /* CONTENIDO CON SCROLL */
 
-.ver-producto-contenedor .contenido-scroll, .contenido-scroll {
+.ver-producto-contenedor .contenido-scroll,
+.contenido-scroll {
     flex: 1;
     min-height: 0;
-    margin-top: 5px;
+    min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    overscroll-behavior: contain;
 }
 
-.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar, .contenido-scroll::-webkit-scrollbar {
+.contenido-scroll::-webkit-scrollbar {
     width: 6px;
+    height: 0;
 }
 
-.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar-thumb, .contenido-scroll::-webkit-scrollbar-thumb {
+.contenido-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.contenido-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 10px;
+}
+
+.contenido-scroll::-webkit-scrollbar-corner {
+    background: transparent;
 }
 
 /* SECCIONES */
@@ -228,7 +240,36 @@
 
 /* ANIMACIONES */
 
+/* Contenedor principal del modal */
+.modal-ver-producto {
+    overflow: hidden;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+}
 
+/* Contenido que se desplaza */
+.modal-ver-producto-contenido {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Scrollbar */
+.modal-ver-producto-contenido::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-ver-producto-contenido::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-ver-producto-contenido::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
 
 @keyframes verProductoEntrada {
     from {

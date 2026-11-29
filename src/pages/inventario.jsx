@@ -89,6 +89,7 @@ export default function Inventario() {
         const anchoMenu = 210;
         const espacioLateral = 12;
 
+
         const arriba = espacioAbajo < alturaMenu &&
             espacioArriba > espacioAbajo;
 
@@ -134,9 +135,9 @@ export default function Inventario() {
         const anchoMenu = 210;
         const espacioDerecha = window.innerWidth - rect.right;
 
-        const lateral = espacioDerecha < anchoMenu
-            ? "derecha"
-            : "izquierda";
+        const lateral = espacioDerecha < anchoMenu + 12
+            ? "izquierda"
+            : "derecha";
 
         setMenuPosicion(posicion);
         setMenuLateral(lateral);
@@ -736,7 +737,8 @@ export default function Inventario() {
                 <div className="inventario-tarjetas">
                     {productos.map((producto) => (
                         <article
-                            className="inventario-producto-card"
+                            className={`inventario-producto-card ${menuAbierto === producto.id ? "menu-activo" : ""
+                                }`}
                             key={producto.id}
                         >
                             <div className="inventario-card-superior">

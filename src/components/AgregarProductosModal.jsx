@@ -225,7 +225,11 @@ function AgregarProductosModal({
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor">
+
+            <div className="blur-contenedor" style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
+
+
+            >
                 <div className="blur-encabezado" style={{ paddingLeft: "0.5rem", paddingRight: "0.5rem" }}>
                     <h2>
                         {tabActiva === "registrar"
