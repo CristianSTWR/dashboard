@@ -210,8 +210,6 @@ body {
 
     background: rgba(15, 23, 42, 0.25);
 
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
 }
 
 /* BLOQUEAR SCROLL DEL BODY */

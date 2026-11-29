@@ -1,24 +1,16 @@
 import { useEffect } from "react";
 
-export default function useBloqueoModal(abierto) {
+export default function useBloqueoModal(mostrar) {
     useEffect(() => {
-        if (!abierto) return;
+        if (!mostrar) return;
+
+        const scrollY = window.scrollY;
 
         const body = document.body;
         const html = document.documentElement;
-        const scrollY = window.scrollY;
 
-        const anterior = {
-            position: body.style.position,
-            top: body.style.top,
-            left: body.style.left,
-            right: body.style.right,
-            width: body.style.width,
-            overflow: body.style.overflow,
-            htmlOverflow: html.style.overflow
-        };
-
-        body.classList.add("modal-abierto");
+        const bodyOverflow = body.style.overflow;
+        const htmlOverflow = html.style.overflow;
 
         body.style.position = "fixed";
         body.style.top = `-${scrollY}px`;
@@ -30,20 +22,16 @@ export default function useBloqueoModal(abierto) {
         html.style.overflow = "hidden";
 
         return () => {
-            body.classList.remove("modal-abierto");
+            body.style.position = "";
+            body.style.top = "";
+            body.style.left = "";
+            body.style.right = "";
+            body.style.width = "";
+            body.style.overflow = bodyOverflow;
 
-            Object.assign(body.style, {
-                position: anterior.position,
-                top: anterior.top,
-                left: anterior.left,
-                right: anterior.right,
-                width: anterior.width,
-                overflow: anterior.overflow
-            });
-
-            html.style.overflow = anterior.htmlOverflow;
+            html.style.overflow = htmlOverflow;
 
             window.scrollTo(0, scrollY);
         };
-    }, [abierto]);
+    }, [mostrar]);
 }
