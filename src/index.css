@@ -209,24 +209,7 @@ body.modal-abierto {
   overflow: hidden !important;
 }
 
-/* CONTENEDOR DEL MODAL */
-.blur-contenedor {
-  position: relative;
-  transform: none;
-  top: auto;
-  left: auto;
 
-  background-color: white;
-  max-width: 33rem;
-  width: 100%;
-
-  font-family: "Gabarito", system-ui, sans-serif;
-
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.089);
-  padding: 0 8px 1rem;
-  border-radius: 20px;
-  text-align: left;
-}
 
 /* BLOQUEAR SCROLL DEL BODY */
 body.modal-abierto {
@@ -236,6 +219,10 @@ body.modal-abierto {
 html:has(body.modal-abierto) {
   overflow: hidden;
 }
+
+
+
+
 
 .blur {
   background-color: rgba(0, 0, 0, 0.205);
@@ -426,6 +413,49 @@ html:has(body.modal-abierto) {
   }
 }
 
+/* OVERLAY GLOBAL */
+.blur {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  background: rgba(15, 23, 42, 0.25);
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  overscroll-behavior: none;
+}
+
+/* CONTENEDOR DEL MODAL */
+.blur-contenedor {
+  position: relative;
+
+  background-color: white;
+  max-width: 33rem;
+  width: 100%;
+
+  font-family: "Gabarito", system-ui, sans-serif;
+
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.089);
+  padding: 0 8px 1rem;
+  border-radius: 20px;
+  text-align: left;
+
+  overscroll-behavior: contain;
+}
+
 @media (max-width: 650px) {
   .blur-contenedor {
     max-width: none;
@@ -442,33 +472,6 @@ html:has(body.modal-abierto) {
     position: fixed;
 
 
-  }
-
-  .blur {
-    padding: 0;
-    background: rgba(15, 23, 42, 0.25);
-  }
-
-  .blur-contenedor {
-    max-width: none;
-    width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
-
-    display: flex;
-    flex-direction: column;
-
-    border-radius: 0;
-    overflow: hidden;
-  }
-
-  .cuerpo {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .cuerpo {

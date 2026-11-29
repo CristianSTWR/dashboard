@@ -77,7 +77,19 @@ export default function AgregarStockModal({
         : producto.plural || producto.unidad_nombre;
 
     return createPortal(
-        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
+        <div
+            className={`blur ${esPWA ? "es-pwa" : ""}`}
+            onWheel={(e) => {
+                if (!e.target.closest(".blur-contenedor")) {
+                    e.preventDefault();
+                }
+            }}
+            onTouchMove={(e) => {
+                if (!e.target.closest(".blur-contenedor")) {
+                    e.preventDefault();
+                }
+            }}
+        >
             <div className="blur-contenedor">
                 <div className="blur-encabezado">
                     <h2>Agregar stock</h2>
