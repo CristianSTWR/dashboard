@@ -67,7 +67,8 @@
 /* TABLETS Y TELÉFONOS */
 @media (max-width: 1024px) {
     .menu-principal {
-
+        height: 54px;
+        padding: 0;
         box-sizing: border-box;
         background: #152530;
     }
