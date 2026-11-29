@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import useEsPWA from "../hooks/useEsPWA";
 import "../styles/ver-producto.css";
+import API from "../config/api";
 
+import { formatearFechaHora, formatearStock } from "../hooks/Helper";
 const formatoMoneda = (valor) =>
     new Intl.NumberFormat("es-DO", {
         style: "currency",
@@ -11,10 +13,6 @@ const formatoMoneda = (valor) =>
         minimumFractionDigits: 2
     }).format(Number(valor || 0));
 
-const formatearStock = (valor, permitirDecimal) =>
-    new Intl.NumberFormat("es-DO", {
-        maximumFractionDigits: permitirDecimal ? 3 : 0
-    }).format(Number(valor || 0));
 
 const normalizarItbis = (valor) => {
     const tasa = Number(valor || 0);
@@ -26,7 +24,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
     const esPWA = useEsPWA();
 
-
+    const [historial, setHistorial] = useState([]);
 
     const tasaItbis = normalizarItbis(producto.itbis);
 
@@ -43,6 +41,31 @@ export default function VerProducto({ mostrar, producto, onClose }) {
     const codigoPrincipal = producto.es_balanza
         ? producto.codigo_balanza
         : producto.codigo_barras || producto.codigo_interno;
+
+    const cargarHistorial = async () => {
+        try {
+            const response = await fetch(
+                `${API}/productos/${producto.id}/historial-stock`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Error cargando historial"
+                );
+            }
+
+            setHistorial(data.data || []);
+
+        } catch (error) {
+            console.error("ERROR CARGANDO HISTORIAL:", error);
+        }
+    };
 
 
 
@@ -94,16 +117,22 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor ver-producto-contenedor" style={{
-
-                maxHeight: "80vh",
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                padding: "0 .2rem",
-                margin: 0,
-
-            }}>
+            <div
+                className={`blur-contenedor ver-producto-contenedor ${tabActiva === "historial-stock" ? "modal-productos-expandido" : ""
+                    }`}
+                style={{
+                    width: "100%",
+                    maxWidth: tabActiva === "historial-stock" ? "1100px" : "480px",
+                    maxHeight: "80vh",
+                    overflow: "hidden",
+                    display: "flex",
+                    flexDirection: "column",
+                    padding: "0 .2rem",
+                    margin: 0,
+                    boxSizing: "border-box",
+                    transition: "max-width 0.3s ease"
+                }}
+            >
 
                 <div className="blur-encabezado">
                     <div>
@@ -137,7 +166,10 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                     </button>
 
                     <button
-                        onClick={() => setTabActiva("historial-stock")}
+                        onClick={() => {
+                            setTabActiva("historial-stock");
+                            cargarHistorial();
+                        }}
                         className={tabActiva === "historial-stock" ? "activo" : ""}
                     >
                         Historial de stock
@@ -301,16 +333,51 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                             </section>
                         </div>
                     ) : (
+
                         <div className="historial-stock">
-                            <div className="historial-web-pendiente">
-                                <Package size={30} />
-                                <h3>Historial de stock</h3>
-                                <p>
-                                    Conectaremos esta sección al historial de movimientos
-                                    mediante la API de FactuPlus.
-                                </p>
+                            <button onClick={cargarHistorial} className="boton-general" style={{ marginTop: 0, width: "auto", marginBottom: 10 }}>Actualizar</button>
+                            <div className="ver-producto-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Movimiento</th>
+                                            <th>Cantidad</th>
+                                            <th>Antes</th>
+                                            <th>Después</th>
+                                            <th>Usuario</th>
+                                            <th>Referencia</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {historial.map((h) => (
+                                            <tr key={h.id}>
+                                                <td>{formatearFechaHora(h.created_at)}</td>
+
+                                                <td>{h.tipo_movimiento}</td>
+
+                                                <td style={{ color: h.cantidad > 0 ? "green" : "red" }}>
+                                                    {h.cantidad > 0 ? "+" : ""}
+                                                    {formatearStock(h.cantidad, producto.permitir_decimal, producto.es_balanza)}
+                                                </td>
+
+                                                <td>{formatearStock(h.stock_antes, producto.permitir_decimal, producto.es_balanza)}</td>
+                                                <td>{formatearStock(h.stock_despues, producto.permitir_decimal, producto.es_balanza)}</td>
+
+
+
+                                                <td>{h.usuario || h.nombre || "Sistema"}</td>
+
+                                                <td>{h.referencia}</td>
+                                            </tr>
+                                        ))}
+
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
+
                     )}
                 </div>
             </div>

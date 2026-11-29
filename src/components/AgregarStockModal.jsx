@@ -1,6 +1,6 @@
 
 import { useState, useMemo, useEffect } from "react";
-
+import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import { X, PackagePlus } from "lucide-react";
 import useBloqueoModal from "../hooks/useBloqueoModal";
@@ -22,6 +22,7 @@ export default function AgregarStockModal({
     const [cantidad, setCantidad] = useState("");
     const [motivo, setMotivo] = useState("");
     const [motivoOtro, setMotivoOtro] = useState("");
+    const esPWA = useEsPWA()
     useBloqueoModal(mostrar);
     useEffect(() => {
         if (mostrar) {
@@ -75,7 +76,7 @@ export default function AgregarStockModal({
         : producto.plural || producto.unidad_nombre;
 
     return createPortal(
-        <div className="blur">
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div className="blur-contenedor">
                 <div className="blur-encabezado">
                     <h2>Agregar stock</h2>

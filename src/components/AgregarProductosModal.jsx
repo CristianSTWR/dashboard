@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useEsPWA from "../hooks/useEsPWA";
 import "../styles/agregar-productos.css";
 import { inputStyles, capitalizarCadaPalabra, primeraMayuscula, formatearStock } from "../hooks/Helper";
 import EscanerCodigoBarras from "../components/EscanerCodigoBarras";
@@ -13,6 +14,8 @@ function AgregarProductosModal({
     puedeAgregarProducto = true,
     unidades = []
 }) {
+
+    const esPWA = useEsPWA()
 
     const [esBalanza, setEsBalanza] = useState(false);
 
@@ -39,6 +42,8 @@ function AgregarProductosModal({
     const [productosTemp, setProductosTemp] = useState([]);
 
     const [mostrarEscaner, setMostrarEscaner] = useState(false);
+
+    const [modalExpandido, setModalExpandido] = useState(false);
 
     useBloqueoModal(mostrar);
 
@@ -219,7 +224,7 @@ function AgregarProductosModal({
     if (!mostrar) return null;
 
     return createPortal(
-        <div className="blur">
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
                 style={{
                     maxWidth: "950px",
@@ -228,7 +233,7 @@ function AgregarProductosModal({
                     flexDirection: "column"
                 }}
             >
-                <div className="blur-contenedor " style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
+                <div className="blur-contenedor" style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
 
 
                 >

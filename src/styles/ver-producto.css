@@ -370,3 +370,122 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+.ver-producto-contenedor {
+    width: 100%;
+    transition: max-width 0.3s ease;
+}
+
+.ver-producto-contenedor.modal-productos-expandido {
+    width: 100%;
+    max-width: 1100px !important;
+}
+
+@media (max-width: 650px) {
+    .ver-producto-contenedor.modal-productos-expandido {
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .historial-stock {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .historial-stock .ver-producto-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow: visible;
+        border: none;
+        background: transparent;
+    }
+
+    .historial-stock table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+    }
+
+    .historial-stock thead {
+        display: none;
+    }
+
+    .historial-stock tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .historial-stock tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 14px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .04);
+    }
+
+    .historial-stock tbody td {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .historial-stock tbody td::before {
+        font-size: 11px;
+        font-weight: 600;
+        color: #8a929e;
+        margin-bottom: 4px;
+    }
+
+    .historial-stock tbody td:nth-child(1)::before {
+        content: "Fecha";
+    }
+
+    .historial-stock tbody td:nth-child(2)::before {
+        content: "Movimiento";
+    }
+
+    .historial-stock tbody td:nth-child(3)::before {
+        content: "Cantidad";
+    }
+
+    .historial-stock tbody td:nth-child(4)::before {
+        content: "Stock anterior";
+    }
+
+    .historial-stock tbody td:nth-child(5)::before {
+        content: "Stock posterior";
+    }
+
+    .historial-stock tbody td:nth-child(6)::before {
+        content: "Usuario";
+    }
+
+    .historial-stock tbody td:nth-child(7)::before {
+        content: "Referencia";
+    }
+
+    .historial-stock tbody td:nth-child(1) {
+        grid-column: 1 / -1;
+    }
+
+    .historial-stock tbody td:nth-child(3) {
+        font-weight: 700;
+        font-size: 17px;
+    }
+
+    .historial-stock tbody td:nth-child(7) {
+        grid-column: 1 / -1;
+    }
+}
