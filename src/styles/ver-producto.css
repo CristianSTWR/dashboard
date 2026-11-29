@@ -336,25 +336,21 @@
     }
 } */
 
-@supports (padding-top: env(safe-area-inset-top)) {
-    .blur {
-        padding-top: env(safe-area-inset-top);
-    }
-}
 
 /* ADAPTACIÓN IPHONE */
+/* ADAPTACIÓN PWA EN MÓVILES */
 
 @media (max-width: 768px) {
 
-    .blur {
+    .blur.es-pwa {
         padding: 0;
         align-items: stretch;
         justify-content: center;
     }
 
-    .blur-contenedor.ver-producto-contenedor, .blur-contenedor {
+    .blur.es-pwa .blur-contenedor.ver-producto-contenedor {
         width: 100%;
-        height: 100%;
+        height: 100dvh;
         max-height: 100dvh !important;
         margin: 0;
 
@@ -367,7 +363,7 @@
         overflow: hidden;
     }
 
-    .ver-producto-contenedor .contenido-scroll, .blur-contenedor .contenido-scroll {
+    .blur.es-pwa .contenido-scroll {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
