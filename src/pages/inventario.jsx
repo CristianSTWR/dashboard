@@ -404,7 +404,23 @@ export default function Inventario() {
                 }
 
                 if (data.accion === "crear") {
-                    actualizar();
+                    const nuevoProducto = data.producto;
+
+                    if (!nuevoProducto) return;
+
+                    setProductos((actuales) => {
+                        const existe = actuales.some(
+                            (producto) =>
+                                String(producto.id) === String(nuevoProducto.id)
+                        );
+
+                        if (existe) return actuales;
+
+                        return [nuevoProducto, ...actuales].slice(0, porPagina);
+                    });
+
+                    setTotalProductos((actual) => actual + 1);
+
                     return;
                 }
 
