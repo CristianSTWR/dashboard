@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import useEsPWA from "../hooks/useEsPWA";
 import {
     Home,
     Package,
@@ -34,9 +35,9 @@ const opciones = [
 
 export default function Menu() {
     const [abierto, setAbierto] = useState(false);
-
+    const esPWA = useEsPWA();
     return (
-        <nav className="menu-principal">
+        <nav className={`menu-principal ${esPWA ? "es-pwa" : ""}`}>
             <div className="menu-escritorio">
                 <div className="menu-opciones">
                     {opciones.map(({ nombre, ruta, icono: Icono }) => (
@@ -78,7 +79,7 @@ export default function Menu() {
             <div className={`menu-panel-movil ${abierto ? "visible" : ""}`}>
                 <div className="menu-panel-titulo">
                     <span>Navegación</span>
-                 
+
                 </div>
 
                 {opciones.map(({ nombre, ruta, icono: Icono }) => (
