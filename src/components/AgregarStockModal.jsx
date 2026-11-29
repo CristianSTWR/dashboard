@@ -79,75 +79,176 @@ export default function AgregarStockModal({
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div className="blur-contenedor">
-                <div className="blur-encabezado">
-                    <h2>Agregar stock</h2>
+                <div className="blur-encabezado" style={{
+                    
+                    marginBottom: "1rem",}}>
+                <h2>Agregar stock</h2>
 
-                    <button
-                        className="boton-cerrar"
-                        onClick={onClose}
-                        title="Cerrar"
-                        type="button"
-                        disabled={loader}
-                    >
-                        <X size={20} />
-                    </button>
+                <button
+                    className="boton-cerrar"
+                    onClick={onClose}
+                    title="Cerrar"
+                    type="button"
+                    disabled={loader}
+                >
+                    <X size={20} />
+                </button>
+            </div>
+
+            <div className="cuerpo">
+                <div
+                    className="info-producto"
+                    style={{
+                        backgroundColor: "var(--muted2)",
+                        padding: "0.5rem",
+                        borderRadius: "8px",
+                        margin: "0 0.5rem",
+                        marginTop: "0.2rem",
+                        marginBottom: "1.2rem",
+                        color: "var(--card)"
+                    }}
+                >
+                    <p style={{ margin: "4px 0" }}>
+                        <strong>Producto:</strong> {producto.nombre}
+                    </p>
+
+                    <p style={{ margin: "4px 0" }}>
+                        <strong>Código:</strong> {codigo || "Sin código"}
+                    </p>
+
+                    <p style={{ margin: "4px 0" }}>
+                        <strong>Stock actual:</strong>{" "}
+                        {formatearStock(
+                            producto.stock,
+                            producto.permitir_decimal,
+                            producto.es_balanza
+                        )}{" "}
+                        {unidad || ""}
+                    </p>
+
+                    <p style={{ margin: "4px 0" }}>
+                        <strong>Stock alerta:</strong>{" "}
+                        {formatearStock(
+                            producto.stock_minimo,
+                            producto.permitir_decimal,
+                            producto.es_balanza
+                        )}{" "}
+                        {producto.unidad_nombre || ""}
+                    </p>
+
+                    <p style={{ margin: "4px 0" }}>
+                        <strong>Última actualización:</strong>{" "}
+                        {formatearFechaHora(producto.updated_at)}
+                    </p>
                 </div>
 
-                <div className="cuerpo">
+                <form
+                    onSubmit={handleSubmit}
+                    style={{
+                        paddingLeft: "0.5rem",
+                        paddingRight: "0.5rem",
+                        marginTop: "1rem"
+                    }}
+                >
                     <div
-                        className="info-producto"
+                        className="input-two"
                         style={{
-                            backgroundColor: "var(--muted2)",
-                            padding: "0.5rem",
-                            borderRadius: "8px",
-                            margin: "0 0.5rem",
-                            marginTop: "0.2rem",
-                            marginBottom: "1.2rem",
-                            color: "var(--card)"
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "flex-start",
+                            gap: 7,
+                            marginBottom: 15
                         }}
                     >
-                        <p style={{ margin: "4px 0" }}>
-                            <strong>Producto:</strong> {producto.nombre}
-                        </p>
+                        <label className="input-label-two label-factor">
+                            Cantidad a agregar al inventario
+                        </label>
 
-                        <p style={{ margin: "4px 0" }}>
-                            <strong>Código:</strong> {codigo || "Sin código"}
-                        </p>
+                        <input
+                            className="input-field-two factor-input"
+                            type="text"
+                            inputMode="decimal"
+                            style={inputStyles.base}
+                            name="cantidad"
+                            placeholder="Ingrese la cantidad"
+                            value={cantidad}
+                            disabled={loader}
+                            onChange={(e) => {
+                                let value = e.target.value.replace(/[^0-9.]/g, "");
+                                const parts = value.split(".");
 
-                        <p style={{ margin: "4px 0" }}>
-                            <strong>Stock actual:</strong>{" "}
-                            {formatearStock(
-                                producto.stock,
-                                producto.permitir_decimal,
-                                producto.es_balanza
-                            )}{" "}
-                            {unidad || ""}
-                        </p>
+                                if (parts.length > 2) {
+                                    value = parts[0] + "." + parts.slice(1).join("");
+                                }
 
-                        <p style={{ margin: "4px 0" }}>
-                            <strong>Stock alerta:</strong>{" "}
-                            {formatearStock(
-                                producto.stock_minimo,
-                                producto.permitir_decimal,
-                                producto.es_balanza
-                            )}{" "}
-                            {producto.unidad_nombre || ""}
-                        </p>
+                                if (!producto.permitir_decimal) {
+                                    value = value.replace(/\./g, "");
+                                }
 
-                        <p style={{ margin: "4px 0" }}>
-                            <strong>Última actualización:</strong>{" "}
-                            {formatearFechaHora(producto.updated_at)}
-                        </p>
+                                value = value.slice(0, 10);
+                                setCantidad(value);
+                            }}
+                            required
+                        />
                     </div>
 
-                    <form
-                        onSubmit={handleSubmit}
+                    <div
+                        className="input-two"
                         style={{
-                            paddingLeft: "0.5rem",
-                            paddingRight: "0.5rem",
-                            marginTop: "1rem"
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "flex-start",
+                            gap: 7,
+                            marginBottom: 15
                         }}
                     >
+                        <label className="input-label-two label-factor">
+                            Motivo
+                        </label>
+
+                        <select
+                            value={motivo}
+                            onChange={(e) => setMotivo(e.target.value)}
+                            className="input-field-two unidad-input"
+                            style={inputStyles.base}
+                            disabled={loader}
+                            required
+                        >
+                            <option value="">Seleccione motivo</option>
+
+                            <optgroup label="Compras">
+                                <option value="Compra">Compra</option>
+                                <option value="Reposición">Reposición</option>
+                                <option value="Pedido recibido">Pedido recibido</option>
+                            </optgroup>
+
+                            <optgroup label="Movimientos internos">
+                                <option value="Transferencia recibida">Transferencia recibida</option>
+                                <option value="Reubicación de almacén">Reubicación de almacén</option>
+                            </optgroup>
+
+                            <optgroup label="Clientes">
+                                <option value="Devolución de cliente">Devolución de cliente</option>
+                                <option value="Cancelación de venta">Cancelación de venta</option>
+                            </optgroup>
+
+                            <optgroup label="Correcciones">
+                                <option value="Ajuste positivo">Ajuste positivo</option>
+                                <option value="Corrección de error">Corrección de error</option>
+                                <option value="Conteo físico">Conteo físico</option>
+                                <option value="Inventario inicial">Inventario inicial</option>
+                            </optgroup>
+
+                            <optgroup label="Administrativo">
+                                <option value="Auditoría">Auditoría</option>
+                                <option value="Ajuste manual autorizado">Ajuste manual autorizado</option>
+                            </optgroup>
+
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    {motivo === "Otro" && (
                         <div
                             className="input-two"
                             style={{
@@ -159,145 +260,46 @@ export default function AgregarStockModal({
                             }}
                         >
                             <label className="input-label-two label-factor">
-                                Cantidad a agregar al inventario
+                                Especifique el motivo
                             </label>
 
                             <input
-                                className="input-field-two factor-input"
                                 type="text"
-                                inputMode="decimal"
+                                className="input-field-two unidad-input"
                                 style={inputStyles.base}
-                                name="cantidad"
-                                placeholder="Ingrese la cantidad"
-                                value={cantidad}
+                                placeholder="Escriba el motivo"
+                                value={motivoOtro}
                                 disabled={loader}
-                                onChange={(e) => {
-                                    let value = e.target.value.replace(/[^0-9.]/g, "");
-                                    const parts = value.split(".");
-
-                                    if (parts.length > 2) {
-                                        value = parts[0] + "." + parts.slice(1).join("");
-                                    }
-
-                                    if (!producto.permitir_decimal) {
-                                        value = value.replace(/\./g, "");
-                                    }
-
-                                    value = value.slice(0, 10);
-                                    setCantidad(value);
-                                }}
+                                onChange={(e) =>
+                                    setMotivoOtro(primeraMayuscula(e.target.value))
+                                }
                                 required
                             />
                         </div>
+                    )}
 
-                        <div
-                            className="input-two"
+                    <div className="acciones-form">
+                        <button
+                            type="submit"
+                            className="boton-general"
+                            disabled={!formularioValido || loader}
                             style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "flex-start",
-                                gap: 7,
-                                marginBottom: 15
+                                backgroundColor: formularioValido && !loader
+                                    ? "var(--card)"
+                                    : "#bfc3c7",
+                                marginTop: 0,
+                                marginBottom: 10
                             }}
                         >
-                            <label className="input-label-two label-factor">
-                                Motivo
-                            </label>
-
-                            <select
-                                value={motivo}
-                                onChange={(e) => setMotivo(e.target.value)}
-                                className="input-field-two unidad-input"
-                                style={inputStyles.base}
-                                disabled={loader}
-                                required
-                            >
-                                <option value="">Seleccione motivo</option>
-
-                                <optgroup label="Compras">
-                                    <option value="Compra">Compra</option>
-                                    <option value="Reposición">Reposición</option>
-                                    <option value="Pedido recibido">Pedido recibido</option>
-                                </optgroup>
-
-                                <optgroup label="Movimientos internos">
-                                    <option value="Transferencia recibida">Transferencia recibida</option>
-                                    <option value="Reubicación de almacén">Reubicación de almacén</option>
-                                </optgroup>
-
-                                <optgroup label="Clientes">
-                                    <option value="Devolución de cliente">Devolución de cliente</option>
-                                    <option value="Cancelación de venta">Cancelación de venta</option>
-                                </optgroup>
-
-                                <optgroup label="Correcciones">
-                                    <option value="Ajuste positivo">Ajuste positivo</option>
-                                    <option value="Corrección de error">Corrección de error</option>
-                                    <option value="Conteo físico">Conteo físico</option>
-                                    <option value="Inventario inicial">Inventario inicial</option>
-                                </optgroup>
-
-                                <optgroup label="Administrativo">
-                                    <option value="Auditoría">Auditoría</option>
-                                    <option value="Ajuste manual autorizado">Ajuste manual autorizado</option>
-                                </optgroup>
-
-                                <option value="Otro">Otro</option>
-                            </select>
-                        </div>
-
-                        {motivo === "Otro" && (
-                            <div
-                                className="input-two"
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "flex-start",
-                                    gap: 7,
-                                    marginBottom: 15
-                                }}
-                            >
-                                <label className="input-label-two label-factor">
-                                    Especifique el motivo
-                                </label>
-
-                                <input
-                                    type="text"
-                                    className="input-field-two unidad-input"
-                                    style={inputStyles.base}
-                                    placeholder="Escriba el motivo"
-                                    value={motivoOtro}
-                                    disabled={loader}
-                                    onChange={(e) =>
-                                        setMotivoOtro(primeraMayuscula(e.target.value))
-                                    }
-                                    required
-                                />
-                            </div>
-                        )}
-
-                        <div className="acciones-form">
-                            <button
-                                type="submit"
-                                className="boton-general"
-                                disabled={!formularioValido || loader}
-                                style={{
-                                    backgroundColor: formularioValido && !loader
-                                        ? "var(--card)"
-                                        : "#bfc3c7",
-                                    marginTop: 0,
-                                    marginBottom: 10
-                                }}
-                            >
-                                {loader
-                                    ? <span className="loader-white"></span>
-                                    : "Agregar stock"}
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                            {loader
+                                ? <span className="loader-white"></span>
+                                : "Agregar stock"}
+                        </button>
+                    </div>
+                </form>
             </div>
-        </div>,
+        </div>
+        </div >,
         document.body
     );
 }

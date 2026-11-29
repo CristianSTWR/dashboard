@@ -18,9 +18,11 @@ import {
 import VerProducto from "../components/VerProducto";
 import AgregarStockModal from "../components/AgregarStockModal";
 import AgregarProductosModal from "../components/AgregarProductosModal";
+import UnidadesModal from "../components/UnidadesModal";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
+import useToast from "../hooks/useToast";
 
 
 const formatoMoneda = (valor) =>
@@ -40,7 +42,7 @@ const formatoStock = (producto) => {
 import { useEmpresaCompartida } from "../components/EmpresaContext";
 
 export default function Inventario() {
-
+    const [toast, setToast] = useToast();
     const { empresa } = useEmpresaCompartida();
 
     const empresaUuid = empresa?.uuid;
@@ -519,6 +521,10 @@ export default function Inventario() {
         }
     };
 
+    /* Unidades */
+
+    const [mostrarUnidades, setMostrarUnidades] = useState(false);
+
 
 
 
@@ -533,7 +539,9 @@ export default function Inventario() {
                         <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                             Agregar producto
                         </button>
-                        <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }}>
+                        <button
+                            onClick={() => setMostrarUnidades(true)}
+                            className="boton-general" style={{ width: "auto", marginTop: "1rem" }}>
 
                             Ver unidades registradas
                         </button>
@@ -635,7 +643,7 @@ export default function Inventario() {
                     <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                         Agregar producto
                     </button>
-                    <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }}>
+                    <button className="boton-general" onClick={() => setMostrarUnidades(true)} style={{ width: "100%", marginTop: "0.5rem" }}>
                         Ver unidades registradas
                     </button>
                 </div>
@@ -934,6 +942,19 @@ export default function Inventario() {
                 puedeAgregarProducto={puedeAgregarProducto} */
                 />
             )}
+
+            {mostrarUnidades && (
+                <UnidadesModal
+                    mostrar={mostrarUnidades}
+                    unidades={unidades}
+                    setUnidades={setUnidades}
+                    setMostrarUnidades={setMostrarUnidades}
+                    onClose={() => setMostrarUnidades(false)}
+                    setToast={setToast}
+                />
+            )
+
+            }
 
 
         </div>
