@@ -1,0 +1,140 @@
+.unidades-agregados-get button{
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+    border: none;
+    padding: .3rem;
+    color: red;
+    border: 1px solid rgb(275, 75,75 );
+    border-radius: .3rem;
+}
+
+
+
+/* TABLA DE UNIDADES */
+
+.tabla-unidades-medidas {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: white;
+}
+
+/* ENCABEZADO */
+
+.tabla-unidades-medidas thead th {
+    padding: 10px 8px;
+    color: #152530;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 1px solid #e9edf2;
+}
+
+.tabla-unidades-medidas thead th:last-child {
+    width: 105px;
+}
+
+/* FILAS */
+
+.tabla-unidades-medidas tbody tr {
+    border-bottom: 1px solid #edf0f3;
+    transition: background 0.2s ease;
+}
+
+.tabla-unidades-medidas tbody tr:hover {
+    background: #f8fafc;
+}
+
+.tabla-unidades-medidas tbody td {
+    padding: 7px 8px;
+    color: #243142;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.tabla-unidades-medidas tbody td:first-child {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.tabla-unidades-medidas tbody td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+/* BOTÓN EDITAR */
+
+.tabla-unidades-medidas .editar-tabla-boton-blur,
+.tabla-unidades-medidas .eliminar-rol-config {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid #dce2e8;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tabla-unidades-medidas .editar-tabla-boton-blur {
+    color: var(--txt2);
+}
+
+.tabla-unidades-medidas .editar-tabla-boton-blur:hover {
+    background: #152530;
+    border-color: #152530;
+    color: white;
+}
+
+.unidades-medidas-tabla th, .unidades-medidas-tabla td{
+    padding-left: 0;
+    padding-right: 0;
+}
+
+
+
+/* MÓVIL */
+
+@media (max-width: 650px) {
+
+    .tabla-unidades-medidas {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .tabla-unidades-medidas thead th {
+        padding: 9px 5px;
+        font-size: 13px;
+    }
+
+    .tabla-unidades-medidas thead th:last-child {
+        width: 90px;
+    }
+
+    .tabla-unidades-medidas tbody td {
+        padding: 6px 5px;
+        font-size: 13px;
+    }
+
+    .tabla-unidades-medidas tbody td:last-child {
+        gap: 5px;
+    }
+
+    .tabla-unidades-medidas .editar-tabla-boton-blur,
+    .tabla-unidades-medidas .eliminar-rol-config {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+    }
+
+    .tabla-unidades-medidas .editar-tabla-boton-blur svg,
+    .tabla-unidades-medidas .eliminar-rol-config svg {
+        width: 15px;
+        height: 15px;
+    }
+}

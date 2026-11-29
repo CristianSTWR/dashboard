@@ -127,7 +127,7 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
     return (
         <div className="blur">
 
-            <div className="blur-contenedor">
+            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem"}}>
                 <div className="blur-encabezado">
                     <h2>Agregar nueva unidad</h2>
                     <button onClick={onClose}>
@@ -137,19 +137,12 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
                     </button>
                 </div>
 
-                <div className="cuerpo-agregar-unidad">
+                <div className="contenido-scroll" >
                     <form
                         onSubmit={handleAgregar}
                         autoComplete="off"
                         noValidate
-                        style={{
-                            marginTop: "0.5rem",
-                            display: "flex",
-                            flexDirection: "column",
-                            paddingBottom: "1rem",
-                            marginLeft: "1rem",
-                            marginRight: "1rem",
-                        }}
+                     
                     >
                         <div
                             className="input-two"
@@ -290,7 +283,7 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
                     </form>
 
                     {unidadesTemp.length > 0 && (
-                        <div className="unidades-agregados-contenedor">
+                        <div className="unidades-agregados-contenedor" style={{ paddingLeft: "0.5rem", paddingRight: "0.5rem" }}>
                             <h3>Unidades agregadas</h3>
                             <div
                                 style={{
@@ -331,7 +324,7 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
                 </div>
 
                 {unidadesTemp.length > 0 && (
-                    <div className="acciones-registrar-unidades">
+                    <div className="acciones-registrar-unidades" style={{ paddingLeft: "1rem", paddingRight: "1rem" }}>
                         <button
                             className="boton-general boton-enviar-unidades"
                             onClick={handleEnviarTodos}
