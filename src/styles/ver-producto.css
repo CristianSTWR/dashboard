@@ -107,28 +107,22 @@
 .contenido-scroll {
     flex: 1;
     min-height: 0;
-    min-width: 0;
+    margin-top: 5px;
     overflow-y: auto;
     overflow-x: hidden;
-    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
+.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar,
 .contenido-scroll::-webkit-scrollbar {
     width: 6px;
-    height: 0;
 }
 
-.contenido-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-
+.ver-producto-contenedor .contenido-scroll::-webkit-scrollbar-thumb,
 .contenido-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 10px;
-}
-
-.contenido-scroll::-webkit-scrollbar-corner {
-    background: transparent;
 }
 
 /* SECCIONES */
@@ -240,35 +234,14 @@
 
 /* ANIMACIONES */
 
-/* Contenedor principal del modal */
-.modal-ver-producto {
-    overflow: hidden;
-    border-radius: 18px;
-    display: flex;
-    flex-direction: column;
-}
+@keyframes verProductoFondo {
+    from {
+        opacity: 0;
+    }
 
-/* Contenido que se desplaza */
-.modal-ver-producto-contenido {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-}
-
-/* Scrollbar */
-.modal-ver-producto-contenido::-webkit-scrollbar {
-    width: 6px;
-}
-
-.modal-ver-producto-contenido::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.modal-ver-producto-contenido::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 10px;
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes verProductoEntrada {
@@ -307,6 +280,8 @@
 
 
 /* TELÉFONOS */
+
+
 
 /* @media (max-width: 480px) {
     .ver-producto-contenedor {
@@ -416,109 +391,161 @@
 
 @media (max-width: 650px) {
     .ver-producto-contenedor.modal-productos-expandido {
-        max-width: 100% !important;
+        max-width: none;
+        width: 100%;
     }
+}
+
+
+/* HISTORIAL DE STOCK */
+
+.historial-stock {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 5px;
+    box-sizing: border-box;
+}
+
+.historial-stock .ver-producto-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.historial-stock-movil {
+    display: none;
+}
+
+.historial-stock-tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.historial-stock-tabla th,
+.historial-stock-tabla td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eef2f6;
+    font-size: 13px;
 }
 
 @media (max-width: 650px) {
 
     .historial-stock {
-        width: 100%;
-        min-width: 0;
+        padding: 10px 0;
     }
 
-    .historial-stock .ver-producto-wrap {
-        width: 100%;
-        max-width: 100%;
-        overflow: visible;
-        border: none;
-        background: transparent;
-    }
-
-    .historial-stock table {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        border-collapse: separate;
-    }
-
-    .historial-stock thead {
+    .historial-stock-tabla {
         display: none;
     }
 
-    .historial-stock tbody {
+    .historial-stock-movil {
         display: flex;
         flex-direction: column;
         gap: 12px;
         width: 100%;
     }
 
-    .historial-stock tbody tr {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        padding: 14px;
+    .historial-movimiento-card {
+        width: 100%;
+        min-width: 0;
+        padding: 15px;
+        box-sizing: border-box;
         background: white;
         border: 1px solid #e5e7eb;
-        border-radius: 14px;
+        border-radius: 12px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, .04);
     }
 
-    .historial-stock tbody td {
+    .historial-movimiento-encabezado {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid #eef2f6;
+    }
+
+    .historial-movimiento-encabezado > div {
         display: flex;
         flex-direction: column;
+        gap: 5px;
         min-width: 0;
-        padding: 0;
-        border: none;
+    }
+
+    .historial-movimiento-fecha {
+        color: #8a929e;
+        font-size: 11px;
+    }
+
+    .historial-movimiento-encabezado strong {
         font-size: 14px;
+        color: #243142;
+        text-transform: capitalize;
+    }
+
+    .historial-cantidad {
+        flex-shrink: 0;
+        padding: 7px 11px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .historial-cantidad.entrada {
+        background: #e7f7ee;
+        color: #15803d;
+    }
+
+    .historial-cantidad.salida {
+        background: #fdeaea;
+        color: #dc2626;
+    }
+
+    .historial-movimiento-datos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 12px;
+        padding: 15px 0;
+    }
+
+    .historial-movimiento-datos div,
+    .historial-movimiento-referencia {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .historial-movimiento-datos span,
+    .historial-movimiento-referencia span {
+        color: #8a929e;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .historial-movimiento-datos strong,
+    .historial-movimiento-referencia strong {
+        color: #243142;
+        font-size: 13px;
         overflow-wrap: anywhere;
     }
 
-    .historial-stock tbody td::before {
-        font-size: 11px;
-        font-weight: 600;
-        color: #8a929e;
-        margin-bottom: 4px;
+    .historial-movimiento-referencia {
+        padding-top: 12px;
+        border-top: 1px solid #eef2f6;
     }
 
-    .historial-stock tbody td:nth-child(1)::before {
-        content: "Fecha";
+    .historial-sin-movimientos {
+        padding: 30px 15px;
+        color: #64748b;
+        text-align: center;
+        font-size: 13px;
     }
+}
 
-    .historial-stock tbody td:nth-child(2)::before {
-        content: "Movimiento";
-    }
-
-    .historial-stock tbody td:nth-child(3)::before {
-        content: "Cantidad";
-    }
-
-    .historial-stock tbody td:nth-child(4)::before {
-        content: "Stock anterior";
-    }
-
-    .historial-stock tbody td:nth-child(5)::before {
-        content: "Stock posterior";
-    }
-
-    .historial-stock tbody td:nth-child(6)::before {
-        content: "Usuario";
-    }
-
-    .historial-stock tbody td:nth-child(7)::before {
-        content: "Referencia";
-    }
-
-    .historial-stock tbody td:nth-child(1) {
-        grid-column: 1 / -1;
-    }
-
-    .historial-stock tbody td:nth-child(3) {
-        font-weight: 700;
-        font-size: 17px;
-    }
-
-    .historial-stock tbody td:nth-child(7) {
-        grid-column: 1 / -1;
+@media (max-width: 650px) {
+    .historial-movimiento-card {
+        border: none !important;
+        box-shadow: none !important;
     }
 }

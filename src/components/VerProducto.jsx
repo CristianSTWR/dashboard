@@ -122,7 +122,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                     }`}
                 style={{
                     width: "100%",
-                    maxWidth: tabActiva === "historial-stock" ? "1100px" : "480px",
+                    maxWidth: tabActiva === "historial-stock" ? "none" : "480px",
                     maxHeight: "80vh",
                     overflow: "hidden",
                     display: "flex",
@@ -334,10 +334,24 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                         </div>
                     ) : (
 
+
                         <div className="historial-stock">
-                            <button onClick={cargarHistorial} className="boton-general" style={{ marginTop: 0, width: "auto", marginBottom: 10 }}>Actualizar</button>
+                            <button
+                                onClick={cargarHistorial}
+                                className="boton-general"
+                                style={{
+                                    marginTop: 0,
+                                    width: "auto",
+                                    marginBottom: 12
+                                }}
+                            >
+                                Actualizar
+                            </button>
+
                             <div className="ver-producto-wrap">
-                                <table>
+
+                                {/* TABLA PARA PC */}
+                                <table className="historial-stock-tabla">
                                     <thead>
                                         <tr>
                                             <th>Fecha</th>
@@ -354,29 +368,94 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                                         {historial.map((h) => (
                                             <tr key={h.id}>
                                                 <td>{formatearFechaHora(h.created_at)}</td>
-
                                                 <td>{h.tipo_movimiento}</td>
-
-                                                <td style={{ color: h.cantidad > 0 ? "green" : "red" }}>
+                                                <td style={{
+                                                    color: h.cantidad > 0 ? "green" : "red"
+                                                }}>
                                                     {h.cantidad > 0 ? "+" : ""}
-                                                    {formatearStock(h.cantidad, producto.permitir_decimal, producto.es_balanza)}
+                                                    {formatearStock(
+                                                        h.cantidad,
+                                                        producto.permitir_decimal,
+                                                        producto.es_balanza
+                                                    )}
                                                 </td>
-
-                                                <td>{formatearStock(h.stock_antes, producto.permitir_decimal, producto.es_balanza)}</td>
-                                                <td>{formatearStock(h.stock_despues, producto.permitir_decimal, producto.es_balanza)}</td>
-
-
-
+                                                <td>
+                                                    {formatearStock(h.stock_antes, producto.permitir_decimal, producto.es_balanza)}
+                                                </td>
+                                                <td>
+                                                    {formatearStock(h.stock_despues, producto.permitir_decimal, producto.es_balanza)}
+                                                </td>
                                                 <td>{h.usuario || h.nombre || "Sistema"}</td>
-
-                                                <td>{h.referencia}</td>
+                                                <td>{h.referencia || "-"}</td>
                                             </tr>
                                         ))}
-
                                     </tbody>
                                 </table>
+
+                                {/* TARJETAS PARA MÓVIL */}
+                                <div className="historial-stock-movil">
+                                    {historial.map((h) => (
+                                        <article className="historial-movimiento-card" key={h.id}>
+
+                                            <div className="historial-movimiento-encabezado">
+                                                <div>
+                                                    <span className="historial-movimiento-fecha">
+                                                        {formatearFechaHora(h.created_at)}
+                                                    </span>
+
+                                                    <strong>{h.tipo_movimiento}</strong>
+                                                </div>
+
+                                                <span className={`historial-cantidad ${Number(h.cantidad) > 0 ? "entrada" : "salida"
+                                                    }`}>
+                                                    {Number(h.cantidad) > 0 ? "+" : ""}
+                                                    {formatearStock(
+                                                        h.cantidad,
+                                                        producto.permitir_decimal,
+                                                        producto.es_balanza
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <div className="historial-movimiento-datos">
+                                                <div>
+                                                    <span>Stock anterior</span>
+                                                    <strong>
+                                                        {formatearStock(h.stock_antes, producto.permitir_decimal, producto.es_balanza)}
+                                                    </strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Stock posterior</span>
+                                                    <strong>
+                                                        {formatearStock(h.stock_despues, producto.permitir_decimal, producto.es_balanza)}
+                                                    </strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Usuario</span>
+                                                    <strong>{h.usuario || h.nombre || "Sistema"}</strong>
+                                                </div>
+                                            </div>
+
+                                            <div className="historial-movimiento-referencia">
+                                                <span>Referencia</span>
+                                                <strong>{h.referencia || "-"}</strong>
+                                            </div>
+
+                                        </article>
+                                    ))}
+
+                                    {historial.length === 0 && (
+                                        <div className="historial-sin-movimientos">
+                                            No hay movimientos de stock registrados.
+                                        </div>
+                                    )}
+                                </div>
+
                             </div>
                         </div>
+
 
                     )}
                 </div>
