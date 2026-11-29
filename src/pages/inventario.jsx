@@ -131,8 +131,15 @@ export default function Inventario() {
                 : "abajo";
         }
 
+        const anchoMenu = 210;
+        const espacioDerecha = window.innerWidth - rect.right;
+
+        const lateral = espacioDerecha < anchoMenu
+            ? "derecha"
+            : "izquierda";
+
         setMenuPosicion(posicion);
-        setMenuLateral("izquierda");
+        setMenuLateral(lateral);
         setMenuAbierto(producto.id);
     };
 
@@ -715,7 +722,7 @@ export default function Inventario() {
                                         </button>
 
                                         {menuAbierto === producto.id && (
-                                            <div className={`inventario-menu-posicion ${menuPosicion}`}>
+                                            <div className={`inventario-menu-contenedor ${menuPosicion} ${menuLateral}`}>
                                                 {renderMenuAcciones(producto)}
                                             </div>
                                         )}
