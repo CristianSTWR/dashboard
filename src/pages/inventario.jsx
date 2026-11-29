@@ -401,6 +401,16 @@ export default function Inventario() {
 
                 if (
                     data.tipo !== "producto_actualizado" ||
+                    data.accion !== "crear"
+                ) {
+
+                    actualizar()
+
+                    return;
+                }
+
+                if (
+                    data.tipo !== "producto_actualizado" ||
                     data.accion !== "stock_actualizado"
                 ) {
                     return;
