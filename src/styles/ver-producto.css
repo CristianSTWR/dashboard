@@ -543,9 +543,4 @@
     }
 }
 
-@media (max-width: 650px) {
-    .historial-movimiento-card {
-        border: none !important;
-        box-shadow: none !important;
-    }
-}
+
