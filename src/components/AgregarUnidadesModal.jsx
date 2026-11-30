@@ -2,16 +2,20 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import useUppercaseInput from "../hooks/inputMayuscula";
 import { inputStyles } from "../hooks/Helper";
+import useEsPWA from "../hooks/useEsPWA";
+import { createPortal } from "react-dom";
+import useBloqueoModal from "../hooks/useBloqueoModal";
 
 function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
     if (!mostrar) return null;
-
+    useBloqueoModal(mostrar);
     const [unidadesTemp, setUnidadesTemp] = useState([]);
     const [nombre, setNombre] = useState("");
     const [plural, setPlural] = useState("");
     const [permitirDecimal, setPermitirDecimal] = useState(false);
     const [pluralEditado, setPluralEditado] = useState(false);
     const inputRef = useRef(null);
+    const esPWA = useEsPWA()
 
     const nombreInput = useUppercaseInput("", {
         trimSpaces: true,
@@ -124,10 +128,10 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
         setUnidadesTemp((prev) => prev.filter((_, i) => i !== index));
     };
 
-    return (
-        <div className="blur">
+    return createPortal(
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
 
-            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem"}}>
+            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Agregar nueva unidad</h2>
                     <button onClick={onClose} className="boton-cerrar">
@@ -140,7 +144,7 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
                         onSubmit={handleAgregar}
                         autoComplete="off"
                         noValidate
-                     
+
                     >
                         <div
                             className="input-two"
@@ -333,7 +337,8 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
                     </div>
                 )}
             </div>
-        </div>
+        </div>,
+        document.body
 
     );
 }
