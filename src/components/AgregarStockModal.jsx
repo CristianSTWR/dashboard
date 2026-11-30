@@ -80,9 +80,7 @@ export default function AgregarStockModal({
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div className="blur-contenedor">
-                <div className="blur-encabezado" style={{
-                    
-                    marginBottom: "1rem",}}>
+                <div className="blur-encabezado">
                 <h2>Agregar stock</h2>
 
                 <button

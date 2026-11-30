@@ -33,8 +33,7 @@
     margin: 0;
     padding: 0;
     color: var(--card);
-    font-size: 1.1rem;
-    font-weight: 700;
+   
 }
 
 .ver-producto-contenedor .blur-encabezado p {

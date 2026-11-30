@@ -534,7 +534,7 @@ export default function Inventario() {
 
             <div className="inventario-titulo">
                 <div style={{ width: "100%" }}>
-                    <h1>Inventario</h1>
+                    <h1 style={{fontSize: "1.4rem"}}>Inventario</h1>
                     <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
                         <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                             Agregar producto
