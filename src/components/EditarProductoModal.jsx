@@ -3,6 +3,8 @@ import { useState, useMemo, useEffect } from "react";
 import useEsPWA from "../hooks/useEsPWA";
 import { inputStyles, formatearStock, formatearFechaHora, soloNumerosDecimal, formatearDecimal, primeraMayuscula } from "../hooks/Helper";
 
+import { createPortal } from "react-dom";
+import useBloqueoModal from "../hooks/useBloqueoModal";
 export default function EditarProductoModal({ mostrar, producto, loader, onClose, permisos, onSubmit, unidades }) {
 
 
@@ -138,7 +140,7 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
 
     if (!mostrar) return null;
 
-    return (
+    return createPortal(
         
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
@@ -501,7 +503,8 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
                     <button onClick={rehacerCambios} className="boton-general" style={{ marginTop: "0.5rem" }}>Rehacer cambios</button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     )
 
 }
