@@ -136,7 +136,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                 <div className="blur-encabezado">
                     <div>
-                        <h2>{producto.nombre}</h2>
+                        <h2 >{producto.nombre}</h2>
 
                         <p>
                             <em>
@@ -153,7 +153,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
                         title="Cerrar"
                         aria-label="Cerrar detalles"
                     >
-                        <X size={20} />
+                        <X size={26} color="var(--muted)" />
                     </button>
                 </div>
 

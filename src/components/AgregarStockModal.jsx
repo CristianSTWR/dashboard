@@ -1,5 +1,6 @@
 
 import { useState, useMemo, useEffect } from "react";
+
 import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import { X, PackagePlus } from "lucide-react";
@@ -91,7 +92,7 @@ export default function AgregarStockModal({
                     type="button"
                     disabled={loader}
                 >
-                    <X size={20} />
+                    <X size={26} color="var(--muted)" />
                 </button>
             </div>
 
