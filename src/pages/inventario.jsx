@@ -20,6 +20,8 @@ import AgregarStockModal from "../components/AgregarStockModal";
 import AgregarProductosModal from "../components/AgregarProductosModal";
 import UnidadesModal from "../components/UnidadesModal";
 import ReducirStockModal from "../components/ReducirStockModal";
+
+import EditarProductoModal from "../components/EditarProductoModal";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
@@ -536,7 +538,7 @@ export default function Inventario() {
         setMenuProductoAbierto(null);
         setMostrarReducirStock(producto)
     }
-  
+
     const reducirStockRegistrar = async ({ cantidad, motivo }) => {
         if (!productoActivo || loaderReducirStock) return;
 
@@ -581,6 +583,10 @@ export default function Inventario() {
     };
 
     /* */
+
+    const [mostrarEditarProducto, setMostrarEditarProducto] = useState(false)
+    const [loaderEditarProducto, setLoderEditarProducto] = useState(false)
+
 
 
 
@@ -1002,6 +1008,21 @@ export default function Inventario() {
                         setProductoActivo(null);
                     }}
                     onSubmit={agregarStockRegistrar}
+                />
+            )}
+
+            {modalAccion === "editar" && productoActivo && (
+                <EditarProductoModal
+                    mostrar={true}
+                    producto={productoActivo}
+                    loader={loaderEditarProducto}
+                    unidades={unidades}
+                     onClose={() => {
+                        if (loaderAgregarStock) return;
+                        setModalAccion(null);
+                        setProductoActivo(null);
+                    }}
+                   /*  onSubmit={guardarEditarProducto} */
                 />
             )}
 
