@@ -21,21 +21,6 @@
 
 /* ENCABEZADO */
 
-.ver-producto-contenedor .blur-encabezado {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.ver-producto-contenedor .blur-encabezado h2 {
-    margin: 0;
-    padding: 0;
-    color: var(--card);
-   
-}
-
 .ver-producto-contenedor .blur-encabezado p {
     margin: 5px 0 0;
     padding: 0;
