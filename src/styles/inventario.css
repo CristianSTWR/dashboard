@@ -780,10 +780,10 @@
     position: relative;
     z-index: 1000001 !important;
 }
-
 @media (max-width: 768px) {
     .inventario-web.es-pwa {
-        padding-top: env(safe-area-inset-top, 0px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
         padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-sizing: border-box;
     }
 }

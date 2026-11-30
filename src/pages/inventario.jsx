@@ -591,7 +591,7 @@ export default function Inventario() {
 
     return (
 
-        <div className={`inventario-web ${esPWA ? "inventario-pwa" : ""}`}>
+        <div className={`inventario-web ${esPWA ? "es-pwa" : ""}`}>
             <div className="inventario-titulo">
                 <div style={{ width: "100%" }}>
                     <h1 style={{ fontSize: "1.4rem" }}>Inventario</h1>
