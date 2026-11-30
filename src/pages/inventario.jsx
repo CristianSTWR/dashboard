@@ -15,6 +15,7 @@ import {
     Trash2
 } from "lucide-react";
 
+import useEsPWA from "../hooks/useEsPWA";
 import VerProducto from "../components/VerProducto";
 import AgregarStockModal from "../components/AgregarStockModal";
 import AgregarProductosModal from "../components/AgregarProductosModal";
@@ -77,6 +78,8 @@ export default function Inventario() {
     const [menuPosicion, setMenuPosicion] = useState("abajo");
     const menuRef = useRef(null);
     const botonMenuRef = useRef(null);
+
+     const esPWA = useEsPWA()
 
     const [menuLateral, setMenuLateral] = useState("izquierda");
 
