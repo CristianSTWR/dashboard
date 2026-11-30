@@ -280,8 +280,7 @@ function AgregarProductosModal({
                                 display: "flex",
                                 flexDirection: "column",
                                 paddingBottom: "1rem",
-                                marginLeft: "1rem",
-                                marginRight: "1rem"
+                               
                             }}
                         >
                             <div className="registrar-productos-form" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", width: "100%" }}>
