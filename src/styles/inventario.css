@@ -775,15 +775,16 @@
 .inventario-menu-contenedor {
     z-index: 1000000 !important;
 }
-
 .inventario-menu-contenedor .inventario-menu-acciones {
     position: relative;
     z-index: 1000001 !important;
 }
+
+/* Adaptación PWA */
 @media (max-width: 768px) {
     .inventario-web.es-pwa {
         padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
         box-sizing: border-box;
     }
 }
