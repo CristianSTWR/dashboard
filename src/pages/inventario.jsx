@@ -19,6 +19,7 @@ import VerProducto from "../components/VerProducto";
 import AgregarStockModal from "../components/AgregarStockModal";
 import AgregarProductosModal from "../components/AgregarProductosModal";
 import UnidadesModal from "../components/UnidadesModal";
+import ReducirStockModal from "../components/ReducirStockModal";
 import API from "../config/api";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
@@ -526,6 +527,63 @@ export default function Inventario() {
     const [mostrarUnidades, setMostrarUnidades] = useState(false);
 
 
+    /* Reducir stock */
+
+    const [mostrarReducirStock, setMostrarReducirStock] = useState(false)
+    const [loaderReducirStock, setLoaderReducirStock] = useState(false)
+
+    function reducirStockProducto(producto) {
+        setMenuProductoAbierto(null);
+        setMostrarReducirStock(producto)
+    }
+  
+    const reducirStockRegistrar = async ({ cantidad, motivo }) => {
+        if (!productoActivo || loaderReducirStock) return;
+
+        setLoaderReducirStock(true);
+
+        try {
+            const response = await fetch(
+                `${API}/productos/${productoActivo.id}/stock/salida`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        cantidad: Number(cantidad),
+                        motivo,
+                        movimiento_id: crypto.randomUUID()
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudo reducir el stock"
+                );
+            }
+
+            setModalAccion(null);
+            setProductoActivo(null);
+
+            await cargarProductos();
+
+        } catch (error) {
+            console.error("ERROR REDUCIENDO STOCK:", error);
+            alert(error.message || "Ocurrió un error al reducir stock");
+        } finally {
+            setLoaderReducirStock(false);
+        }
+    };
+
+    /* */
+
+
+
 
 
     return (
@@ -534,7 +592,7 @@ export default function Inventario() {
 
             <div className="inventario-titulo">
                 <div style={{ width: "100%" }}>
-                    <h1 style={{fontSize: "1.4rem"}}>Inventario</h1>
+                    <h1 style={{ fontSize: "1.4rem" }}>Inventario</h1>
                     <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
                         <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                             Agregar producto
@@ -916,13 +974,30 @@ export default function Inventario() {
                 />
             )}
 
+            {modalAccion === "reducir-stock" && productoActivo && (
+                <ReducirStockModal
+                    mostrar={true}
+                    producto={productoActivo}
+                    loader={loaderReducirStock}
+                    /* permisos={permisos} */
+                    onClose={() => {
+                        if (loaderAgregarStock) return;
+                        setModalAccion(null);
+                        setProductoActivo(null);
+                    }}
+                    onSubmit={reducirStockRegistrar}
+                />
+            )
+
+            }
+
             {modalAccion === "agregar-stock" && productoActivo && (
                 <AgregarStockModal
                     mostrar={true}
                     producto={productoActivo}
-                    /* loader={loaderAgregarStock} */
+                    loader={loaderAgregarStock}
                     onClose={() => {
-                        /* if (loaderAgregarStock) return; */
+                        if (loaderAgregarStock) return;
                         setModalAccion(null);
                         setProductoActivo(null);
                     }}
@@ -955,6 +1030,8 @@ export default function Inventario() {
             )
 
             }
+
+
 
 
         </div>
