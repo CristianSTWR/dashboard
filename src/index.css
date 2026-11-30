@@ -285,6 +285,10 @@ body {
     align-items: center;
 }
 
+.blur-encabezado svg{
+    width: 24px !important;
+}
+
 /* CONTENIDO DESPLAZABLE */
 
 .contenido-scroll {
