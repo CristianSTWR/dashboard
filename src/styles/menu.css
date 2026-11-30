@@ -204,22 +204,34 @@ body {
     flex-direction: column;
 }
 
-/* SAFE AREA EXCLUSIVA PARA PWA */
+
+/* SAFE AREA PARA PWA EN MÓVILES */
 
 @media (max-width: 1024px) {
 
     .menu-principal.es-pwa {
-        height: calc(54px + env(safe-area-inset-top));
-        padding-top: env(safe-area-inset-top);
+        height: calc(54px + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box;
+    }
+
+    .menu-principal.es-pwa .menu-movil {
+        height: 54px;
+        min-height: 54px;
+        box-sizing: border-box;
     }
 
     .menu-principal.es-pwa .menu-fondo {
-        inset: calc(54px + env(safe-area-inset-top)) 0 0;
+        inset: calc(54px + env(safe-area-inset-top, 0px)) 0 0;
     }
 
     .menu-principal.es-pwa .menu-panel-movil {
-        top: calc(54px + env(safe-area-inset-top));
-        height: calc(100dvh - 54px - env(safe-area-inset-top));
-        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+        top: calc(54px + env(safe-area-inset-top, 0px));
+        height: calc(
+            100dvh - 54px - env(safe-area-inset-top, 0px)
+        );
+        padding-bottom: calc(
+            14px + env(safe-area-inset-bottom, 0px)
+        );
     }
 }
