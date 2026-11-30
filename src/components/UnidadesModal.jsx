@@ -6,8 +6,9 @@ import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import "../styles/unidades-medidas.css";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import API from "../config/api";
 
-function UnidadesModal({ mostrar, onClose, unidades, setToast }) {
+function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const esPWA = useEsPWA()
@@ -44,50 +45,70 @@ function UnidadesModal({ mostrar, onClose, unidades, setToast }) {
     const [loaderAgregarUnidades, setLoaderAgregarUnidades] = useState(false)
 
     const registrarUnidades = async (data) => {
-
-        if (loaderAgregarUnidades) return
-        setLoaderAgregarUnidades(true)
-
-        const registrados = [];
-        const repetidos = [];
-        const errores = [];
+        if (loaderAgregarUnidades) return;
+        setLoaderAgregarUnidades(true);
 
         const listaUnidades = Array.isArray(data) ? data : [data];
 
-        for (const und of listaUnidades) {
-            const res = await window.unidades.registrar({
-                nombre: und.nombre,
-                plural: und.plural,
-                permitir_decimal: und.permitir_decimal,
+        try {
+            const res = await fetch(`${API}/unidades-medida`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    unidades: listaUnidades.map(und => ({
+                        nombre: und.nombre,
+                        plural: und.plural,
+                        permitir_decimal: und.permitir_decimal
+                    }))
+                })
             });
 
-            if (!res?.ok) {
-                errores.push({
-                    unidad: und.nombre,
-                    msg: res?.message || "Error al registrar",
-                });
-                continue;
+            const resultado = await res.json();
+
+            if (!res.ok || !resultado?.ok) {
+                return {
+                    registrados: [],
+                    repetidos: [],
+                    errores: [{
+                        unidad: "",
+                        msg: resultado?.detail || "Error al registrar las unidades"
+                    }]
+                };
             }
 
-            if (res?.data) {
-                registrados.push(res.data);
-            } else {
-                repetidos.push({
-                    unidad: und.nombre,
-                    msg: res?.message || "Ya existe",
-                });
+            if (resultado.unidades?.length > 0) {
+                setUnidades(prev => [
+                    ...prev,
+                    ...resultado.unidades
+                ]);
+
+                setMostrarAgregarUnidades(false);
             }
 
+            return {
+                registrados: resultado.unidades || [],
+                repetidos: [],
+                errores: []
+            };
+
+        } catch (error) {
+            console.error("ERROR REGISTRANDO UNIDADES:", error);
+
+            return {
+                registrados: [],
+                repetidos: [],
+                errores: [{
+                    unidad: "",
+                    msg: "Error de conexión con el servidor"
+                }]
+            };
+
+        } finally {
+            setLoaderAgregarUnidades(false);
         }
-
-        await loadUnidadesTwo();
-
-        if (registrados.length > 0) {
-            setMostrarAgregarUnidades(false);
-        }
-        setLoaderAgregarUnidades(false)
-
-        return { registrados, repetidos, errores };
     };
 
 
@@ -96,7 +117,7 @@ function UnidadesModal({ mostrar, onClose, unidades, setToast }) {
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem"}}>
+            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Unidades</h2>
                     <button onClick={onClose} className="boton-cerrar">
