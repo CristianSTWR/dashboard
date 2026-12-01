@@ -74,9 +74,7 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
                 )}
 
                 <div className="modal-footer eliminar-producto-acciones">
-                    <button type="button" onClick={cerrarModal} className="boton-secundario">
-                        Cancelar
-                    </button>
+
 
                     <button
                         type="button"
@@ -84,6 +82,10 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
                         className="boton-danger"
                     >
                         {loader ? <span className="loader-white"></span> : "Eliminar"}
+                    </button>
+
+                    <button type="button" onClick={cerrarModal} className="boton-secundario">
+                        Cancelar
                     </button>
                 </div>
             </div>
