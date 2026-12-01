@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import useEsPWA from "../hooks/useEsPWA";
 import {
@@ -15,10 +15,12 @@ import {
     Percent,
     Menu as MenuIcon,
     X,
-    ChevronDown
+    ChevronDown,
+    UserRound
 } from "lucide-react";
 
 import logo from "../assets/logo.png";
+import API, { apiFetch } from "../config/apiClient";
 import "../styles/menu.css";
 
 const opciones = [
@@ -49,9 +51,97 @@ function MenuMarca({ onClick }) {
 
 export default function Menu() {
     const [abierto, setAbierto] = useState(false);
+    const [mostrarUsuario, setMostrarUsuario] = useState(false);
+    const [menuOcultoPorScroll, setMenuOcultoPorScroll] = useState(false);
+    const [usuario, setUsuario] = useState(null);
+    const [estadoUsuario, setEstadoUsuario] = useState("idle");
     const esPWA = useEsPWA();
+
+    useEffect(() => {
+        const posiciones = new WeakMap();
+
+        const manejarScroll = (event) => {
+            if (abierto) return;
+
+            const objetivo =
+                event.target === document
+                    ? document.documentElement
+                    : event.target;
+            if (!(objetivo instanceof Element)) return;
+            if (objetivo.closest(".menu-panel-movil")) return;
+
+            const posicion =
+                event.target === document ? window.scrollY : objetivo.scrollTop;
+            const anterior = posiciones.get(objetivo) ?? posicion;
+            posiciones.set(objetivo, posicion);
+
+            if (posicion <= 12 || posicion < anterior - 3) {
+                setMenuOcultoPorScroll(false);
+            } else if (posicion > anterior + 3) {
+                setMenuOcultoPorScroll(true);
+            }
+        };
+
+        document.addEventListener("scroll", manejarScroll, {
+            capture: true,
+            passive: true
+        });
+
+        return () => {
+            document.removeEventListener("scroll", manejarScroll, true);
+        };
+    }, [abierto]);
+
+    const alternarUsuario = async () => {
+        if (mostrarUsuario) {
+            setMostrarUsuario(false);
+            return;
+        }
+
+        setMostrarUsuario(true);
+        setAbierto(false);
+
+        if (estadoUsuario === "loaded" || estadoUsuario === "loading") return;
+
+        setEstadoUsuario("loading");
+        try {
+            const response = await apiFetch(`${API}/auth/me`);
+            if (!response.ok) {
+                setEstadoUsuario("error");
+                return;
+            }
+
+            const data = await response.json();
+            if (!data.usuario) {
+                setEstadoUsuario("missing");
+                return;
+            }
+
+            setUsuario(data.usuario);
+            setEstadoUsuario("loaded");
+        } catch (error) {
+            console.error("ERROR OBTENIENDO INFORMACIÓN DEL USUARIO:", error);
+            setEstadoUsuario("error");
+        }
+    };
+
+    const nombreUsuario =
+        usuario?.nombre_completo ||
+        usuario?.nombre ||
+        usuario?.name ||
+        usuario?.username ||
+        usuario?.usuario ||
+        usuario?.email ||
+        "Usuario";
+    const correoUsuario = usuario?.email || usuario?.correo;
+
     return (
-        <nav className={`menu-principal ${esPWA ? "es-pwa" : ""}`}>
+        <nav
+            className={`menu-principal ${esPWA ? "es-pwa" : ""} ${
+                menuOcultoPorScroll ? "menu-oculto-scroll" : ""
+            }`}
+            onFocusCapture={() => setMenuOcultoPorScroll(false)}
+        >
             <div className="menu-escritorio">
                 <MenuMarca />
                 <div className="menu-opciones">
@@ -71,17 +161,58 @@ export default function Menu() {
             </div>
 
             <div className="menu-movil">
-                <MenuMarca onClick={() => setAbierto(false)} />
+                <MenuMarca
+                    onClick={() => {
+                        setAbierto(false);
+                        setMostrarUsuario(false);
+                    }}
+                />
 
-                <button
-                    className="menu-toggle"
-                    onClick={() => setAbierto(!abierto)}
-                    aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-                    aria-expanded={abierto}
-                >
-                    {abierto ? <X size={23} /> : <MenuIcon size={23} />}
-                </button>
+                <div className="menu-acciones-movil">
+                    <button
+                        className="menu-usuario-toggle"
+                        onClick={alternarUsuario}
+                        aria-label="Ver usuario"
+                        aria-expanded={mostrarUsuario}
+                    >
+                        <UserRound size={22} />
+                    </button>
+                    <button
+                        className="menu-toggle"
+                        onClick={() => {
+                            setMostrarUsuario(false);
+                            setAbierto(!abierto);
+                        }}
+                        aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+                        aria-expanded={abierto}
+                    >
+                        {abierto ? <X size={23} /> : <MenuIcon size={23} />}
+                    </button>
+                </div>
             </div>
+
+            {mostrarUsuario && (
+                <section
+                    className="menu-usuario-panel"
+                    aria-label="Información del usuario"
+                >
+                    {estadoUsuario === "loading" && <p>Cargando usuario...</p>}
+                    {estadoUsuario === "error" && (
+                        <p>No se pudo cargar la información del usuario.</p>
+                    )}
+                    {estadoUsuario === "missing" && (
+                        <p>No hay información de usuario en esta sesión.</p>
+                    )}
+                    {estadoUsuario === "loaded" && (
+                        <>
+                            <strong>{nombreUsuario}</strong>
+                            {correoUsuario && correoUsuario !== nombreUsuario && (
+                                <span>{correoUsuario}</span>
+                            )}
+                        </>
+                    )}
+                </section>
+            )}
 
             {abierto && (
                 <button
