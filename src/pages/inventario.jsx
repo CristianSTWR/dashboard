@@ -560,6 +560,48 @@ export default function Inventario() {
                             return;
                         }
 
+                        if (data.accion === "actualizado") {
+                            if (data.producto_id == null) {
+                                console.warn(
+                                    "EVENTO DE ACTUALIZACIÓN SIN producto_id:",
+                                    data
+                                );
+                                return;
+                            }
+
+                            const cambios = {
+                                id: data.producto_id,
+                                empresa_uuid: data.empresa_uuid,
+                                codigo_barras: data.codigo_barras,
+                                codigo_balanza: data.codigo_balanza,
+                                codigo_interno: data.codigo_interno,
+                                es_balanza: data.es_balanza,
+                                nombre: data.nombre,
+                                precio: data.precio,
+                                costo: data.costo,
+                                stock: data.stock,
+                                stock_minimo: data.stock_minimo,
+                                itbis: data.itbis,
+                                unidad_id: data.unidad_id,
+                                activo: data.activo,
+                                sync_status: data.sync_status,
+                                deleted_at: data.deleted_at,
+                                version: data.version,
+                                sync_cursor: data.sync_cursor,
+                                updated_at: data.updated_at,
+                                created_at: data.created_at
+                            };
+
+                            actualizarProductoEnLista(data.producto_id, cambios);
+                            setProductoActivo((actual) =>
+                                actual &&
+                                String(actual.id) === String(data.producto_id)
+                                    ? { ...actual, ...cambios }
+                                    : actual
+                            );
+                            return;
+                        }
+
                         if (data.accion === "stock_actualizado") {
                             setProductos((actuales) =>
                                 actuales.map((producto) => {
