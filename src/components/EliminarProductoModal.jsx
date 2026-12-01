@@ -2,12 +2,16 @@ import { useRef, useState } from "react";
 
 import { inputStyles } from "../hooks/Helper";
 import useModalDismiss from "../hooks/useModalDismiss";
+import { createPortal } from "react-dom";
+import useEsPWA from "../hooks/useEsPWA";
+
+import useBloqueoModal from "../hooks/useBloqueoModal";
 export default function EliminarProductoModal({ mostrar, producto, productos, loader, onClose, permisos, onSubmit }) {
     const [contraseña, setContraseña] = useState("");
     const contenidoRef = useRef(null);
     const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
-
-    if (!mostrar) return null
+    const esPWA = useEsPWA();
+    useBloqueoModal(mostrar);
 
     const esMultiple = productos && productos.size > 1
 
@@ -21,8 +25,8 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
         });
     }
 
-    return (
-        <div className="blur" style={{ textAlign: "left", padding: "1rem" }}>
+    return createPortal(
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`} style={{ textAlign: "left", padding: "1rem" }}>
             <div
                 ref={contenidoRef}
                 className="blur-contenedor eliminar-producto-modal"
@@ -89,6 +93,7 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     )
 }
