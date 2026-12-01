@@ -586,9 +586,13 @@ export default function Inventario() {
                             data.producto_id ?? data.producto?.id ?? data.id;
                         const esEliminacion =
                             data.tipo === "producto_eliminado" ||
-                            ["eliminado", "eliminada", "eliminar", "deleted"].includes(
-                                data.accion
-                            ) ||
+                            [
+                                "eliminado",
+                                "eliminada",
+                                "eliminar",
+                                "eliminar_producto",
+                                "deleted"
+                            ].includes(data.accion) ||
                             Boolean(data.deleted_at);
 
                         if (esEliminacion) {
