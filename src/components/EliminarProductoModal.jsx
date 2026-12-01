@@ -26,11 +26,10 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
     }
 
     return createPortal(
-        <div className={`blur ${esPWA ? "es-pwa" : ""}`} style={{ textAlign: "left", padding: "1rem" }}>
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`} style={{ textAlign: "left" }}>
             <div
                 ref={contenidoRef}
                 className="blur-contenedor eliminar-producto-modal"
-                style={{ padding: "1.2rem" }}
             >
                 <h2 style={{ marginTop: 0, color: "var(--card)", fontSize: "1.4rem" }}>
                     Eliminar producto(s)
