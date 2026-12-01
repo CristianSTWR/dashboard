@@ -9,7 +9,7 @@ function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
     const contenidoRef = useRef(null);
     const [error, setError] = useState("");
     const [linterna, setLinterna] = useState(false);
-    useModalDismiss(mostrar, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
 
     useEffect(() => {
         if (!mostrar) return;
@@ -82,7 +82,7 @@ function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
             <div ref={contenidoRef} className="escaner-modal">
                 <div className="escaner-header">
                     <h3>Escanear código de barras</h3>
-                    <button type="button" onClick={onClose}>✕</button>
+                    <button type="button" onClick={cerrarModal}>✕</button>
                 </div>
 
                 <div className="escaner-video-container">
@@ -111,7 +111,7 @@ function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
                         {linterna ? "Apagar linterna" : "Encender linterna"}
                     </button>
 
-                    <button type="button" onClick={onClose}>
+                    <button type="button" onClick={cerrarModal}>
                         Cancelar
                     </button>
                 </div>

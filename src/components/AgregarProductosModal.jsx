@@ -2,7 +2,7 @@ import { useState, useMemo, useRef } from "react";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
-import useModalDismiss from "../hooks/useModalDismiss";
+import useModalDismiss, { cerrarModalSuperior } from "../hooks/useModalDismiss";
 import useEsPWA from "../hooks/useEsPWA";
 import "../styles/agregar-productos.css";
 import { inputStyles, capitalizarCadaPalabra, primeraMayuscula, formatearStock } from "../hooks/Helper";
@@ -49,7 +49,7 @@ function AgregarProductosModal({
     const [modalExpandido, setModalExpandido] = useState(false);
 
     useBloqueoModal(mostrar);
-    useModalDismiss(mostrar, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
 
     const formularioValido = useMemo(() => {
         if (
@@ -204,7 +204,7 @@ function AgregarProductosModal({
 
     const handleCodigoDetectado = (codigo) => {
         setCodigoBarra(codigo);
-        setMostrarEscaner(false);
+        cerrarModalSuperior();
     };
 
     if (!mostrar) return null;
@@ -223,7 +223,7 @@ function AgregarProductosModal({
                             : "Productos agregados"}
                     </h2>
 
-                    <button onClick={onClose} className="boton-cerrar">
+                    <button onClick={cerrarModal} className="boton-cerrar">
                         <X size={26} color="var(--muted)" />
                     </button>
                 </div>

@@ -27,6 +27,7 @@ import Loader from "../components/Loader";
 import Toast from "../components/Toast";
 import "../styles/inventario.css";
 import useToast from "../hooks/useToast";
+import { cerrarModalSuperior } from "../hooks/useModalDismiss";
 
 
 const formatoMoneda = (valor) =>
@@ -423,8 +424,7 @@ export default function Inventario() {
                     : {})
             });
 
-            setModalAccion(null);
-            setProductoActivo(null);
+            cerrarModalSuperior();
             setToast({
                 visible: true,
                 type: "success",
@@ -540,6 +540,7 @@ export default function Inventario() {
                 nuevaConexion.onmessage = (event) => {
                     try {
                         const data = JSON.parse(event.data);
+                        console.log("EVENTO WEBSOCKET INVENTARIO:", data);
 
                         if (data.tipo === "pong") {
                             window.clearTimeout(temporizadorPong);
@@ -724,7 +725,7 @@ export default function Inventario() {
                     : [];
             insertarProductosLocales(productosCreados);
 
-            setMostrarAgregarProducto(false);
+            cerrarModalSuperior();
 
             return data;
 
@@ -800,8 +801,7 @@ export default function Inventario() {
                     : {})
             });
 
-            setModalAccion(null);
-            setProductoActivo(null);
+            cerrarModalSuperior();
 
             setToast({
                 visible: true,
@@ -908,8 +908,7 @@ export default function Inventario() {
                 ...productoDelServidor
             });
 
-            setModalAccion(null);
-            setProductoActivo(null);
+            cerrarModalSuperior();
 
             return res;
 
@@ -1334,7 +1333,7 @@ export default function Inventario() {
                     loader={loaderReducirStock}
                     /* permisos={permisos} */
                     onClose={() => {
-                        if (loaderAgregarStock) return;
+                        if (loaderReducirStock) return;
                         setModalAccion(null);
                         setProductoActivo(null);
                     }}
@@ -1365,7 +1364,7 @@ export default function Inventario() {
                     loader={loaderEditarProducto}
                     unidades={unidades}
                     onClose={() => {
-                        if (loaderAgregarStock) return;
+                        if (loaderEditarProducto) return;
                         setModalAccion(null);
                         setProductoActivo(null);
                     }}

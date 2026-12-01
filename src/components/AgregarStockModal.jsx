@@ -29,7 +29,11 @@ export default function AgregarStockModal({
     const contenidoRef = useRef(null);
     const esPWA = useEsPWA()
     useBloqueoModal(mostrar && !!producto);
-    useModalDismiss(mostrar && !!producto, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(
+        mostrar && !!producto,
+        onClose,
+        contenidoRef
+    );
     useEffect(() => {
         if (mostrar) {
             setCantidad("");
@@ -89,7 +93,7 @@ export default function AgregarStockModal({
 
                 <button
                     className="boton-cerrar"
-                    onClick={onClose}
+                    onClick={cerrarModal}
                     title="Cerrar"
                     type="button"
                     disabled={loader}

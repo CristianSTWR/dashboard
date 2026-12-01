@@ -6,7 +6,7 @@ import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import "../styles/unidades-medidas.css";
 import useBloqueoModal from "../hooks/useBloqueoModal";
-import useModalDismiss from "../hooks/useModalDismiss";
+import useModalDismiss, { cerrarModalSuperior } from "../hooks/useModalDismiss";
 import API, { apiFetch } from "../config/apiClient";
 
 function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
@@ -16,7 +16,11 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
     const [mostrarAgregarUnidades, setMostrarAgregarUnidades] = useState(false)
     const contenidoRef = useRef(null);
     useBloqueoModal(mostrar && !!unidades);
-    useModalDismiss(mostrar && !!unidades, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(
+        mostrar && !!unidades,
+        onClose,
+        contenidoRef
+    );
 
     const [loaderAgregarUnidades, setLoaderAgregarUnidades] = useState(false)
 
@@ -61,7 +65,7 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
                     ...resultado.unidades
                 ]);
 
-                setMostrarAgregarUnidades(false);
+                cerrarModalSuperior();
             }
 
             return {
@@ -96,7 +100,7 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
             <div ref={contenidoRef} className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Unidades</h2>
-                    <button onClick={onClose} className="boton-cerrar">
+                    <button onClick={cerrarModal} className="boton-cerrar">
                         <X size={26} color="var(--muted)" />
                     </button>
                 </div>

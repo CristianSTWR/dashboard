@@ -10,7 +10,7 @@ import useModalDismiss from "../hooks/useModalDismiss";
 function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
     useBloqueoModal(mostrar);
     const contenidoRef = useRef(null);
-    useModalDismiss(mostrar, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
     const [unidadesTemp, setUnidadesTemp] = useState([]);
     const [nombre, setNombre] = useState("");
     const [plural, setPlural] = useState("");
@@ -122,7 +122,7 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
             <div ref={contenidoRef} className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Agregar nueva unidad</h2>
-                    <button onClick={onClose} className="boton-cerrar">
+                    <button onClick={cerrarModal} className="boton-cerrar">
                         <X size={26} color="var(--muted)" />
                     </button>
                 </div>

@@ -23,7 +23,11 @@ const normalizarItbis = (valor) => {
 export default function VerProducto({ mostrar, producto, onClose }) {
     const [tabActiva, setTabActiva] = useState("general");
     const contenidoRef = useRef(null);
-    useModalDismiss(mostrar && !!producto, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(
+        mostrar && !!producto,
+        onClose,
+        contenidoRef
+    );
 
     const esPWA = useEsPWA();
 
@@ -149,7 +153,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
                     <button
                         className="boton-cerrar"
-                        onClick={onClose}
+                        onClick={cerrarModal}
                         title="Cerrar"
                         aria-label="Cerrar detalles"
                     >
