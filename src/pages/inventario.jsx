@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
     Search,
-    RefreshCw,
     Package,
     Plus,
     ChevronLeft,
@@ -241,8 +240,8 @@ export default function Inventario() {
         }
     }, []);
 
-    const cargarProductos = useCallback(async () => {
-        setCargando(true);
+    const cargarProductos = useCallback(async ({ silencioso = false } = {}) => {
+        if (!silencioso) setCargando(true);
         setError("");
 
         try {
@@ -280,9 +279,9 @@ export default function Inventario() {
         } catch (error) {
             console.error("ERROR CARGANDO INVENTARIO:", error);
             setError(error.message);
-            setProductos([]);
+            if (!silencioso) setProductos([]);
         } finally {
-            setCargando(false);
+            if (!silencioso) setCargando(false);
         }
     }, [
         pagina,
@@ -299,7 +298,7 @@ export default function Inventario() {
     useEffect(() => {
         refrescarDatosRef.current = () => {
             obtenerUnidades();
-            cargarProductos();
+            cargarProductos({ silencioso: true });
         };
     }, [cargarProductos, obtenerUnidades]);
 
@@ -325,11 +324,6 @@ export default function Inventario() {
     const cambiarFiltro = (setter, valor) => {
         setter(valor);
         setPagina(1);
-    };
-
-    const actualizar = () => {
-        cargarProductos();
-        obtenerUnidades();
     };
 
     const toggleSeleccion = (id) => {
@@ -1131,15 +1125,6 @@ export default function Inventario() {
                     </div>
                 </div>
 
-                <button
-                    className="inventario-actualizar"
-                    onClick={actualizar}
-                    disabled={cargando}
-                    title="Actualizar inventario"
-                >
-                    <RefreshCw size={17} />
-                    <span>Actualizar</span>
-                </button>
             </div>
 
             <div className="inventario-herramientas">
