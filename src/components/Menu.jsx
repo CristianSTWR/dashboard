@@ -161,34 +161,31 @@ export default function Menu() {
             </div>
 
             <div className="menu-movil">
+                <button
+                    className="menu-usuario-toggle"
+                    onClick={alternarUsuario}
+                    aria-label="Ver usuario"
+                    aria-expanded={mostrarUsuario}
+                >
+                    <UserRound size={22} />
+                </button>
                 <MenuMarca
                     onClick={() => {
                         setAbierto(false);
                         setMostrarUsuario(false);
                     }}
                 />
-
-                <div className="menu-acciones-movil">
-                    <button
-                        className="menu-usuario-toggle"
-                        onClick={alternarUsuario}
-                        aria-label="Ver usuario"
-                        aria-expanded={mostrarUsuario}
-                    >
-                        <UserRound size={22} />
-                    </button>
-                    <button
-                        className="menu-toggle"
-                        onClick={() => {
-                            setMostrarUsuario(false);
-                            setAbierto(!abierto);
-                        }}
-                        aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-                        aria-expanded={abierto}
-                    >
-                        {abierto ? <X size={23} /> : <MenuIcon size={23} />}
-                    </button>
-                </div>
+                <button
+                    className="menu-toggle"
+                    onClick={() => {
+                        setMostrarUsuario(false);
+                        setAbierto(!abierto);
+                    }}
+                    aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+                    aria-expanded={abierto}
+                >
+                    {abierto ? <X size={23} /> : <MenuIcon size={23} />}
+                </button>
             </div>
 
             {mostrarUsuario && (
