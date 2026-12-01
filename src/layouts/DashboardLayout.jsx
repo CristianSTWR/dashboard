@@ -1,13 +1,10 @@
 import { Outlet } from "react-router-dom";
 import Menu from "../components/Menu";
-import useEsPWA from "../hooks/useEsPWA";
 
 export default function DashboardLayout() {
-    const esPWA = useEsPWA();
-
     return (
-        <div className={`dashboard-layout ${esPWA ? "es-pwa" : ""}`}>
-            <Menu esPWA={esPWA} />
+        <div className="dashboard-layout">
+            <Menu />
 
             <main className="dashboard-contenido">
                 <Outlet />

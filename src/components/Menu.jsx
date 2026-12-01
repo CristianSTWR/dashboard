@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import useEsPWA from "../hooks/useEsPWA";
 import {
     Home,
     Package,
@@ -17,7 +18,6 @@ import {
     ChevronDown
 } from "lucide-react";
 
-import logo from "../assets/logo.png";
 import "../styles/menu.css";
 
 const opciones = [
@@ -33,20 +33,11 @@ const opciones = [
     { nombre: "Descuentos", ruta: "/descuentos", icono: Percent }
 ];
 
-export default function Menu({ esPWA }) {
+export default function Menu() {
     const [abierto, setAbierto] = useState(false);
+    const esPWA = useEsPWA();
     return (
         <nav className={`menu-principal ${esPWA ? "es-pwa" : ""}`}>
-            <NavLink
-                to="/"
-                className="menu-brand"
-                aria-label="FactuPlus, ir al inicio"
-                onClick={() => setAbierto(false)}
-            >
-                <img src={logo} alt="" />
-                <span>FactuPlus</span>
-            </NavLink>
-
             <div className="menu-escritorio">
                 <div className="menu-opciones">
                     {opciones.map(({ nombre, ruta, icono: Icono }) => (
@@ -65,6 +56,8 @@ export default function Menu({ esPWA }) {
             </div>
 
             <div className="menu-movil">
+                <span className="menu-titulo">FactuPlus</span>
+
                 <button
                     className="menu-toggle"
                     onClick={() => setAbierto(!abierto)}
