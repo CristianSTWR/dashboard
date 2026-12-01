@@ -26,7 +26,6 @@ import API, { apiFetch } from "../config/apiClient";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
 import useToast from "../hooks/useToast";
-import useEsPWA from "../hooks/useEsPWA";
 
 
 const formatoMoneda = (valor) =>
@@ -48,7 +47,6 @@ import { useEmpresaCompartida } from "../components/EmpresaContext";
 export default function Inventario() {
     const [toast, setToast] = useToast();
     const { empresa } = useEmpresaCompartida();
-    const esPWA = useEsPWA();
 
     const empresaUuid = empresa?.uuid;
 
@@ -759,7 +757,7 @@ export default function Inventario() {
 
     return (
 
-        <div className={`inventario-web ${esPWA ? "es-pwa" : ""}`}>
+        <div className="inventario-web">
 
             <div className="inventario-titulo">
                 <div style={{ width: "100%" }}>
