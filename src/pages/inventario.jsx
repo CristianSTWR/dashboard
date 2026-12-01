@@ -22,6 +22,7 @@ import UnidadesModal from "../components/UnidadesModal";
 import ReducirStockModal from "../components/ReducirStockModal";
 
 import EditarProductoModal from "../components/EditarProductoModal";
+import EliminarProductoModal from "../components/EliminarProductoModal";
 import API, { apiFetch } from "../config/apiClient";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
@@ -595,7 +596,7 @@ export default function Inventario() {
                             actualizarProductoEnLista(data.producto_id, cambios);
                             setProductoActivo((actual) =>
                                 actual &&
-                                String(actual.id) === String(data.producto_id)
+                                    String(actual.id) === String(data.producto_id)
                                     ? { ...actual, ...cambios }
                                     : actual
                             );
@@ -923,6 +924,8 @@ export default function Inventario() {
                 msg: "Producto editado con exito"
             });
 
+            setLoderEditarProducto(false)
+
             const unidadActualizada = unidades.find(
                 (unidad) => String(unidad.id) === String(data.unidad_id)
             );
@@ -973,6 +976,87 @@ export default function Inventario() {
             };
         }
     };
+
+    /* Eliminar producto */
+
+    const [loaderEliminarProducto, setMostrarEliminarProducto] = useState(false);
+
+
+
+
+    const eliminarProducto = async (data) => {
+        try {
+
+            const productoId =
+                typeof data === "string"
+                    ? data
+                    : data?.producto?.id || data?.id;
+
+            if (!productoId) {
+                throw new Error("ID de producto inválido");
+            }
+
+            const response = await fetch(
+                `${API}/productos/${productoId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        contraseña: data?.contraseña || ""
+                    })
+                }
+            );
+
+            const res = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof res.detail === "string"
+                        ? res.detail
+                        : "Error eliminando producto"
+                );
+            }
+
+            const estabaEnLista = productos.some(
+                (producto) => String(producto.id) === String(productoId)
+            );
+            setProductos((actuales) =>
+                actuales.filter(
+                    (producto) => String(producto.id) !== String(productoId)
+                )
+            );
+            if (estabaEnLista) {
+                setTotalProductos((total) => Math.max(0, total - 1));
+            }
+            setSeleccionados((actuales) =>
+                actuales.filter((id) => String(id) !== String(productoId))
+            );
+
+            setToast({
+                visible: true,
+                type: "success",
+                msg: "Producto eliminado con exito"
+            });
+            cerrarModalSuperior();
+
+            return res;
+
+        } catch (error) {
+
+            console.error("ERROR ELIMINANDO PRODUCTO:", error);
+
+            return {
+                ok: false,
+                message: error.message
+            };
+        }
+    };
+
+
+
 
 
 
@@ -1404,6 +1488,7 @@ export default function Inventario() {
                     mostrar={true}
                     producto={productoActivo}
                     loader={loaderEditarProducto}
+                    setLoader={setLoderEditarProducto}
                     unidades={unidades}
                     onClose={() => {
                         if (loaderEditarProducto) return;
@@ -1411,6 +1496,22 @@ export default function Inventario() {
                         setProductoActivo(null);
                     }}
                     onSubmit={actualizarProducto}
+                />
+            )}
+
+            {modalAccion === "eliminar" && productoActivo && (
+                <EliminarProductoModal
+                    mostrar={true}
+                    producto={productoActivo}
+                    loader={loaderEliminarProducto}
+                    productos={seleccionados}
+                    /* permisos={permisos} */
+                    onClose={() => {
+                        if (loaderEliminarProducto) return;
+                        setModalAccion(null);
+                        setProductoActivo(null);
+                    }}
+                    onSubmit={eliminarProducto}
                 />
             )}
 
@@ -1449,3 +1550,5 @@ export default function Inventario() {
         </div>
     );
 }
+
+

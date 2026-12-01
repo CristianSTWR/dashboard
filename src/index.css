@@ -287,7 +287,7 @@ body {
     align-items: center;
 }
 
-.blur-encabezado svg{
+.blur-encabezado svg {
     width: 26px !important;
     fill: var(--muted);
 }
@@ -353,6 +353,34 @@ body {
     border-radius: var(--radius);
 }
 
+.boton-secundario {
+    background-color: #eef2f7;
+    color: #0f172a;
+    border: none;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+
+}
+
+.boton-danger {
+    background-color: #c62828;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+.eliminar-producto-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
 
 
 /* ANIMACIONES */
@@ -521,6 +549,30 @@ body {
 
     .ver-producto-contenedor {
         max-height: 100vh !important;
+    }
+
+    .modal-footer {
+        position: sticky;
+        bottom: 0;
+        padding: 1rem;
+        background: var(--bg);
+    }
+
+    .eliminar-producto-modal .eliminar-producto-acciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        
+        width: 100%;
+        margin-top: auto;
+        padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom));
+        flex-shrink: 0;
+    }
+
+    .eliminar-producto-acciones > button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
     }
 }
 

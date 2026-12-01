@@ -1,0 +1,92 @@
+import { useRef, useState } from "react";
+
+import { inputStyles } from "../hooks/Helper";
+import useModalDismiss from "../hooks/useModalDismiss";
+export default function EliminarProductoModal({ mostrar, producto, productos, loader, onClose, permisos, onSubmit }) {
+    const [contraseña, setContraseña] = useState("");
+    const contenidoRef = useRef(null);
+    const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
+
+    if (!mostrar) return null
+
+    const esMultiple = productos && productos.size > 1
+
+    const handleSubmit = () => {
+        if (esMultiple && !contraseña) return
+
+        onSubmit({
+            producto,
+            productos,
+            contraseña
+        });
+    }
+
+    return (
+        <div className="blur" style={{ textAlign: "left", padding: "1rem" }}>
+            <div
+                ref={contenidoRef}
+                className="blur-contenedor eliminar-producto-modal"
+                style={{ padding: "1.2rem" }}
+            >
+                <h2 style={{ marginTop: 0, color: "var(--card)", fontSize: "1.4rem" }}>
+                    Eliminar producto(s)
+                </h2>
+
+                <p style={{ color: "var(--text)" }}>
+                    ¿Seguro que deseas eliminar{" "}
+                    <strong>
+                        {producto?.nombre || `${productos?.size || 0} producto(s)`}
+                    </strong>?
+                </p>
+
+                {esMultiple && (
+                    <div
+                        className="input-two"
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "flex-start",
+                            gap: 7,
+                            marginBottom: 15
+                        }}
+                    >
+                        <label
+                            className="input-label-two label-factor"
+                            style={{
+                                margin: 0,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 5,
+                            }}
+                        >
+                            Contraseña
+                        </label>
+
+                        <input
+                            className="input-field-two factor-input"
+                            type="password"
+                            value={contraseña}
+                            style={{ ...inputStyles.base, marginBottom: 10 }}
+                            onChange={(e) => setContraseña(e.target.value)}
+                            required
+                        />
+                    </div>
+                )}
+
+                <div className="modal-footer eliminar-producto-acciones">
+                    <button type="button" onClick={cerrarModal} className="boton-secundario">
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleSubmit}
+                        className="boton-danger"
+                    >
+                        {loader ? <span className="loader-white"></span> : "Eliminar"}
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}

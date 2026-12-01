@@ -6,7 +6,7 @@ import { inputStyles, formatearStock, formatearFechaHora, soloNumerosDecimal, fo
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useModalDismiss from "../hooks/useModalDismiss";
-export default function EditarProductoModal({ mostrar, producto, loader, onClose, permisos, onSubmit, unidades }) {
+export default function EditarProductoModal({ mostrar, producto, loader, setLoader, onClose, permisos, onSubmit, unidades }) {
 
 
     const [nombre, setNombre] = useState("");
@@ -125,6 +125,8 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
 
     const handleSubmit = () => {
         if (!hayCambios) return;
+
+        setLoader(true);
 
         onSubmit({
             id: producto.id,
@@ -500,7 +502,7 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
 
                         onClick={handleSubmit}
                     >
-                        Guardar cambios
+                        {loader ? <span className="loader-white"></span> : "Guardar cambios"}
                     </button>
 
                     <button onClick={rehacerCambios} className="boton-general" style={{ marginTop: "0.5rem" }}>Rehacer cambios</button>
