@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 /* import ErrorGlobal from "../components/ErrorGlobal";*/
 import AgregarUnidadesModal from "../components/AgregarUnidadesModal";
@@ -6,6 +6,7 @@ import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import "../styles/unidades-medidas.css";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 import API, { apiFetch } from "../config/apiClient";
 
 function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
@@ -13,34 +14,9 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
     const [error, setError] = useState("");
     const esPWA = useEsPWA()
     const [mostrarAgregarUnidades, setMostrarAgregarUnidades] = useState(false)
+    const contenidoRef = useRef(null);
     useBloqueoModal(mostrar && !!unidades);
-    useEffect(() => {
-        if (!mostrar) return;
-
-        const handleEsc = (e) => {
-            if (e.key === "Escape") {
-                onClose();
-            }
-        };
-
-        window.addEventListener("keydown", handleEsc);
-
-        return () => {
-            window.removeEventListener("keydown", handleEsc);
-        };
-    }, [mostrar, onClose]);
-
-
-    useEffect(() => {
-        if (!mostrar) return;
-
-        const handleEsc = (e) => {
-            if (e.key === "Escape") onClose();
-        };
-
-        window.addEventListener("keydown", handleEsc);
-        return () => window.removeEventListener("keydown", handleEsc);
-    }, [mostrar, onClose]);
+    useModalDismiss(mostrar && !!unidades, onClose, contenidoRef);
 
     const [loaderAgregarUnidades, setLoaderAgregarUnidades] = useState(false)
 
@@ -117,7 +93,7 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
+            <div ref={contenidoRef} className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Unidades</h2>
                     <button onClick={onClose} className="boton-cerrar">

@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 
 import useEsPWA from "../hooks/useEsPWA";
 import { inputStyles, formatearStock, formatearFechaHora, soloNumerosDecimal, formatearDecimal, primeraMayuscula } from "../hooks/Helper";
 
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 export default function EditarProductoModal({ mostrar, producto, loader, onClose, permisos, onSubmit, unidades }) {
 
 
@@ -20,9 +21,11 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
 
     const [unidadId, setUnidadId] = useState("");
     const [loadingUnidades, setLoadingUnidades] = useState(false);
+    const contenidoRef = useRef(null);
 
     const [hayCambios, setHayCambios] = useState(false);
-    useBloqueoModal({ mostrar, onClose });
+    useBloqueoModal(mostrar);
+    useModalDismiss(mostrar, onClose, contenidoRef);
 
 
     useEffect(() => {
@@ -144,6 +147,7 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
         
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
+                ref={contenidoRef}
                 className="blur-contenedor"
                 onKeyDown={(e) => {
                     if (e.key === "Enter") {

@@ -1,12 +1,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
+import useModalDismiss from "../hooks/useModalDismiss";
 
 function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
     const videoRef = useRef(null);
     const controlsRef = useRef(null);
+    const contenidoRef = useRef(null);
     const [error, setError] = useState("");
     const [linterna, setLinterna] = useState(false);
+    useModalDismiss(mostrar, onClose, contenidoRef);
 
     useEffect(() => {
         if (!mostrar) return;
@@ -76,7 +79,7 @@ function EscanerCodigoBarras({ mostrar, onClose, onDetected }) {
 
     return (
         <div className="blur">
-            <div className="escaner-modal">
+            <div ref={contenidoRef} className="escaner-modal">
                 <div className="escaner-header">
                     <h3>Escanear código de barras</h3>
                     <button type="button" onClick={onClose}>✕</button>

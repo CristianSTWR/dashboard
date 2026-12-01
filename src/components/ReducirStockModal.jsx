@@ -1,13 +1,15 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 import { inputStyles, primeraMayuscula, formatearStock, formatearFechaHora } from "../hooks/Helper";
 
 
 export default function ReducirStockModal({ mostrar, producto, loader, onClose, permisos, onSubmit }) {
-    if (!mostrar || !producto) return null;
+    const contenidoRef = useRef(null);
     useBloqueoModal(mostrar && !!producto);
+    useModalDismiss(mostrar && !!producto, onClose, contenidoRef);
     const esPWA = useEsPWA()
 
     const [cantidad, setCantidad] = useState("")
@@ -33,6 +35,8 @@ export default function ReducirStockModal({ mostrar, producto, loader, onClose, 
         }
     }, [mostrar]);
 
+    if (!mostrar || !producto) return null;
+
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -51,7 +55,7 @@ export default function ReducirStockModal({ mostrar, producto, loader, onClose, 
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor" style={{ border: "1px solid red" }}>
+            <div ref={contenidoRef} className="blur-contenedor" style={{ border: "1px solid red" }}>
                 <div className="blur-encabezado">
                     <h2>Reducir stock</h2>
                     <button className="boton-cerrar" onClick={onClose} title="Cerrar">

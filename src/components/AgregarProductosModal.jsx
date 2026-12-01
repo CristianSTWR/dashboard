@@ -1,7 +1,8 @@
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef } from "react";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 import useEsPWA from "../hooks/useEsPWA";
 import "../styles/agregar-productos.css";
 import { inputStyles, capitalizarCadaPalabra, primeraMayuscula, formatearStock } from "../hooks/Helper";
@@ -39,6 +40,7 @@ function AgregarProductosModal({
     const [calcularPrecioAutomaticamente, setCalcularPrecioAutomaticamente] = useState(false);
 
     const inputRef = useRef(null);
+    const contenidoRef = useRef(null);
 
     const [productosTemp, setProductosTemp] = useState([]);
 
@@ -47,24 +49,7 @@ function AgregarProductosModal({
     const [modalExpandido, setModalExpandido] = useState(false);
 
     useBloqueoModal(mostrar);
-
-
-    useEffect(() => {
-        if (!mostrar) return;
-        if (!puedeAgregarProducto) return;
-
-        const handleEsc = (e) => {
-            if (e.key === "Escape") {
-                onClose();
-            }
-        };
-
-        window.addEventListener("keydown", handleEsc);
-
-        return () => {
-            window.removeEventListener("keydown", handleEsc);
-        };
-    }, [mostrar, onClose]);
+    useModalDismiss(mostrar, onClose, contenidoRef);
 
     const formularioValido = useMemo(() => {
         if (
@@ -227,7 +212,7 @@ function AgregarProductosModal({
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
 
-            <div className="blur-contenedor" style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
+            <div ref={contenidoRef} className="blur-contenedor" style={{ maxWidth: "950px", paddingLeft: ".2rem", paddingRight: ".2rem" }}
 
 
             >

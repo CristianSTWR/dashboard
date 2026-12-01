@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import useEsPWA from "../hooks/useEsPWA";
 import "../styles/ver-producto.css";
 import API, { apiFetch } from "../config/apiClient";
+import useModalDismiss from "../hooks/useModalDismiss";
 
 import { formatearFechaHora, formatearStock } from "../hooks/Helper";
 const formatoMoneda = (valor) =>
@@ -21,6 +22,8 @@ const normalizarItbis = (valor) => {
 
 export default function VerProducto({ mostrar, producto, onClose }) {
     const [tabActiva, setTabActiva] = useState("general");
+    const contenidoRef = useRef(null);
+    useModalDismiss(mostrar && !!producto, onClose, contenidoRef);
 
     const esPWA = useEsPWA();
 
@@ -114,6 +117,7 @@ export default function VerProducto({ mostrar, producto, onClose }) {
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
+                ref={contenidoRef}
                 className={`blur-contenedor ver-producto-contenedor ${tabActiva === "historial-stock" ? "modal-productos-expandido" : ""
                     }`}
                 style={{

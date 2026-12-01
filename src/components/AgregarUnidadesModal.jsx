@@ -1,14 +1,16 @@
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef } from "react";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import useUppercaseInput from "../hooks/inputMayuscula";
 import { inputStyles } from "../hooks/Helper";
 import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 
 function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
-    if (!mostrar) return null;
     useBloqueoModal(mostrar);
+    const contenidoRef = useRef(null);
+    useModalDismiss(mostrar, onClose, contenidoRef);
     const [unidadesTemp, setUnidadesTemp] = useState([]);
     const [nombre, setNombre] = useState("");
     const [plural, setPlural] = useState("");
@@ -26,22 +28,6 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
         trimSpaces: true,
         capitalizeFirst: true,
     });
-
-    useEffect(() => {
-        if (!mostrar) return;
-
-        const handleEsc = (e) => {
-            if (e.key === "Escape") {
-                onClose();
-            }
-        };
-
-        window.addEventListener("keydown", handleEsc);
-
-        return () => {
-            window.removeEventListener("keydown", handleEsc);
-        };
-    }, [mostrar, onClose]);
 
     const sugerirPlural = (texto) => {
         const valor = (texto || "").trim();
@@ -128,10 +114,12 @@ function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
         setUnidadesTemp((prev) => prev.filter((_, i) => i !== index));
     };
 
+    if (!mostrar) return null;
+
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
 
-            <div className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
+            <div ref={contenidoRef} className="blur-contenedor" style={{ paddingLeft: ".2rem", paddingRight: ".2rem" }}>
                 <div className="blur-encabezado">
                     <h2>Agregar nueva unidad</h2>
                     <button onClick={onClose} className="boton-cerrar">

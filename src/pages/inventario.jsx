@@ -24,6 +24,7 @@ import ReducirStockModal from "../components/ReducirStockModal";
 import EditarProductoModal from "../components/EditarProductoModal";
 import API, { apiFetch } from "../config/apiClient";
 import Loader from "../components/Loader";
+import Toast from "../components/Toast";
 import "../styles/inventario.css";
 import useToast from "../hooks/useToast";
 
@@ -66,6 +67,43 @@ export default function Inventario() {
 
     const [totalProductos, setTotalProductos] = useState(0);
     const [totalPaginas, setTotalPaginas] = useState(0);
+    const idsProductosInsertadosRef = useRef(new Set());
+
+    const insertarProductosLocales = useCallback((productosNuevos) => {
+        const insertables = productosNuevos.filter((producto) => {
+            if (producto?.id == null) return false;
+
+            const id = String(producto.id);
+            if (idsProductosInsertadosRef.current.has(id)) return false;
+
+            idsProductosInsertadosRef.current.add(id);
+            return true;
+        });
+
+        if (insertables.length === 0) return;
+
+        setProductos((actuales) => {
+            const idsActuales = new Set(
+                actuales.map((producto) => String(producto.id))
+            );
+            const noIncluidos = insertables.filter(
+                (producto) => !idsActuales.has(String(producto.id))
+            );
+
+            return [...noIncluidos, ...actuales].slice(0, porPagina);
+        });
+        setTotalProductos((actual) => actual + insertables.length);
+    }, [porPagina]);
+
+    const actualizarProductoEnLista = (id, cambios) => {
+        setProductos((actuales) =>
+            actuales.map((producto) =>
+                String(producto.id) === String(id)
+                    ? { ...producto, ...cambios }
+                    : producto
+            )
+        );
+    };
 
     const [cargando, setCargando] = useState(true);
     const [cargandoUnidades, setCargandoUnidades] = useState(true);
@@ -372,14 +410,34 @@ export default function Inventario() {
                 );
             }
 
+            const stockDespues =
+                data.producto?.stock ??
+                data.stock_despues ??
+                data.stock ??
+                Number(productoActivo.stock || 0) + Number(cantidad);
+            actualizarProductoEnLista(productoActivo.id, {
+                ...data.producto,
+                stock: stockDespues,
+                ...(data.updated_at || data.producto?.updated_at
+                    ? { updated_at: data.updated_at || data.producto.updated_at }
+                    : {})
+            });
+
             setModalAccion(null);
             setProductoActivo(null);
-
-            await cargarProductos();
+            setToast({
+                visible: true,
+                type: "success",
+                msg: "Stock agregado con exito"
+            });
 
         } catch (error) {
             console.error("ERROR AGREGANDO STOCK:", error);
-            alert(error.message || "Ocurrió un error al agregar stock");
+            setToast({
+                visible: true,
+                type: "error",
+                msg: error.message || "Ocurrió un error al agregar stock."
+            });
         } finally {
             setLoaderAgregarStock(false);
         }
@@ -497,18 +555,7 @@ export default function Inventario() {
 
                             if (!nuevoProducto) return;
 
-                            setProductos((actuales) => {
-                                const existe = actuales.some(
-                                    (producto) =>
-                                        String(producto.id) === String(nuevoProducto.id)
-                                );
-
-                                if (existe) return actuales;
-
-                                return [nuevoProducto, ...actuales].slice(0, porPagina);
-                            });
-
-                            setTotalProductos((actual) => actual + 1);
+                            insertarProductosLocales([nuevoProducto]);
                             return;
                         }
 
@@ -639,7 +686,7 @@ export default function Inventario() {
             window.clearInterval(temporizadorHeartbeat);
             socket?.close();
         };
-    }, [empresaUuid, porPagina]);
+    }, [empresaUuid, insertarProductosLocales, porPagina]);
 
     /* Agregar productos */
     const [mostrarAgregarProducto, setMostrarAgregarProducto] = useState(false);
@@ -670,16 +717,24 @@ export default function Inventario() {
                 );
             }
 
-            setMostrarAgregarProducto(false);
-            setPagina(1);
+            const productosCreados = Array.isArray(data.productos)
+                ? data.productos
+                : data.producto
+                    ? [data.producto]
+                    : [];
+            insertarProductosLocales(productosCreados);
 
-            await cargarProductos();
+            setMostrarAgregarProducto(false);
 
             return data;
 
         } catch (error) {
             console.error("ERROR REGISTRANDO PRODUCTOS:", error);
-            alert(error.message || "Ocurrió un error al registrar los productos");
+            setToast({
+                visible: true,
+                type: "error",
+                msg: error.message || "Ocurrió un error al registrar los productos."
+            });
             throw error;
 
         } finally {
@@ -732,14 +787,35 @@ export default function Inventario() {
                 );
             }
 
+            const stockDespues =
+                data.producto?.stock ??
+                data.stock_despues ??
+                data.stock ??
+                Number(productoActivo.stock || 0) - Number(cantidad);
+            actualizarProductoEnLista(productoActivo.id, {
+                ...data.producto,
+                stock: stockDespues,
+                ...(data.updated_at || data.producto?.updated_at
+                    ? { updated_at: data.updated_at || data.producto.updated_at }
+                    : {})
+            });
+
             setModalAccion(null);
             setProductoActivo(null);
 
-            await cargarProductos();
+            setToast({
+                visible: true,
+                type: "success",
+                msg: "Stock reducido con exito"
+            });
 
         } catch (error) {
             console.error("ERROR REDUCIENDO STOCK:", error);
-            alert(error.message || "Ocurrió un error al reducir stock");
+            setToast({
+                visible: true,
+                type: "error",
+                msg: error.message || "Ocurrió un error al reducir stock."
+            });
         } finally {
             setLoaderReducirStock(false);
         }
@@ -749,6 +825,114 @@ export default function Inventario() {
 
     const [mostrarEditarProducto, setMostrarEditarProducto] = useState(false)
     const [loaderEditarProducto, setLoderEditarProducto] = useState(false)
+
+
+    const actualizarProducto = async (data) => {
+        try {
+
+            if (!data?.id) {
+                throw new Error("ID de producto inválido");
+            }
+
+            const payload = {
+                nombre: data.nombre?.trim(),
+                codigo_barras: data.codigo_barras ?? data.codigo,
+                codigo_balanza: data.codigo_balanza,
+                codigo_interno: data.codigo_interno,
+                es_balanza: data.es_balanza,
+                precio: Number(data.precio),
+                costo: Number(data.costo),
+                stock_minimo: Number(data.stock_minimo),
+                itbis: Number(data.itbis),
+                activo: data.activo,
+                unidad_id: data.unidad_id || undefined
+            };
+
+            // No enviar campos que no fueron proporcionados
+            Object.keys(payload).forEach((key) => {
+                if (payload[key] === undefined) {
+                    delete payload[key];
+                }
+            });
+
+            const response = await fetch(
+                `${API}/productos/${data.id}`,
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            const res = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    res.detail || "Error actualizando producto"
+                );
+            }
+
+            setToast({
+                visible: true,
+                type: "success",
+                msg: "Producto editado con exito"
+            });
+
+            const unidadActualizada = unidades.find(
+                (unidad) => String(unidad.id) === String(data.unidad_id)
+            );
+            const cambiosLocales = {
+                ...payload,
+                codigo_barras: productoActivo.es_balanza
+                    ? productoActivo.codigo_barras
+                    : data.codigo,
+                codigo_balanza: productoActivo.es_balanza
+                    ? data.codigo
+                    : productoActivo.codigo_balanza,
+                ...(unidadActualizada
+                    ? {
+                        unidad_nombre: unidadActualizada.nombre,
+                        plural: unidadActualizada.plural,
+                        permitir_decimal: unidadActualizada.permitir_decimal
+                    }
+                    : {})
+            };
+            const productoDelServidor =
+                res.producto ||
+                (String(res.id) === String(data.id) ? res : {});
+            actualizarProductoEnLista(data.id, {
+                ...cambiosLocales,
+                ...productoDelServidor
+            });
+
+            setModalAccion(null);
+            setProductoActivo(null);
+
+            return res;
+
+        } catch (error) {
+
+            console.error(
+                "ERROR ACTUALIZANDO PRODUCTO:",
+                error
+            );
+
+            setToast({
+                visible: true,
+                type: "error",
+                msg: error.message || "Error actualizando producto."
+            });
+
+            return {
+                error: true,
+                message: error.message
+            };
+        }
+    };
+
 
 
 
@@ -1180,12 +1364,12 @@ export default function Inventario() {
                     producto={productoActivo}
                     loader={loaderEditarProducto}
                     unidades={unidades}
-                     onClose={() => {
+                    onClose={() => {
                         if (loaderAgregarStock) return;
                         setModalAccion(null);
                         setProductoActivo(null);
                     }}
-                   /*  onSubmit={guardarEditarProducto} */
+                    onSubmit={actualizarProducto}
                 />
             )}
 
@@ -1215,8 +1399,11 @@ export default function Inventario() {
 
             }
 
-
-
+            <Toast
+                visible={toast.visible}
+                type={toast.type}
+                msg={toast.msg}
+            />
 
         </div>
     );
