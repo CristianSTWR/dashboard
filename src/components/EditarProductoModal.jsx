@@ -22,7 +22,7 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
     const [loadingUnidades, setLoadingUnidades] = useState(false);
 
     const [hayCambios, setHayCambios] = useState(false);
-
+    useBloqueoModal({ mostrar, onClose });
 
 
     useEffect(() => {
@@ -151,9 +151,15 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
                         handleSubmit();
                     }
                 }}
+                style={{
+                    maxWidth: "38rem",
+                   
+                }}
+
+                
 
             >
-                <div className="blur-encabezado" style={{ paddingLeft: "1rem", paddingRight: "1rem" }}>
+                <div className="blur-encabezado">
                     <h2>Editar producto</h2>
                     <button className="boton-cerrar" onClick={onClose} title="Cerrar">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width={19}>
@@ -162,16 +168,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, onClose
                     </button>
                 </div>
 
-                <div className="contenido-scroll" style={{
-                    flex: "1",
-                    overflowY: "auto",
-                    overflowX: "hidden",
-                    marginRight: "0.1rem",
-                    marginBottom: "0.2rem"
-                }}>
+                <div className="contenido-scroll">
 
                     <form noValidate
-                        style={{ paddingLeft: "0.8rem", paddingRight: "0.8rem", marginTop: "1rem", paddingBottom: "1rem" }}
                     >
 
                         <p style={{
