@@ -67,6 +67,8 @@ export default function Menu() {
 
     useEffect(() => {
         const manejarScroll = (event) => {
+            if (document.querySelector(".blur")) return;
+
             const objetivo =
                 event.target === document
                     ? document.documentElement
