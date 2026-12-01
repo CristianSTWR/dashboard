@@ -6,7 +6,7 @@ import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
 import "../styles/unidades-medidas.css";
 import useBloqueoModal from "../hooks/useBloqueoModal";
-import API from "../config/api";
+import API, { apiFetch } from "../config/apiClient";
 
 function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
     const [loading, setLoading] = useState(false);
@@ -51,7 +51,7 @@ function UnidadesModal({ mostrar, onClose, unidades, setUnidades, setToast }) {
         const listaUnidades = Array.isArray(data) ? data : [data];
 
         try {
-            const res = await fetch(`${API}/unidades-medida`, {
+            const res = await apiFetch(`${API}/unidades-medida`, {
                 method: "POST",
                 credentials: "include",
                 headers: {

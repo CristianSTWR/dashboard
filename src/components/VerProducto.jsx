@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Package, Barcode, DollarSign, Boxes } from "lucide-react";
 import useEsPWA from "../hooks/useEsPWA";
 import "../styles/ver-producto.css";
-import API from "../config/api";
+import API, { apiFetch } from "../config/apiClient";
 
 import { formatearFechaHora, formatearStock } from "../hooks/Helper";
 const formatoMoneda = (valor) =>
@@ -44,12 +44,8 @@ export default function VerProducto({ mostrar, producto, onClose }) {
 
     const cargarHistorial = async () => {
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `${API}/productos/${producto.id}/historial-stock`,
-                {
-                    method: "GET",
-                    credentials: "include"
-                }
             );
 
             const data = await response.json();

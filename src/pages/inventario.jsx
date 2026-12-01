@@ -22,7 +22,7 @@ import UnidadesModal from "../components/UnidadesModal";
 import ReducirStockModal from "../components/ReducirStockModal";
 
 import EditarProductoModal from "../components/EditarProductoModal";
-import API from "../config/api";
+import API, { apiFetch } from "../config/apiClient";
 import Loader from "../components/Loader";
 import "../styles/inventario.css";
 import useToast from "../hooks/useToast";
@@ -151,10 +151,7 @@ export default function Inventario() {
 
     const obtenerUnidades = useCallback(async () => {
         try {
-            const response = await fetch(`${API}/unidades-medida`, {
-                method: "GET",
-                credentials: "include"
-            });
+            const response = await apiFetch(`${API}/unidades-medida`);
 
             if (!response.ok) {
                 throw new Error("No se pudieron obtener las unidades");
@@ -188,12 +185,8 @@ export default function Inventario() {
                 parametros.set("unidad_id", unidadFiltro);
             }
 
-            const response = await fetch(
+            const response = await apiFetch(
                 `${API}/productos?${parametros.toString()}`,
-                {
-                    method: "GET",
-                    credentials: "include"
-                }
             );
 
             const data = await response.json();
@@ -226,6 +219,15 @@ export default function Inventario() {
         ordenar,
         unidadFiltro
     ]);
+
+    const refrescarDatosRef = useRef(null);
+
+    useEffect(() => {
+        refrescarDatosRef.current = () => {
+            obtenerUnidades();
+            cargarProductos();
+        };
+    }, [cargarProductos, obtenerUnidades]);
 
     useEffect(() => {
         obtenerUnidades();
@@ -346,7 +348,7 @@ export default function Inventario() {
         setLoaderAgregarStock(true);
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `${API}/productos/${productoActivo.id}/stock/entrada`,
                 {
                     method: "POST",
@@ -389,94 +391,255 @@ export default function Inventario() {
         if (!empresaUuid) return;
 
         const WS_URL = API.replace(/^http/, "ws");
+        let socket = null;
+        let temporizadorReintento = null;
+        let temporizadorEstable = null;
+        let temporizadorHeartbeat = null;
+        let temporizadorPong = null;
+        let intentos = 0;
+        let conectando = false;
+        let reconectarAlCerrar = false;
+        let desmontado = false;
 
-        const ws = new WebSocket(
-            `${WS_URL}/ws?empresa_uuid=${encodeURIComponent(empresaUuid)}`
-        );
+        const programarReintento = () => {
+            if (
+                desmontado ||
+                temporizadorReintento ||
+                document.visibilityState === "hidden" ||
+                !navigator.onLine
+            ) {
+                return;
+            }
 
-        ws.onopen = () => {
-            console.log("INVENTARIO WEBSOCKET CONECTADO");
+            const espera = Math.min(1000 * (2 ** intentos), 30000);
+            intentos += 1;
+            temporizadorReintento = window.setTimeout(() => {
+                temporizadorReintento = null;
+                conectar();
+            }, espera);
         };
 
-        ws.onmessage = (event) => {
+        const conectar = async () => {
+            if (
+                desmontado ||
+                conectando ||
+                document.visibilityState === "hidden" ||
+                !navigator.onLine ||
+                socket?.readyState === WebSocket.CONNECTING ||
+                socket?.readyState === WebSocket.OPEN
+            ) {
+                return;
+            }
+
+            conectando = true;
+
             try {
-                const data = JSON.parse(event.data);
+                const sesion = await apiFetch(`${API}/auth/me`);
 
-                console.log("EVENTO INVENTARIO:", data);
-
-                if (data.tipo !== "producto_actualizado") {
+                if (!sesion.ok) {
+                    if (sesion.status !== 401) programarReintento();
                     return;
                 }
 
-                if (data.accion === "crear") {
-                    const nuevoProducto = data.producto;
+                if (desmontado || !navigator.onLine) return;
 
-                    if (!nuevoProducto) return;
+                const nuevaConexion = new WebSocket(
+                    `${WS_URL}/ws?empresa_uuid=${encodeURIComponent(empresaUuid)}`
+                );
+                socket = nuevaConexion;
 
-                    setProductos((actuales) => {
-                        const existe = actuales.some(
-                            (producto) =>
-                                String(producto.id) === String(nuevoProducto.id)
-                        );
-
-                        if (existe) return actuales;
-
-                        return [nuevoProducto, ...actuales].slice(0, porPagina);
-                    });
-
-                    setTotalProductos((actual) => actual + 1);
-
-                    return;
-                }
-
-                if (data.accion === "stock_actualizado") {
-                    setProductos((actuales) =>
-                        actuales.map((producto) => {
-                            if (String(producto.id) !== String(data.producto_id)) {
-                                return producto;
-                            }
-
-                            return {
-                                ...producto,
-                                stock: data.stock_despues,
-                                updated_at: data.updated_at
-                            };
-                        })
-                    );
-
-                    setProductoActivo((actual) => {
+                nuevaConexion.onopen = () => {
+                    console.log("INVENTARIO WEBSOCKET CONECTADO");
+                    refrescarDatosRef.current?.();
+                    window.clearTimeout(temporizadorEstable);
+                    window.clearInterval(temporizadorHeartbeat);
+                    temporizadorEstable = window.setTimeout(() => {
+                        intentos = 0;
+                    }, 30000);
+                    temporizadorHeartbeat = window.setInterval(() => {
                         if (
-                            !actual ||
-                            String(actual.id) !== String(data.producto_id)
+                            document.visibilityState !== "visible" ||
+                            nuevaConexion.readyState !== WebSocket.OPEN
                         ) {
-                            return actual;
+                            return;
                         }
 
-                        return {
-                            ...actual,
-                            stock: data.stock_despues,
-                            updated_at: data.updated_at
-                        };
-                    });
-                }
+                        try {
+                            nuevaConexion.send(JSON.stringify({ tipo: "ping" }));
+                            window.clearTimeout(temporizadorPong);
+                            temporizadorPong = window.setTimeout(() => {
+                                if (nuevaConexion.readyState === WebSocket.OPEN) {
+                                    nuevaConexion.close(4000, "Heartbeat timeout");
+                                }
+                            }, 10000);
+                        } catch (error) {
+                            console.error("ERROR ENVIANDO HEARTBEAT INVENTARIO:", error);
+                            nuevaConexion.close();
+                        }
+                    }, 25000);
+                };
 
+                nuevaConexion.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+
+                        if (data.tipo === "pong") {
+                            window.clearTimeout(temporizadorPong);
+                            return;
+                        }
+
+                        if (data.tipo !== "producto_actualizado") {
+                            return;
+                        }
+
+                        if (data.accion === "crear") {
+                            const nuevoProducto = data.producto;
+
+                            if (!nuevoProducto) return;
+
+                            setProductos((actuales) => {
+                                const existe = actuales.some(
+                                    (producto) =>
+                                        String(producto.id) === String(nuevoProducto.id)
+                                );
+
+                                if (existe) return actuales;
+
+                                return [nuevoProducto, ...actuales].slice(0, porPagina);
+                            });
+
+                            setTotalProductos((actual) => actual + 1);
+                            return;
+                        }
+
+                        if (data.accion === "stock_actualizado") {
+                            setProductos((actuales) =>
+                                actuales.map((producto) => {
+                                    if (
+                                        String(producto.id) !==
+                                        String(data.producto_id)
+                                    ) {
+                                        return producto;
+                                    }
+
+                                    return {
+                                        ...producto,
+                                        stock: data.stock_despues,
+                                        updated_at: data.updated_at
+                                    };
+                                })
+                            );
+
+                            setProductoActivo((actual) => {
+                                if (
+                                    !actual ||
+                                    String(actual.id) !== String(data.producto_id)
+                                ) {
+                                    return actual;
+                                }
+
+                                return {
+                                    ...actual,
+                                    stock: data.stock_despues,
+                                    updated_at: data.updated_at
+                                };
+                            });
+                        }
+                    } catch (error) {
+                        console.error("ERROR PROCESANDO EVENTO INVENTARIO:", error);
+                    }
+                };
+
+                nuevaConexion.onerror = (error) => {
+                    console.error("ERROR WEBSOCKET INVENTARIO:", error);
+                };
+
+                nuevaConexion.onclose = (event) => {
+                    if (socket === nuevaConexion) socket = null;
+                    window.clearTimeout(temporizadorEstable);
+                    window.clearTimeout(temporizadorPong);
+                    window.clearInterval(temporizadorHeartbeat);
+                    console.log("INVENTARIO WEBSOCKET DESCONECTADO");
+
+                    if (event.code === 1008) {
+                        reconectarAlCerrar = false;
+                        console.error("WEBSOCKET RECHAZADO POR AUTENTICACIÓN O EMPRESA");
+                        return;
+                    }
+
+                    if (reconectarAlCerrar) {
+                        reconectarAlCerrar = false;
+                        conectar();
+                    } else {
+                        programarReintento();
+                    }
+                };
             } catch (error) {
-                console.error("ERROR PROCESANDO EVENTO INVENTARIO:", error);
+                console.error("ERROR RECUPERANDO WEBSOCKET INVENTARIO:", error);
+                programarReintento();
+            } finally {
+                conectando = false;
             }
         };
 
-        ws.onerror = (error) => {
-            console.error("ERROR WEBSOCKET INVENTARIO:", error);
+        const recuperarConexion = () => {
+            if (!navigator.onLine || document.visibilityState === "hidden") {
+                return;
+            }
+
+            if (socket?.readyState === WebSocket.CLOSING) return;
+
+            if (
+                socket &&
+                (socket.readyState === WebSocket.OPEN ||
+                    socket.readyState === WebSocket.CONNECTING)
+            ) {
+                reconectarAlCerrar = true;
+                socket.close();
+                return;
+            }
+
+            if (temporizadorReintento) {
+                window.clearTimeout(temporizadorReintento);
+                temporizadorReintento = null;
+            }
+
+            conectar();
         };
 
-        ws.onclose = () => {
-            console.log("INVENTARIO WEBSOCKET DESCONECTADO");
+        const comprobarConexion = () => {
+            if (
+                navigator.onLine &&
+                (!socket || socket.readyState === WebSocket.CLOSED)
+            ) {
+                programarReintento();
+            }
         };
+
+        conectar();
+        window.addEventListener("focus", recuperarConexion);
+        window.addEventListener("pageshow", recuperarConexion);
+        window.addEventListener("online", recuperarConexion);
+        document.addEventListener("visibilitychange", recuperarConexion);
+        const temporizadorComprobacion = window.setInterval(
+            comprobarConexion,
+            30000
+        );
 
         return () => {
-            ws.close();
+            desmontado = true;
+            window.removeEventListener("focus", recuperarConexion);
+            window.removeEventListener("pageshow", recuperarConexion);
+            window.removeEventListener("online", recuperarConexion);
+            document.removeEventListener("visibilitychange", recuperarConexion);
+            window.clearInterval(temporizadorComprobacion);
+            window.clearTimeout(temporizadorReintento);
+            window.clearTimeout(temporizadorEstable);
+            window.clearTimeout(temporizadorPong);
+            window.clearInterval(temporizadorHeartbeat);
+            socket?.close();
         };
-    }, [empresaUuid]);
+    }, [empresaUuid, porPagina]);
 
     /* Agregar productos */
     const [mostrarAgregarProducto, setMostrarAgregarProducto] = useState(false);
@@ -488,7 +651,7 @@ export default function Inventario() {
         setLoaderAgregarProducto(true);
 
         try {
-            const response = await fetch(`${API}/productos`, {
+            const response = await apiFetch(`${API}/productos`, {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -545,7 +708,7 @@ export default function Inventario() {
         setLoaderReducirStock(true);
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `${API}/productos/${productoActivo.id}/stock/salida`,
                 {
                     method: "POST",

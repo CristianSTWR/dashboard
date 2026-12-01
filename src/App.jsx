@@ -1,69 +1,28 @@
 
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
 import logo from "./assets/logo.png";
-import API from "./config/api";
 
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/dashboard";
 import Inventario from "./pages/inventario";
+import useSesion from "./hooks/useSesion";
 
 function RutaProtegida() {
-    const [usuario, setUsuario] = useState(null);
-    const [cargando, setCargando] = useState(true);
-
-    useEffect(() => {
-        let activo = true;
-
-        const verificarSesion = async () => {
-            try {
-                const response = await fetch(`${API}/auth/me`, {
-                    method: "GET",
-                    credentials: "include"
-                });
-
-                if (!response.ok) {
-                    if (activo) setUsuario(null);
-                    return;
-                }
-
-                const data = await response.json();
-
-                if (!data.usuario) {
-                    if (activo) setUsuario(null);
-                    return;
-                }
-
-                if (activo) {
-                    setUsuario(data.usuario);
-
-                    sessionStorage.setItem(
-                        "usuario",
-                        JSON.stringify(data.usuario)
-                    );
-                }
-
-            } catch (error) {
-                console.error("ERROR VERIFICANDO SESIÓN:", error);
-
-                if (activo) setUsuario(null);
-
-            } finally {
-                if (activo) setCargando(false);
-            }
-        };
-
-        verificarSesion();
-
-        return () => {
-            activo = false;
-        };
-    }, []);
+    const { usuario, cargando, error } = useSesion();
 
     if (cargando) {
         return (
             <div className="pantalla-cargando">
                 <img src={logo} alt="FactuPlus" className="loader-logo" />
+            </div>
+        );
+    }
+
+    if (error && !usuario) {
+        return (
+            <div className="pantalla-cargando">
+                <p>No se pudo verificar la sesión. Comprueba tu conexión e inténtalo de nuevo.</p>
+                <button onClick={() => window.location.reload()}>Reintentar</button>
             </div>
         );
     }
