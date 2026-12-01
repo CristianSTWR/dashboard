@@ -18,6 +18,7 @@ import {
     ChevronDown
 } from "lucide-react";
 
+import logo from "../assets/logo.png";
 import "../styles/menu.css";
 
 const opciones = [
@@ -33,12 +34,27 @@ const opciones = [
     { nombre: "Descuentos", ruta: "/descuentos", icono: Percent }
 ];
 
+function MenuMarca({ onClick }) {
+    return (
+        <NavLink
+            to="/"
+            className="menu-brand"
+            aria-label="FactuPlus, ir al inicio"
+            onClick={onClick}
+        >
+            <img src={logo} alt="" />
+            <span>FactuPlus</span>
+        </NavLink>
+    );
+}
+
 export default function Menu() {
     const [abierto, setAbierto] = useState(false);
     const esPWA = useEsPWA();
     return (
         <nav className={`menu-principal ${esPWA ? "es-pwa" : ""}`}>
             <div className="menu-escritorio">
+                <MenuMarca />
                 <div className="menu-opciones">
                     {opciones.map(({ nombre, ruta, icono: Icono }) => (
                         <NavLink
@@ -56,7 +72,7 @@ export default function Menu() {
             </div>
 
             <div className="menu-movil">
-                <span className="menu-titulo">FactuPlus</span>
+                <MenuMarca onClick={() => setAbierto(false)} />
 
                 <button
                     className="menu-toggle"

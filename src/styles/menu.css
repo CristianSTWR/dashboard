@@ -14,19 +14,50 @@
 }
 
 .menu-escritorio {
+    display: flex;
+    align-items: center;
     width: 100%;
     height: 100%;
     overflow: hidden;
+}
+
+.menu-brand {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.menu-brand img {
+    display: block;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
 }
 
 .menu-opciones {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    width: auto;
     height: 100%;
     padding: 0 12px;
     gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.menu-opciones::-webkit-scrollbar {
+    display: none;
 }
 
 .menu-item {
@@ -86,9 +117,10 @@
         justify-content: space-between;
     }
 
-    .menu-titulo {
+    .menu-brand {
+        margin-left: 0;
+        gap: 8px;
         font-size: 17px;
-        font-weight: 700;
     }
 
     .menu-toggle {
