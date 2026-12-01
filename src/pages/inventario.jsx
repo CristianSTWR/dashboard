@@ -70,6 +70,7 @@ export default function Inventario() {
     const [totalProductos, setTotalProductos] = useState(0);
     const [totalPaginas, setTotalPaginas] = useState(0);
     const idsProductosInsertadosRef = useRef(new Set());
+    const productosRef = useRef(productos);
 
     const insertarProductosLocales = useCallback((productosNuevos) => {
         const insertables = productosNuevos.filter((producto) => {
@@ -115,6 +116,39 @@ export default function Inventario() {
     const [menuAbierto, setMenuAbierto] = useState(null);
     const [productoActivo, setProductoActivo] = useState(null);
     const [modalAccion, setModalAccion] = useState(null);
+
+    useEffect(() => {
+        productosRef.current = productos;
+    }, [productos]);
+
+    const quitarProductoDeLista = useCallback((id, limpiarActivo = true) => {
+        if (id == null) return;
+
+        const idProducto = String(id);
+        const estabaEnLista = productosRef.current.some(
+            (producto) => String(producto.id) === idProducto
+        );
+        productosRef.current = productosRef.current.filter(
+            (producto) => String(producto.id) !== idProducto
+        );
+
+        setProductos((actuales) =>
+            actuales.filter(
+                (producto) => String(producto.id) !== idProducto
+            )
+        );
+        if (estabaEnLista) {
+            setTotalProductos((total) => Math.max(0, total - 1));
+        }
+        setSeleccionados((actuales) =>
+            actuales.filter((productoId) => String(productoId) !== idProducto)
+        );
+        if (estabaEnLista && limpiarActivo) {
+            setProductoActivo((actual) =>
+                actual && String(actual.id) === idProducto ? null : actual
+            );
+        }
+    }, []);
 
     const [menuPosicion, setMenuPosicion] = useState("abajo");
     const menuRef = useRef(null);
@@ -548,6 +582,28 @@ export default function Inventario() {
                             return;
                         }
 
+                        const productoId =
+                            data.producto_id ?? data.producto?.id ?? data.id;
+                        const esEliminacion =
+                            data.tipo === "producto_eliminado" ||
+                            ["eliminado", "eliminada", "eliminar", "deleted"].includes(
+                                data.accion
+                            ) ||
+                            Boolean(data.deleted_at);
+
+                        if (esEliminacion) {
+                            if (productoId == null) {
+                                console.warn(
+                                    "EVENTO DE ELIMINACIÓN SIN ID DE PRODUCTO:",
+                                    data
+                                );
+                                return;
+                            }
+
+                            quitarProductoDeLista(productoId);
+                            return;
+                        }
+
                         if (data.tipo !== "producto_actualizado") {
                             return;
                         }
@@ -730,7 +786,7 @@ export default function Inventario() {
             window.clearInterval(temporizadorHeartbeat);
             socket?.close();
         };
-    }, [empresaUuid, insertarProductosLocales, porPagina]);
+    }, [empresaUuid, insertarProductosLocales, porPagina, quitarProductoDeLista]);
 
     /* Agregar productos */
     const [mostrarAgregarProducto, setMostrarAgregarProducto] = useState(false);
@@ -1020,20 +1076,7 @@ export default function Inventario() {
                 );
             }
 
-            const estabaEnLista = productos.some(
-                (producto) => String(producto.id) === String(productoId)
-            );
-            setProductos((actuales) =>
-                actuales.filter(
-                    (producto) => String(producto.id) !== String(productoId)
-                )
-            );
-            if (estabaEnLista) {
-                setTotalProductos((total) => Math.max(0, total - 1));
-            }
-            setSeleccionados((actuales) =>
-                actuales.filter((id) => String(id) !== String(productoId))
-            );
+            quitarProductoDeLista(productoId, false);
 
             setToast({
                 visible: true,
