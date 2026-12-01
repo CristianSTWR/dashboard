@@ -25,19 +25,14 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 8px;
     margin-left: 14px;
-    color: #fff;
-    text-decoration: none;
-    font-size: 16px;
-    font-weight: 700;
-    white-space: nowrap;
+    padding: 0 8px;
 }
 
 .menu-brand img {
     display: block;
-    width: 30px;
-    height: 30px;
+    width: 42px;
+    height: 42px;
     object-fit: contain;
     filter: brightness(0) invert(1);
 }
@@ -119,8 +114,12 @@
 
     .menu-brand {
         margin-left: 0;
-        gap: 8px;
-        font-size: 17px;
+        padding: 0;
+    }
+
+    .menu-brand img {
+        width: 48px;
+        height: 48px;
     }
 
     .menu-toggle {

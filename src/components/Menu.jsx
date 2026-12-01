@@ -39,11 +39,10 @@ function MenuMarca({ onClick }) {
         <NavLink
             to="/"
             className="menu-brand"
-            aria-label="FactuPlus, ir al inicio"
+            aria-label="Logo de FactuPlus, ir al inicio"
             onClick={onClick}
         >
             <img src={logo} alt="" />
-            <span>FactuPlus</span>
         </NavLink>
     );
 }
