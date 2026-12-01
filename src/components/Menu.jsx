@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import useEsPWA from "../hooks/useEsPWA";
 import {
@@ -56,24 +56,37 @@ export default function Menu() {
     const [usuario, setUsuario] = useState(null);
     const [estadoUsuario, setEstadoUsuario] = useState("idle");
     const esPWA = useEsPWA();
+    const posicionesScroll = useRef(new WeakMap());
+    const menuPanelRef = useRef(null);
 
     useEffect(() => {
-        const posiciones = new WeakMap();
+        if (abierto && menuPanelRef.current) {
+            menuPanelRef.current.scrollTop = 0;
+        }
+    }, [abierto]);
 
+    useEffect(() => {
         const manejarScroll = (event) => {
-            if (abierto) return;
-
             const objetivo =
                 event.target === document
                     ? document.documentElement
                     : event.target;
             if (!(objetivo instanceof Element)) return;
-            if (objetivo.closest(".menu-panel-movil")) return;
+            if (
+                objetivo.closest(
+                    ".menu-panel-movil, .menu-usuario-panel"
+                )
+            ) {
+                return;
+            }
+
+            if (abierto) setAbierto(false);
+            if (mostrarUsuario) setMostrarUsuario(false);
 
             const posicion =
                 event.target === document ? window.scrollY : objetivo.scrollTop;
-            const anterior = posiciones.get(objetivo) ?? posicion;
-            posiciones.set(objetivo, posicion);
+            const anterior = posicionesScroll.current.get(objetivo) ?? posicion;
+            posicionesScroll.current.set(objetivo, posicion);
 
             if (posicion <= 12 || posicion < anterior - 3) {
                 setMenuOcultoPorScroll(false);
@@ -90,7 +103,51 @@ export default function Menu() {
         return () => {
             document.removeEventListener("scroll", manejarScroll, true);
         };
-    }, [abierto]);
+    }, [abierto, mostrarUsuario]);
+
+    useEffect(() => {
+        if (!abierto && !mostrarUsuario) return undefined;
+
+        const cerrarMenusAlHacerClickAfuera = (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            if (
+                abierto &&
+                !event.target.closest(".menu-panel-movil, .menu-toggle")
+            ) {
+                setAbierto(false);
+            }
+
+            if (
+                mostrarUsuario &&
+                !event.target.closest(
+                    ".menu-usuario-toggle, .menu-usuario-panel"
+                )
+            ) {
+                setMostrarUsuario(false);
+            }
+        };
+        const cerrarConEscape = (event) => {
+            if (event.key === "Escape") {
+                setAbierto(false);
+                setMostrarUsuario(false);
+            }
+        };
+
+        document.addEventListener(
+            "pointerdown",
+            cerrarMenusAlHacerClickAfuera
+        );
+        document.addEventListener("keydown", cerrarConEscape);
+
+        return () => {
+            document.removeEventListener(
+                "pointerdown",
+                cerrarMenusAlHacerClickAfuera
+            );
+            document.removeEventListener("keydown", cerrarConEscape);
+        };
+    }, [abierto, mostrarUsuario]);
 
     const alternarUsuario = async () => {
         if (mostrarUsuario) {
@@ -158,6 +215,14 @@ export default function Menu() {
                         </NavLink>
                     ))}
                 </div>
+                <button
+                    className="menu-usuario-toggle"
+                    onClick={alternarUsuario}
+                    aria-label="Ver usuario"
+                    aria-expanded={mostrarUsuario}
+                >
+                    <UserRound size={22} />
+                </button>
             </div>
 
             <div className="menu-movil">
@@ -222,7 +287,10 @@ export default function Menu() {
                 />
             )}
 
-            <div className={`menu-panel-movil ${abierto ? "visible" : ""}`}>
+            <div
+                ref={menuPanelRef}
+                className={`menu-panel-movil ${abierto ? "visible" : ""}`}
+            >
                 <div className="menu-panel-titulo">
                     <span>Navegación</span>
 

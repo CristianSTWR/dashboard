@@ -64,6 +64,65 @@
     display: none;
 }
 
+.menu-usuario-toggle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 9px;
+    background: #203846;
+    color: white;
+    cursor: pointer;
+}
+
+.menu-escritorio > .menu-usuario-toggle {
+    margin-right: 12px;
+}
+
+.menu-usuario-toggle:hover {
+    background: #294758;
+}
+
+.menu-usuario-toggle:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+.menu-usuario-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 16px;
+    z-index: 1003;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: min(280px, calc(100vw - 32px));
+    padding: 15px 16px;
+    border: 1px solid rgba(21, 37, 48, .1);
+    border-radius: 12px;
+    background: white;
+    color: #152530;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    overflow-wrap: anywhere;
+}
+
+.menu-usuario-panel p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.menu-usuario-panel strong {
+    font-size: 15px;
+}
+
+.menu-usuario-panel span {
+    color: #53636d;
+    font-size: 13px;
+}
+
 .menu-item {
     height: 36px;
     padding: 0 12px;
@@ -140,46 +199,6 @@
     .menu-usuario-toggle {
         width: 44px;
         height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255, 255, 255, .16);
-        border-radius: 9px;
-        background: #203846;
-        color: white;
-        cursor: pointer;
-    }
-
-    .menu-usuario-panel {
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 16px;
-        z-index: 1003;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        width: min(280px, calc(100vw - 32px));
-        padding: 15px 16px;
-        border: 1px solid rgba(21, 37, 48, .1);
-        border-radius: 12px;
-        background: white;
-        color: #152530;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
-        overflow-wrap: anywhere;
-    }
-
-    .menu-usuario-panel p {
-        margin: 0;
-        font-size: 14px;
-    }
-
-    .menu-usuario-panel strong {
-        font-size: 15px;
-    }
-
-    .menu-usuario-panel span {
-        color: #53636d;
-        font-size: 13px;
     }
 
     .menu-toggle {
@@ -222,6 +241,26 @@
         visibility: hidden;
         transition: transform .25s ease, visibility .25s;
         z-index: 1002;
+        scrollbar-width: thin;
+        scrollbar-color: #607986 transparent;
+    }
+
+    .menu-panel-movil::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .menu-panel-movil::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .menu-panel-movil::-webkit-scrollbar-thumb {
+        border: 1px solid #152530;
+        border-radius: 999px;
+        background: #607986;
+    }
+
+    .menu-panel-movil::-webkit-scrollbar-thumb:hover {
+        background: #8ba2ad;
     }
 
     .menu-panel-movil.visible {
@@ -299,6 +338,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
 }
 
 /* SAFE AREA EXCLUSIVA PARA PWA */
