@@ -32,34 +32,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    width: auto;
+    width: 38px;
     height: 36px;
-    padding: 0 9px;
-    border: 1px solid #dbe3e8;
-    border-radius: 9px;
-    background: #f7f9fa;
-    color: var(--card);
+    padding: 0;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #152530;
     cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.ver-venta-modal .boton-menu svg {
-    width: 18px !important;
-    height: 18px;
-    fill: none;
-}
-
-.ver-venta-modal .boton-menu span {
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
 }
 
 .ver-venta-modal .boton-menu:hover,
 .ver-venta-modal .boton-menu:focus-visible {
-    background: #eaf0f3;
+    background: #f1f5f9;
 }
 
 .ver-venta-modal .boton-menu:focus-visible,
@@ -70,32 +55,29 @@
 
 .ver-venta-modal .menu-acciones {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 5px);
     right: 0;
     z-index: 20;
     display: flex;
     flex-direction: column;
-    width: min(250px, calc(100vw - 24px));
+    width: 210px;
     max-height: min(60dvh, 360px);
-    gap: 2px;
-    padding: 6px;
     overflow-y: auto;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border: 1px solid var(--muted2);
+    border-radius: 8px;
     background: #fff;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
 }
 
 .ver-venta-modal .menu-acciones button {
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 42px;
-    padding: 9px 11px;
+    min-height: 44px;
+    padding: .85rem .9rem;
     border: 0;
-    border-radius: 8px;
     background: transparent;
-    color: #1f2937;
+    color: var(--card);
     font: inherit;
     font-size: 14px;
     text-align: left;
@@ -103,7 +85,7 @@
 }
 
 .ver-venta-modal .menu-acciones button:hover:not(:disabled) {
-    background: #f1f5f9;
+    background: var(--muted2);
 }
 
 .ver-venta-modal .menu-acciones button:disabled {
@@ -284,19 +266,17 @@
     }
 
     .ver-venta-modal .boton-menu {
-        flex: 0 0 auto;
-        width: auto;
-        padding: 0 8px;
-        height: 40px;
+        flex: 0 0 38px;
     }
 
     .ver-venta-modal .menu-acciones {
-        width: min(260px, calc(100vw - 24px));
-        max-height: min(55dvh, 360px);
+        width: min(210px, calc(100vw - 32px));
+        max-height: 250px;
     }
 
     .ver-venta-modal .menu-acciones button {
-        min-height: 46px;
+        min-height: 44px;
+        padding: .75rem .85rem;
         font-size: 15px;
     }
 

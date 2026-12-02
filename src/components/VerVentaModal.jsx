@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import { EllipsisVertical, X } from "lucide-react";
+import { MoreVertical, X } from "lucide-react";
 import { formatoMoneda, formatearFechaHora, formatearSoloFecha, formatearStock } from "../hooks/Helper"; 
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useEsPWA from "../hooks/useEsPWA";
@@ -647,11 +647,7 @@ export default function VerVentaModal({
                                     aria-expanded={menuAbierto}
                                     aria-controls="acciones-venta-menu"
                                 >
-                                    <EllipsisVertical
-                                        size={20}
-                                        aria-hidden="true"
-                                    />
-                                    <span>Acciones</span>
+                                    <MoreVertical size={19} aria-hidden="true" />
                                 </button>
                                 {menuAbierto && (
                                     <div
