@@ -311,6 +311,57 @@ export default function Inventario() {
     }, [cargarProductos]);
 
     useEffect(() => {
+        const productoId = new URLSearchParams(window.location.search).get(
+            "producto"
+        );
+        if (!productoId) return undefined;
+
+        let cancelado = false;
+        const abrirProducto = async () => {
+            try {
+                const response = await apiFetch(
+                    `${API}/productos/${encodeURIComponent(productoId)}`
+                );
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "No se pudo abrir el producto."
+                    );
+                }
+
+                if (cancelado) return;
+                setProductoActivo(data.producto);
+                setModalAccion("detalles");
+            } catch (error) {
+                if (cancelado) return;
+                console.error(
+                    "ERROR ABRIENDO PRODUCTO DESDE NOTIFICACIÓN:",
+                    error
+                );
+                setToast({
+                    visible: true,
+                    type: "error",
+                    msg: error.message || "No se pudo abrir el producto."
+                });
+            } finally {
+                if (!cancelado) {
+                    window.history.replaceState(
+                        null,
+                        "",
+                        `${window.location.pathname}${window.location.hash}`
+                    );
+                }
+            }
+        };
+
+        abrirProducto();
+        return () => {
+            cancelado = true;
+        };
+    }, [setToast]);
+
+    useEffect(() => {
         const temporizador = setTimeout(() => {
             if (busqueda !== busquedaAplicada) {
                 setPagina(1);
