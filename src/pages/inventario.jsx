@@ -26,6 +26,7 @@ import API, { apiFetch } from "../config/apiClient";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
 import "../styles/inventario.css";
+import "../styles/pagina.css";
 import useToast from "../hooks/useToast";
 import { cerrarModalSuperior } from "../hooks/useModalDismiss";
 
@@ -1158,11 +1159,11 @@ export default function Inventario() {
 
     return (
 
-        <div className="inventario-web">
+        <div className="pagina-web inventario-web">
 
             <div className="inventario-titulo">
                 <div style={{ width: "100%" }}>
-                    <h1 style={{ fontSize: "1.4rem" }}>Inventario</h1>
+                    <h1 className="pagina-titulo">Inventario</h1>
                     <div className="botones-pc" style={{ display: "flex", alignItems: "center", gap: 5, width: "auto" }}>
                         <button className="boton-general" style={{ width: "auto", marginTop: "1rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                             Agregar producto
@@ -1178,9 +1179,9 @@ export default function Inventario() {
 
             </div>
 
-            <div className="inventario-herramientas">
+            <div className="contenedor-herramientas">
 
-                <div className="inventario-buscador">
+                <div className="buscador-web">
                     <Search size={19} />
 
                     <input
@@ -1200,7 +1201,7 @@ export default function Inventario() {
                     )}
                 </div>
 
-                <div className="inventario-filtros-web">
+                <div className="filtros-web">
 
                     <select
                         value={stock}
@@ -1290,9 +1291,9 @@ export default function Inventario() {
                 </div>
             )}
 
-            <div className="inventario-tabla-contenedor">
+            <div className="tabla-dashboard-wrap inventario-tabla-contenedor">
 
-                <table className="inventario-tabla-web">
+                <table className="tabla-dashboard inventario-tabla-web">
                     <thead>
                         <tr>
                             <th>

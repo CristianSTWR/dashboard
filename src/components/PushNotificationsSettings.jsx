@@ -226,7 +226,7 @@ export default function PushNotificationsSettings() {
     return (
         <div className="push-ajustes">
             <div className="push-ajustes-texto">
-                <strong>Notificaciones de inventario</strong>
+                <strong>Notificaciones</strong>
                 <span>
                     Recibe avisos cuando se agregue stock a un producto.
                 </span>

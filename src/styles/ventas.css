@@ -1,0 +1,231 @@
+.estado-pendiente {
+    color: orange;
+
+}
+
+.estado-pagada {
+    color: #22C55E;
+
+}
+
+.estado-anulada {
+    color: var(--error);
+
+}
+
+/* Ventas ver */
+
+.venta-contenedor-arriba,
+.venta-contenedor-abajo {
+
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    align-items: start;
+    position: relative;
+}
+
+.ver-venta-tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ver-venta-tabla thead th {
+    background: #f7f9fc;
+    color: #1f2b3a;
+    font-size: 15px;
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #e3e8ef;
+}
+
+.ver-venta-tabla tbody td {
+    padding: 8px 16px;
+    border-bottom: 1px solid #eef2f6;
+    color: #334155;
+    font-size: 14px;
+}
+
+.ver-venta-tabla tbody tr:hover {
+    background: #fafbfd;
+}
+
+/* Abonar venta */
+
+.saldo-pendiente-abonar-venta {
+    background-color: rgba(255, 166, 0, 0.048);
+    color: orange;
+    display: flex;
+    align-items: center;
+    padding-left: .5rem;
+    padding-right: .5rem;
+    gap: .3rem;
+    border-radius: var(--radius);
+}
+
+.motivo-anulacion {
+    background-color: rgba(275, 75, 75, 0.090);
+    color: rgb(275, 75, 75);
+    margin: 0.5rem 1rem;
+    padding: 0.5rem .5rem;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+}
+
+.numero-devoluciones {
+    background-color: rgba(255, 152, 0, 0.090);
+    color: orange;
+    margin: 0.5rem 1rem;
+    padding: 0.5rem .5rem;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+}
+
+.observacion-ventas {
+    background-color: var(--muted2);
+    color: var(--card);
+    margin: 0.5rem 1rem;
+    padding: 0.5rem .5rem;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+}
+
+/* Devolucion */
+
+.devolucion-cuerpo .numero-cantidad-devolver {
+    width: 50px;
+    text-align: center;
+    border: 1px solid var(--muted2);
+    border-radius: var(--radius);
+    outline: none;
+    font-size: 14px;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+.ventas-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .48);
+}
+
+.ventas-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 520px);
+    max-height: calc(100vh - 40px);
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .2);
+}
+
+.ventas-modal-header,
+.ventas-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.ventas-modal-header {
+    border-bottom: 1px solid #eef2f6;
+}
+
+.ventas-modal-header span,
+.venta-detalle-item > span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ventas-modal-header h2 {
+    margin: 3px 0 0;
+    color: #243142;
+    font-size: 20px;
+}
+
+.ventas-modal-header button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.ventas-modal-contenido {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 20px;
+    overflow-y: auto;
+}
+
+.venta-detalle-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.venta-detalle-item strong {
+    color: #243142;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.ventas-modal-footer {
+    justify-content: flex-end;
+    border-top: 1px solid #eef2f6;
+}
+
+.ventas-modal-footer button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--card);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .ventas-modal {
+        width: 100%;
+        max-height: calc(100vh - 24px);
+        border-radius: 16px 16px 12px 12px;
+    }
+
+    .ventas-modal-contenido {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    .ventas-modal-header,
+    .ventas-modal-footer {
+        padding: 14px;
+    }
+}

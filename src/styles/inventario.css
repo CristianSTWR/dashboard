@@ -1,13 +1,3 @@
-.inventario-web {
-    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
-    width: 100%;
-    max-width: 1250px;
-    margin: 0 auto;
-    padding: 4rem 7.5rem;
-    box-sizing: border-box;
-    color: #243142;
-}
-
 .inventario-titulo {
     display: flex;
     justify-content: space-between;
@@ -55,87 +45,6 @@
     cursor: not-allowed;
 }
 
-/* Búsqueda */
-
-.inventario-herramientas {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-    margin-bottom: 18px;
-    max-width: 1100px;
-}
-
-.inventario-buscador {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    height: 52px;
-    padding: 0 15px;
-    box-sizing: border-box;
-    border: 1px solid #d7dce3;
-    border-radius: 12px;
-    background: #fff;
-    color: #64748b;
-}
-
-.inventario-buscador input {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: #243142;
-    font-family: inherit;
-    font-size: 15px;
-}
-
-.inventario-buscador input::placeholder {
-    color: #94a3b8;
-}
-
-.inventario-buscador button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
-    border: none;
-    background: transparent;
-    color: #64748b;
-    cursor: pointer;
-}
-
-/* Filtros */
-
-.inventario-filtros-web {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-}
-
-.inventario-filtros-web select {
-    width: 100%;
-    min-width: 0;
-    height: 46px;
-    padding: 0 12px;
-    border: 1px solid #d7dce3;
-    border-radius: 10px;
-    background: #fff;
-    color: #334155;
-    font-family: inherit;
-    font-size: 13px;
-    outline: none;
-    cursor: pointer;
-}
-
-.inventario-filtros-web select:focus,
-.inventario-buscador:focus-within {
-    border-color: var(--card);
-}
-
 /* Resumen */
 
 .inventario-resumen-web {
@@ -155,48 +64,6 @@
     gap: 8px;
 }
 
-/* Tabla */
-
-.inventario-tabla-contenedor {
-    width: 100%;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid #dbe1e8;
-    border-radius: 14px;
-}
-
-.inventario-tabla-web {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.inventario-tabla-web thead th {
-    padding: 16px;
-    background: #f7f9fc;
-    color: #1f2b3a;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    border-bottom: 1px solid #e3e8ef;
-}
-
-.inventario-tabla-web tbody td {
-    padding: 15px 16px;
-    color: #334155;
-    font-size: 13px;
-    border-bottom: 1px solid #eef2f6;
-}
-
-.inventario-tabla-web tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.inventario-tabla-web tbody tr:hover {
-    background: #fafbfd;
-}
-
-.inventario-tabla-web input[type="checkbox"],
 .inventario-producto-card input[type="checkbox"] {
     width: 16px;
     height: 16px;
@@ -379,12 +246,6 @@
 
 /* Tablet */
 
-@media (max-width: 1100px) {
-    .inventario-web {
-        padding: 35px 35px;
-    }
-}
-
 /* Menu */
 
 .inventario-menu-acciones {
@@ -526,10 +387,6 @@
 /* Teléfonos */
 @media (max-width: 650px) {
 
-    .inventario-web {
-        padding: 20px 14px;
-    }
-
     /* Título */
 
     .inventario-titulo {
@@ -556,24 +413,6 @@
     }
 
     /* Filtros */
-
-    .inventario-filtros-web {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .inventario-filtros-web select {
-        height: 42px;
-        font-size: 12px;
-    }
-
-    .inventario-buscador {
-        height: 46px;
-    }
-
-    .inventario-buscador input {
-        font-size: 13px;
-    }
 
     /* Resumen */
 
@@ -775,16 +614,8 @@
 .inventario-menu-contenedor {
     z-index: 1000000 !important;
 }
+
 .inventario-menu-contenedor .inventario-menu-acciones {
     position: relative;
     z-index: 1000001 !important;
-}
-
-/* Adaptación PWA */
-@media (max-width: 768px) {
-    .inventario-web.es-pwa {
-        padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-        box-sizing: border-box;
-    }
 }
