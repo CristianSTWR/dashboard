@@ -56,13 +56,15 @@ export default function Menu() {
     const [usuario, setUsuario] = useState(null);
     const [estadoUsuario, setEstadoUsuario] = useState("idle");
     const esPWA = useEsPWA();
+    const esPWAMovil = esPWA && window.matchMedia("(max-width: 1024px)").matches;
     const posicionesScroll = useRef(new WeakMap());
     const menuPanelRef = useRef(null);
     const campoEnfocadoPWA = useRef(false);
     const temporizadorFoco = useRef(null);
+    const bloqueoScrollHasta = useRef(0);
 
     useEffect(() => {
-        if (!esPWA) return undefined;
+        if (!esPWAMovil) return undefined;
 
         const esCampoEditable = (elemento) =>
             elemento instanceof HTMLElement &&
@@ -72,24 +74,47 @@ export default function Menu() {
 
             window.clearTimeout(temporizadorFoco.current);
             campoEnfocadoPWA.current = true;
+            bloqueoScrollHasta.current = Date.now() + 600;
             setMenuOcultoPorScroll(false);
         };
         const manejarFocusOut = () => {
             window.clearTimeout(temporizadorFoco.current);
             temporizadorFoco.current = window.setTimeout(() => {
                 campoEnfocadoPWA.current = esCampoEditable(document.activeElement);
+                if (!campoEnfocadoPWA.current) {
+                    bloqueoScrollHasta.current = Date.now() + 1200;
+                    setMenuOcultoPorScroll(false);
+                }
             }, 300);
         };
+        const manejarCambioViewport = () => {
+            if (
+                !campoEnfocadoPWA.current &&
+                Date.now() >= bloqueoScrollHasta.current
+            ) {
+                return;
+            }
+
+            bloqueoScrollHasta.current = Date.now() + 600;
+            setMenuOcultoPorScroll(false);
+        };
+        const visualViewport = window.visualViewport;
 
         document.addEventListener("focusin", manejarFocusIn);
         document.addEventListener("focusout", manejarFocusOut);
+        window.addEventListener("resize", manejarCambioViewport);
+        visualViewport?.addEventListener("resize", manejarCambioViewport);
+        visualViewport?.addEventListener("scroll", manejarCambioViewport);
 
         return () => {
             window.clearTimeout(temporizadorFoco.current);
             document.removeEventListener("focusin", manejarFocusIn);
             document.removeEventListener("focusout", manejarFocusOut);
+            window.removeEventListener("resize", manejarCambioViewport);
+            visualViewport?.removeEventListener("resize", manejarCambioViewport);
+            visualViewport?.removeEventListener("scroll", manejarCambioViewport);
         };
-    }, [esPWA]);
+    }, [esPWAMovil]);
 
     useEffect(() => {
         if (abierto && menuPanelRef.current) {
@@ -100,7 +125,11 @@ export default function Menu() {
     useEffect(() => {
         const manejarScroll = (event) => {
             if (document.querySelector(".blur")) return;
-            if (esPWA && campoEnfocadoPWA.current) {
+            if (
+                esPWAMovil &&
+                (campoEnfocadoPWA.current ||
+                    Date.now() < bloqueoScrollHasta.current)
+            ) {
                 setMenuOcultoPorScroll(false);
                 return;
             }
@@ -141,7 +170,7 @@ export default function Menu() {
         return () => {
             document.removeEventListener("scroll", manejarScroll, true);
         };
-    }, [abierto, mostrarUsuario, esPWA]);
+    }, [abierto, mostrarUsuario, esPWAMovil]);
 
     useEffect(() => {
         if (!abierto && !mostrarUsuario) return undefined;
