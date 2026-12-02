@@ -58,6 +58,38 @@ export default function Menu() {
     const esPWA = useEsPWA();
     const posicionesScroll = useRef(new WeakMap());
     const menuPanelRef = useRef(null);
+    const campoEnfocadoPWA = useRef(false);
+    const temporizadorFoco = useRef(null);
+
+    useEffect(() => {
+        if (!esPWA) return undefined;
+
+        const esCampoEditable = (elemento) =>
+            elemento instanceof HTMLElement &&
+            elemento.matches("input, textarea, select, [contenteditable='true']");
+        const manejarFocusIn = (event) => {
+            if (!esCampoEditable(event.target)) return;
+
+            window.clearTimeout(temporizadorFoco.current);
+            campoEnfocadoPWA.current = true;
+            setMenuOcultoPorScroll(false);
+        };
+        const manejarFocusOut = () => {
+            window.clearTimeout(temporizadorFoco.current);
+            temporizadorFoco.current = window.setTimeout(() => {
+                campoEnfocadoPWA.current = esCampoEditable(document.activeElement);
+            }, 300);
+        };
+
+        document.addEventListener("focusin", manejarFocusIn);
+        document.addEventListener("focusout", manejarFocusOut);
+
+        return () => {
+            window.clearTimeout(temporizadorFoco.current);
+            document.removeEventListener("focusin", manejarFocusIn);
+            document.removeEventListener("focusout", manejarFocusOut);
+        };
+    }, [esPWA]);
 
     useEffect(() => {
         if (abierto && menuPanelRef.current) {
@@ -68,6 +100,10 @@ export default function Menu() {
     useEffect(() => {
         const manejarScroll = (event) => {
             if (document.querySelector(".blur")) return;
+            if (esPWA && campoEnfocadoPWA.current) {
+                setMenuOcultoPorScroll(false);
+                return;
+            }
 
             const objetivo =
                 event.target === document
@@ -105,7 +141,7 @@ export default function Menu() {
         return () => {
             document.removeEventListener("scroll", manejarScroll, true);
         };
-    }, [abierto, mostrarUsuario]);
+    }, [abierto, mostrarUsuario, esPWA]);
 
     useEffect(() => {
         if (!abierto && !mostrarUsuario) return undefined;

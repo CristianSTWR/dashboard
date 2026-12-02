@@ -1,5 +1,4 @@
 
-import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import logo from "./assets/logo.png";
 
@@ -45,48 +44,11 @@ function RutaProtegida() {
 
 function App() {
     const esPWA = useEsPWA();
-    const safeAreaTopRef = useRef(null);
-
-    useEffect(() => {
-        if (!esPWA) return undefined;
-
-        const visualViewport = window.visualViewport;
-        let focusTimeout;
-        const sincronizarBarra = () => {
-            const barra = safeAreaTopRef.current;
-            if (!barra) return;
-
-            const offsetTop = visualViewport?.offsetTop ?? 0;
-            barra.style.transform = `translate3d(0, ${offsetTop}px, 0)`;
-        };
-        const sincronizarTrasCambioDeFoco = () => {
-            sincronizarBarra();
-            window.clearTimeout(focusTimeout);
-            focusTimeout = window.setTimeout(sincronizarBarra, 300);
-        };
-
-        sincronizarBarra();
-        window.addEventListener("resize", sincronizarBarra);
-        document.addEventListener("focusin", sincronizarTrasCambioDeFoco);
-        document.addEventListener("focusout", sincronizarTrasCambioDeFoco);
-        visualViewport?.addEventListener("resize", sincronizarBarra);
-        visualViewport?.addEventListener("scroll", sincronizarBarra);
-
-        return () => {
-            window.clearTimeout(focusTimeout);
-            window.removeEventListener("resize", sincronizarBarra);
-            document.removeEventListener("focusin", sincronizarTrasCambioDeFoco);
-            document.removeEventListener("focusout", sincronizarTrasCambioDeFoco);
-            visualViewport?.removeEventListener("resize", sincronizarBarra);
-            visualViewport?.removeEventListener("scroll", sincronizarBarra);
-        };
-    }, [esPWA]);
 
     return (
         <>
             {esPWA && (
                 <div
-                    ref={safeAreaTopRef}
                     className="safe-area-top"
                     aria-hidden="true"
                 />
