@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { Bell, CheckCheck, X } from "lucide-react";
 import API, { apiFetch } from "../config/apiClient";
+import useBloqueoModal from "../hooks/useBloqueoModal";
+import useEsPWA from "../hooks/useEsPWA";
 
 async function leerRespuesta(response, mensajeError) {
     const data = await response.json().catch(() => ({}));
@@ -15,15 +18,24 @@ async function leerRespuesta(response, mensajeError) {
 
 export default function PushNotificationsCenter() {
     const navigate = useNavigate();
+    const esPWA = useEsPWA();
     const [pendientes, setPendientes] = useState(0);
     const [notificaciones, setNotificaciones] = useState([]);
     const [abierto, setAbierto] = useState(false);
+    const [esMovil, setEsMovil] = useState(
+        () =>
+            typeof window !== "undefined" &&
+            window.matchMedia("(max-width: 1024px)").matches
+    );
     const [cargando, setCargando] = useState(false);
     const [procesando, setProcesando] = useState(false);
     const [error, setError] = useState("");
+    const botonRef = useRef(null);
     const panelRef = useRef(null);
     const textoPendientes =
         pendientes === 1 ? "1 pendiente" : `${pendientes} pendientes`;
+
+    useBloqueoModal(abierto && esMovil);
 
     const actualizarInsignia = useCallback(async (cantidad) => {
         const total = Math.max(0, Math.trunc(Number(cantidad) || 0));
@@ -49,6 +61,18 @@ export default function PushNotificationsCenter() {
         } catch (badgeError) {
             console.warn("No se pudo actualizar la insignia de FactuPlus:", badgeError);
         }
+    }, []);
+
+    useEffect(() => {
+        const consultaMovil = window.matchMedia("(max-width: 1024px)");
+        const actualizarDispositivo = (event) => {
+            setEsMovil(event.matches);
+        };
+
+        consultaMovil.addEventListener("change", actualizarDispositivo);
+        return () => {
+            consultaMovil.removeEventListener("change", actualizarDispositivo);
+        };
     }, []);
 
     const consultarPendientes = useCallback(async () => {
@@ -138,9 +162,12 @@ export default function PushNotificationsCenter() {
         if (!abierto) return undefined;
 
         const cerrarAlHacerClickAfuera = (event) => {
-            if (!panelRef.current?.contains(event.target)) {
-                setAbierto(false);
-            }
+            if (
+                botonRef.current?.contains(event.target) ||
+                panelRef.current?.contains(event.target)
+            ) return;
+
+            setAbierto(false);
         };
         const cerrarConEscape = (event) => {
             if (event.key === "Escape") setAbierto(false);
@@ -278,112 +305,121 @@ export default function PushNotificationsCenter() {
         }
     };
 
-    return (
-        <div className="push-notificaciones" ref={panelRef}>
-            <button
-                className="push-notificaciones-toggle"
-                type="button"
-                onClick={() => setAbierto((actual) => !actual)}
-                aria-label={`Notificaciones: ${textoPendientes}`}
-                aria-expanded={abierto}
-                aria-haspopup="dialog"
-            >
-                <Bell size={21} />
-                {pendientes > 0 && (
-                    <span className="push-notificaciones-badge">
-                        {pendientes > 99 ? "99+" : pendientes}
-                    </span>
-                )}
-            </button>
-
-            {abierto && (
-                <section
-                    className="push-notificaciones-panel"
-                    aria-label="Notificaciones pendientes"
-                    role="dialog"
+    const panel = abierto && (
+        <section
+            ref={panelRef}
+            className={`push-notificaciones-panel ${
+                esMovil ? "push-notificaciones-panel--movil" : ""
+            } ${esPWA ? "es-pwa" : ""}`}
+            aria-label="Notificaciones pendientes"
+            aria-modal={esMovil ? "true" : undefined}
+            role="dialog"
+        >
+            <header className="push-notificaciones-encabezado">
+                <div>
+                    <h2>Notificaciones</h2>
+                    <span>{textoPendientes}</span>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setAbierto(false)}
+                    aria-label="Cerrar notificaciones"
                 >
-                    <header className="push-notificaciones-encabezado">
-                        <div>
-                            <h2>Notificaciones</h2>
-                            <span>{textoPendientes}</span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => setAbierto(false)}
-                            aria-label="Cerrar notificaciones"
-                        >
-                            <X size={19} />
-                        </button>
-                    </header>
+                    <X size={19} />
+                </button>
+            </header>
 
-                    {error && (
-                        <p
-                            className="push-notificaciones-error"
-                            role="alert"
-                        >
-                            {error}
-                        </p>
-                    )}
-
-                    {cargando ? (
-                        <p className="push-notificaciones-vacio">
-                            Cargando notificaciones...
-                        </p>
-                    ) : notificaciones.length === 0 && !error ? (
-                        <p className="push-notificaciones-vacio">
-                            No tienes notificaciones pendientes.
-                        </p>
-                    ) : (
-                        <ul className="push-notificaciones-lista">
-                            {notificaciones.map((notificacion) => (
-                                <li key={notificacion.id}>
-                                    <button
-                                        type="button"
-                                        className="push-notificaciones-item"
-                                        onClick={() =>
-                                            void abrirNotificacion(notificacion)
-                                        }
-                                        disabled={procesando}
-                                    >
-                                        <strong>{notificacion.titulo}</strong>
-                                        <span>{notificacion.cuerpo}</span>
-                                        <time
-                                            dateTime={
-                                                notificacion.fecha_creacion
-                                            }
-                                        >
-                                            {new Date(
-                                                notificacion.fecha_creacion
-                                            ).toLocaleString("es-DO", {
-                                                dateStyle: "short",
-                                                timeStyle: "short"
-                                            })}
-                                        </time>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-
-                    <footer className="push-notificaciones-pie">
-                        {pendientes > notificaciones.length &&
-                            notificaciones.length > 0 && (
-                                <span>
-                                    Se muestran las {notificaciones.length} más
-                                    recientes.
-                                </span>
-                            )}
-                        <button
-                            type="button"
-                            onClick={() => void marcarTodasLeidas()}
-                            disabled={procesando || pendientes === 0}
-                        >
-                            <CheckCheck size={16} />
-                            Marcar todas como leídas
-                        </button>
-                    </footer>
-                </section>
+            {error && (
+                <p className="push-notificaciones-error" role="alert">
+                    {error}
+                </p>
             )}
-        </div>
+
+            {cargando ? (
+                <p className="push-notificaciones-vacio">
+                    Cargando notificaciones...
+                </p>
+            ) : notificaciones.length === 0 && !error ? (
+                <p className="push-notificaciones-vacio">
+                    No tienes notificaciones pendientes.
+                </p>
+            ) : (
+                <ul className="push-notificaciones-lista">
+                    {notificaciones.map((notificacion) => (
+                        <li key={notificacion.id}>
+                            <button
+                                type="button"
+                                className="push-notificaciones-item"
+                                onClick={() =>
+                                    void abrirNotificacion(notificacion)
+                                }
+                                disabled={procesando}
+                            >
+                                <strong>{notificacion.titulo}</strong>
+                                <span>{notificacion.cuerpo}</span>
+                                <time dateTime={notificacion.fecha_creacion}>
+                                    {new Date(
+                                        notificacion.fecha_creacion
+                                    ).toLocaleString("es-DO", {
+                                        dateStyle: "short",
+                                        timeStyle: "short"
+                                    })}
+                                </time>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <footer className="push-notificaciones-pie">
+                {pendientes > notificaciones.length &&
+                    notificaciones.length > 0 && (
+                        <span>
+                            Se muestran las {notificaciones.length} más
+                            recientes.
+                        </span>
+                    )}
+                <button
+                    type="button"
+                    onClick={() => void marcarTodasLeidas()}
+                    disabled={procesando || pendientes === 0}
+                >
+                    <CheckCheck size={16} />
+                    Marcar todas como leídas
+                </button>
+            </footer>
+        </section>
+    );
+
+    return (
+        <>
+            <div className="push-notificaciones" ref={botonRef}>
+                <button
+                    className="push-notificaciones-toggle"
+                    type="button"
+                    onClick={() => setAbierto((actual) => !actual)}
+                    aria-label={`Notificaciones: ${textoPendientes}`}
+                    aria-expanded={abierto}
+                    aria-haspopup="dialog"
+                >
+                    <Bell size={21} />
+                    {pendientes > 0 && (
+                        <span className="push-notificaciones-badge">
+                            {pendientes > 99 ? "99+" : pendientes}
+                        </span>
+                    )}
+                </button>
+                {!esMovil && panel}
+            </div>
+
+            {esMovil &&
+                panel &&
+                createPortal(
+                    <div className="push-notificaciones-backdrop">
+                        {panel}
+                    </div>,
+                    document.body
+                )}
+        </>
     );
 }
