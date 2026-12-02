@@ -22,6 +22,7 @@ import {
 import logo from "../assets/logo.png";
 import API, { apiFetch } from "../config/apiClient";
 import PushNotificationsSettings from "./PushNotificationsSettings";
+import PushNotificationsCenter from "./PushNotificationsCenter";
 import "../styles/menu.css";
 
 const opciones = [
@@ -258,6 +259,8 @@ export default function Menu() {
                     </button>
                 </div>
             </div>
+
+            <PushNotificationsCenter />
 
             {mostrarUsuario && (
                 <section
