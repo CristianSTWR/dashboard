@@ -65,6 +65,19 @@ body {
     --error2: #c22;
 }
 
+@media (max-width: 1024px) {
+    .safe-area-top {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--card);
+        z-index: 999;
+        pointer-events: none;
+    }
+}
+
 
 /* LOADERS */
 

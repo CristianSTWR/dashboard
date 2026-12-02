@@ -5,6 +5,7 @@ import logo from "./assets/logo.png";
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/dashboard";
 import Inventario from "./pages/inventario";
+import Ventas from "./pages/ventas";
 import useSesion from "./hooks/useSesion";
 
 function RutaProtegida() {
@@ -42,19 +43,23 @@ function RutaProtegida() {
 
 function App() {
     return (
-        <BrowserRouter>
-            <Routes>
-                <Route element={<RutaProtegida />}>
-                    <Route element={<DashboardLayout />}>
-                        <Route path="/" element={<Dashboard />} />
-                        <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/inventario" element={<Inventario />} />
+        <>
+            <div className="safe-area-top" aria-hidden="true" />
+            <BrowserRouter>
+                <Routes>
+                    <Route element={<RutaProtegida />}>
+                        <Route element={<DashboardLayout />}>
+                            <Route path="/" element={<Dashboard />} />
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/inventario" element={<Inventario />} />
+                            <Route path="/ventas" element={<Ventas />} />
+                        </Route>
                     </Route>
-                </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-        </BrowserRouter>
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+            </BrowserRouter>
+        </>
     );
 }
 
