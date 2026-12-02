@@ -56,73 +56,8 @@ export default function Menu() {
     const [usuario, setUsuario] = useState(null);
     const [estadoUsuario, setEstadoUsuario] = useState("idle");
     const esPWA = useEsPWA();
-    const esPWAMovil = esPWA && window.matchMedia("(max-width: 1024px)").matches;
     const posicionesScroll = useRef(new WeakMap());
     const menuPanelRef = useRef(null);
-    const campoEnfocadoPWA = useRef(false);
-    const temporizadorFoco = useRef(null);
-    const bloqueoScrollHasta = useRef(0);
-
-    useEffect(() => {
-        if (!esPWAMovil) return undefined;
-
-        const esCampoEditable = (elemento) =>
-            elemento instanceof HTMLElement &&
-            elemento.matches("input, textarea, select, [contenteditable='true']");
-        const manejarFocusIn = (event) => {
-            if (!esCampoEditable(event.target)) return;
-
-            window.clearTimeout(temporizadorFoco.current);
-            campoEnfocadoPWA.current = true;
-            bloqueoScrollHasta.current = Date.now() + 600;
-            setMenuOcultoPorScroll(false);
-        };
-        const manejarFocusOut = () => {
-            window.clearTimeout(temporizadorFoco.current);
-            temporizadorFoco.current = window.setTimeout(() => {
-                campoEnfocadoPWA.current = esCampoEditable(document.activeElement);
-                if (!campoEnfocadoPWA.current) {
-                    bloqueoScrollHasta.current = Date.now() + 1200;
-                    posicionesScroll.current.set(
-                        document.documentElement,
-                        window.scrollY
-                    );
-                    posicionesScroll.current.set(
-                        document.body,
-                        document.body.scrollTop
-                    );
-                    setMenuOcultoPorScroll(false);
-                }
-            }, 300);
-        };
-        const manejarCambioViewport = () => {
-            if (
-                !campoEnfocadoPWA.current &&
-                Date.now() >= bloqueoScrollHasta.current
-            ) {
-                return;
-            }
-
-            bloqueoScrollHasta.current = Date.now() + 600;
-            setMenuOcultoPorScroll(false);
-        };
-        const visualViewport = window.visualViewport;
-
-        document.addEventListener("focusin", manejarFocusIn);
-        document.addEventListener("focusout", manejarFocusOut);
-        window.addEventListener("resize", manejarCambioViewport);
-        visualViewport?.addEventListener("resize", manejarCambioViewport);
-        visualViewport?.addEventListener("scroll", manejarCambioViewport);
-
-        return () => {
-            window.clearTimeout(temporizadorFoco.current);
-            document.removeEventListener("focusin", manejarFocusIn);
-            document.removeEventListener("focusout", manejarFocusOut);
-            window.removeEventListener("resize", manejarCambioViewport);
-            visualViewport?.removeEventListener("resize", manejarCambioViewport);
-            visualViewport?.removeEventListener("scroll", manejarCambioViewport);
-        };
-    }, [esPWAMovil]);
 
     useEffect(() => {
         if (abierto && menuPanelRef.current) {
@@ -132,6 +67,8 @@ export default function Menu() {
 
     useEffect(() => {
         const manejarScroll = (event) => {
+            if (document.querySelector(".blur")) return;
+
             const objetivo =
                 event.target === document
                     ? document.documentElement
@@ -145,27 +82,11 @@ export default function Menu() {
                 return;
             }
 
-            const posicion =
-                event.target === document ? window.scrollY : objetivo.scrollTop;
-
-            if (document.querySelector(".blur")) {
-                posicionesScroll.current.set(objetivo, posicion);
-                return;
-            }
-
-            if (
-                esPWAMovil &&
-                (campoEnfocadoPWA.current ||
-                    Date.now() < bloqueoScrollHasta.current)
-            ) {
-                posicionesScroll.current.set(objetivo, posicion);
-                setMenuOcultoPorScroll(false);
-                return;
-            }
-
             if (abierto) setAbierto(false);
             if (mostrarUsuario) setMostrarUsuario(false);
 
+            const posicion =
+                event.target === document ? window.scrollY : objetivo.scrollTop;
             const anterior = posicionesScroll.current.get(objetivo) ?? posicion;
             posicionesScroll.current.set(objetivo, posicion);
 
@@ -184,7 +105,7 @@ export default function Menu() {
         return () => {
             document.removeEventListener("scroll", manejarScroll, true);
         };
-    }, [abierto, mostrarUsuario, esPWAMovil]);
+    }, [abierto, mostrarUsuario]);
 
     useEffect(() => {
         if (!abierto && !mostrarUsuario) return undefined;
