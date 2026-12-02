@@ -214,7 +214,6 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
                             <input
                                 className="input-field-two factor-input"
                                 type="text"
-                                inputMode="tel"
                                 value={nombre}
                                 style={{ ...inputStyles.base }}
                                 name="nombre"
@@ -324,8 +323,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
                             {itbisTipo === "otros" && (
                                 <input
                                     className="input-field-two factor-input"
-                                    type="text"
-                                    inputMode="tel"
+                                    type="number"
+                                    step="any"
+                                    inputMode="decimal"
                                     value={itbis}
                                     style={{ ...inputStyles.base }}
                                     onChange={(e) => setItbis(soloNumerosDecimal(e.target.value))}
@@ -358,8 +358,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
 
                             <input
                                 className="input-field-two factor-input"
-                                type="text"
-                                inputMode="tel"
+                                type="number"
+                                step="any"
+                                inputMode="decimal"
                                 value={margen}
                                 style={{ ...inputStyles.base }}
 
@@ -394,8 +395,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
 
                             <input
                                 className="input-field-two factor-input"
-                                type="text"
-                                inputMode="tel"
+                                type="number"
+                                step="any"
+                                inputMode="decimal"
                                 value={costo}
                                 style={{ ...inputStyles.base }}
 
@@ -430,8 +432,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
 
                             <input
                                 className="input-field-two factor-input"
-                                type="text"
-                                inputMode="tel"
+                                type="number"
+                                step="any"
+                                inputMode="decimal"
                                 value={precio}
                                 style={{ ...inputStyles.base }}
 
@@ -465,8 +468,9 @@ export default function EditarProductoModal({ mostrar, producto, loader, setLoad
 
                             <input
                                 className="input-field-two factor-input"
-                                type="text"
-                                inputMode="tel"
+                                type="number"
+                                step="any"
+                                inputMode="decimal"
                                 value={stockAlerta}
                                 style={{ ...inputStyles.base }}
                                 onChange={(e) => setStockAlerta(soloNumerosDecimal(e.target.value))}
