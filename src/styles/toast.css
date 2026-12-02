@@ -43,7 +43,8 @@
 
 @media (max-width: 600px) {
     .toast {
-        top: calc(12px + env(safe-area-inset-top));
+        top: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom));
         right: 12px;
         left: 12px;
         width: auto;
