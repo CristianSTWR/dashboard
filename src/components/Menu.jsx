@@ -21,6 +21,7 @@ import {
 
 import logo from "../assets/logo.png";
 import API, { apiFetch } from "../config/apiClient";
+import PushNotificationsSettings from "./PushNotificationsSettings";
 import "../styles/menu.css";
 
 const opciones = [
@@ -276,6 +277,7 @@ export default function Menu() {
                             {correoUsuario && correoUsuario !== nombreUsuario && (
                                 <span>{correoUsuario}</span>
                             )}
+                            <PushNotificationsSettings />
                         </>
                     )}
                 </section>

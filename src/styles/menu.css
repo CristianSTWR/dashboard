@@ -123,6 +123,60 @@
     font-size: 13px;
 }
 
+.push-ajustes {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(21, 37, 48, .12);
+}
+
+.push-ajustes-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.push-ajustes-texto strong {
+    font-size: 13px;
+}
+
+.push-ajustes-texto span,
+.push-ajustes-aviso,
+.push-ajustes-mensaje {
+    color: #53636d;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.push-ajustes-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #152530;
+    color: white;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.push-ajustes-boton:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.push-ajustes-aviso,
+.push-ajustes-mensaje {
+    margin: 0;
+}
+
 .menu-item {
     height: 36px;
     padding: 0 12px;

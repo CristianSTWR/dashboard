@@ -4,6 +4,20 @@ import './index.css'
 import App from "./App";
 import { EmpresaProvider } from "./components/EmpresaContext";
 
+if ("serviceWorker" in navigator) {
+    window.addEventListener(
+        "load",
+        () => {
+            navigator.serviceWorker
+                .register("/service-worker.js")
+                .catch((error) =>
+                    console.error("ERROR REGISTRANDO SERVICE WORKER:", error)
+                );
+        },
+        { once: true }
+    );
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <EmpresaProvider>
