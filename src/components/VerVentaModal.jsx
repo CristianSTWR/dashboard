@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { formatoMoneda, formatearFechaHora, formatearSoloFecha, formatearStock } from "../hooks/Helper"; 
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useEsPWA from "../hooks/useEsPWA";
+import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ver-venta-modal.css";
 /* import Tooltip from "../components/Tooltip"
 import VentaAbonarModal from "../components/VentaAbonarModal";
@@ -33,6 +35,12 @@ export default function VerVentaModal({
     const [mostrarRespuestaCompleta, setMostrarRespuestaCompleta] = useState(false);
     const [mostrarXml, setMostrarXml] = useState(null);
     const esPWA = useEsPWA();
+    const contenidoRef = useRef(null);
+    const cerrarModal = useModalDismiss(
+        mostrar,
+        () => setMostrarVerVenta(false),
+        contenidoRef
+    );
 
     useBloqueoModal(mostrar);
 
@@ -593,13 +601,17 @@ export default function VerVentaModal({
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className="blur-contenedor ver-venta-modal" style={{ maxWidth: "1000px", width: "100%" }}>
+            <div
+                ref={contenidoRef}
+                className="blur-contenedor ver-venta-modal"
+                style={{ maxWidth: "1000px", width: "100%" }}
+            >
                 <div className="blur-encabezado">
 
                     <div style={{ width: "100%" }}>
                         <div className="ver-venta-header-row" style={{ display: "flex", alignItems: "center", margin: 0, justifyContent: "space-between", width: "100%" }}>
                             <div className="ver-venta-header-title" style={{ display: "flex", alignItems: "center", margin: 0, gap: 5 }}>
-                                <h2 style={{ fontSize: "1.1rem", margin: 0, padding: 0, color: "var(--card)" }}>Venta #{String(venta.id).slice(-6)}</h2>
+                                <h2>Venta #{String(venta.id).slice(-6)}</h2>
                                 <p style={{ margin: 0, padding: 0, color: "gray" }}>•</p>
                                 <p style={
                                     {
@@ -728,23 +740,12 @@ export default function VerVentaModal({
 
                             <button
                                 type="button"
-                                className="ver-venta-modal-cerrar"
-                                onClick={() => setMostrarVerVenta(false)}
+                                className="boton-cerrar"
+                                onClick={cerrarModal}
                                 aria-label="Cerrar detalle de venta"
                                 title="Cerrar"
                             >
-                                <svg
-                                    aria-hidden="true"
-                                    viewBox="0 0 24 24"
-                                    width="20"
-                                    height="20"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                >
-                                    <path d="m18 6-12 12M6 6l12 12" />
-                                </svg>
+                                <X size={26} color="var(--muted)" />
                             </button>
 
                         </div>

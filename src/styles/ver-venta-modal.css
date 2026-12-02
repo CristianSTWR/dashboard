@@ -30,6 +30,26 @@
     overflow-wrap: anywhere;
 }
 
+.ver-venta-modal .blur-encabezado .boton-cerrar {
+    display: flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--card);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.ver-venta-modal .blur-encabezado .boton-cerrar:hover {
+    background: var(--muted2);
+}
+
 
 
 .ver-venta-fecha {
@@ -158,7 +178,7 @@
     }
 
     .ver-venta-header-row {
-        align-items: flex-start !important;
+        align-items: center !important;
     }
 
     .ver-venta-header-title {
@@ -166,7 +186,7 @@
     }
 
     .ver-venta-header-title h2 {
-        font-size: 1rem !important;
+        font-size: 1.4rem !important;
     }
 
 
