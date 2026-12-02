@@ -383,6 +383,51 @@ body {
     gap: 10px;
 }
 
+/*  */
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.card {
+  background: var(--muted2);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.card.full {
+  grid-column: span 3;
+}
+
+.label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.valor {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.estado.disponible {
+  background: rgba(0, 200, 0, 0.15);
+}
+
+.estado.bajo {
+  background: rgba(255, 165, 0, 0.2);
+}
+
+.estado.agotado {
+  background: rgba(255, 0, 0, 0.2);
+}
+
+
 
 /* ANIMACIONES */
 

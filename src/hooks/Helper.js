@@ -32,12 +32,12 @@ export const validarGmail = (correo = "") => {
 };
 
 export const soloGamil = (valor = "") => {
-    const usuario = valor
-        .split("@")[0]
-        .toLowerCase()
-        .replace(/[^a-z0-9._%+-]/g, "");
+  const usuario = valor
+    .split("@")[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9._%+-]/g, "");
 
-    return usuario ? `${usuario}@gmail.com` : "";
+  return usuario ? `${usuario}@gmail.com` : "";
 };
 
 
@@ -169,3 +169,13 @@ export function formatearTexto(
     );
   });
 }
+
+export const formatearSoloFecha = (fecha) => {
+  if (!fecha) return "Sin fecha";
+
+  return new Date(fecha).toLocaleDateString("es-DO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  });
+};

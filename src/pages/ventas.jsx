@@ -13,7 +13,7 @@ import {
 import "../styles/ventas.css";
 import "../styles/pagina.css";
 import { formatearFechaHora, formatoMoneda } from "../hooks/Helper";
-/* import VerVentaModal from "../components/VerVentaModal"; */
+import VerVentaModal from "../components/VerVentaModal";
 import Paginacion from "../components/Paginacion";
 import useEmpresaWebSocket from "../hooks/useEmpresaWebSocket";
 import { useEmpresaCompartida } from "../components/EmpresaContext";
@@ -877,7 +877,7 @@ export default function Ventas({
 
             <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
 
-                <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards">
+                <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
 
                     <thead>
                         <tr>
@@ -1223,6 +1223,22 @@ export default function Ventas({
 
                 </div>
             )}
+
+            <VerVentaModal
+                setToast={setToast}
+                /* permisos={permisos} */
+                venta={mostrarVerVenta}
+                setMostrarVerVenta={setMostrarVerVenta}
+                mostrarVerVenta={mostrarVerVenta}
+                obtenerEstado={obtenerEstado}
+                mostrar={mostrarVerVenta}
+                obtenerCliente={obtenerCliente}
+                obtenerMetodoPago={obtenerMetodoPago}
+                empresaCache={empresaCache}
+                impresoraSeleccionada={impresoraSeleccionada}
+                setVentas={setVentas}
+                cajaActual={cajaActual}
+            />
 
         </div>
     );
