@@ -16,7 +16,8 @@ import {
     Menu as MenuIcon,
     X,
     ChevronDown,
-    UserRound
+    UserRound,
+    LogOut
 } from "lucide-react";
 
 import logo from "../assets/logo.png";
@@ -57,6 +58,8 @@ export default function Menu() {
     const [menuOcultoPorScroll, setMenuOcultoPorScroll] = useState(false);
     const [usuario, setUsuario] = useState(null);
     const [estadoUsuario, setEstadoUsuario] = useState("idle");
+    const [cerrandoSesion, setCerrandoSesion] = useState(false);
+    const [errorCerrarSesion, setErrorCerrarSesion] = useState("");
     const esPWA = useEsPWA();
     const posicionesScroll = useRef(new WeakMap());
     const menuPanelRef = useRef(null);
@@ -186,6 +189,39 @@ export default function Menu() {
         }
     };
 
+    const cerrarSesion = async () => {
+        if (cerrandoSesion) return;
+
+        setCerrandoSesion(true);
+        setErrorCerrarSesion("");
+
+        try {
+            const response = await apiFetch(`${API}/auth/logout`, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                throw new Error(
+                    data.detail || "No se pudo cerrar la sesión."
+                );
+            }
+
+            sessionStorage.removeItem("usuario");
+            window.location.replace(
+                import.meta.env.DEV
+                    ? "http://localhost:5173/login"
+                    : "https://app.factuplus.com.do/login"
+            );
+        } catch (error) {
+            console.error("ERROR CERRANDO SESIÓN:", error);
+            setErrorCerrarSesion(
+                error.message || "No se pudo cerrar la sesión."
+            );
+            setCerrandoSesion(false);
+        }
+    };
+
     const nombreUsuario =
         usuario?.nombre_completo ||
         usuario?.nombre ||
@@ -283,6 +319,25 @@ export default function Menu() {
                             <PushNotificationsSettings />
                         </>
                     )}
+                    {errorCerrarSesion && (
+                        <p
+                            className="menu-cerrar-sesion-error"
+                            role="alert"
+                        >
+                            {errorCerrarSesion}
+                        </p>
+                    )}
+                    <button
+                        type="button"
+                        className="menu-cerrar-sesion"
+                        onClick={() => void cerrarSesion()}
+                        disabled={cerrandoSesion}
+                    >
+                        <LogOut size={17} />
+                        {cerrandoSesion
+                            ? "Cerrando sesión..."
+                            : "Cerrar sesión"}
+                    </button>
                 </section>
             )}
 
