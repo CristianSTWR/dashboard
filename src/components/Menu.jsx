@@ -83,6 +83,14 @@ export default function Menu() {
                 campoEnfocadoPWA.current = esCampoEditable(document.activeElement);
                 if (!campoEnfocadoPWA.current) {
                     bloqueoScrollHasta.current = Date.now() + 1200;
+                    posicionesScroll.current.set(
+                        document.documentElement,
+                        window.scrollY
+                    );
+                    posicionesScroll.current.set(
+                        document.body,
+                        document.body.scrollTop
+                    );
                     setMenuOcultoPorScroll(false);
                 }
             }, 300);
@@ -124,16 +132,6 @@ export default function Menu() {
 
     useEffect(() => {
         const manejarScroll = (event) => {
-            if (document.querySelector(".blur")) return;
-            if (
-                esPWAMovil &&
-                (campoEnfocadoPWA.current ||
-                    Date.now() < bloqueoScrollHasta.current)
-            ) {
-                setMenuOcultoPorScroll(false);
-                return;
-            }
-
             const objetivo =
                 event.target === document
                     ? document.documentElement
@@ -147,11 +145,27 @@ export default function Menu() {
                 return;
             }
 
+            const posicion =
+                event.target === document ? window.scrollY : objetivo.scrollTop;
+
+            if (document.querySelector(".blur")) {
+                posicionesScroll.current.set(objetivo, posicion);
+                return;
+            }
+
+            if (
+                esPWAMovil &&
+                (campoEnfocadoPWA.current ||
+                    Date.now() < bloqueoScrollHasta.current)
+            ) {
+                posicionesScroll.current.set(objetivo, posicion);
+                setMenuOcultoPorScroll(false);
+                return;
+            }
+
             if (abierto) setAbierto(false);
             if (mostrarUsuario) setMostrarUsuario(false);
 
-            const posicion =
-                event.target === document ? window.scrollY : objetivo.scrollTop;
             const anterior = posicionesScroll.current.get(objetivo) ?? posicion;
             posicionesScroll.current.set(objetivo, posicion);
 
