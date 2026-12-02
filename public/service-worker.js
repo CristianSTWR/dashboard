@@ -80,27 +80,50 @@ self.addEventListener("notificationclick", (event) => {
         event.notification.data?.url || "/inventario",
         self.location.origin
     );
+
     if (destination.origin !== self.location.origin) {
-        destination.pathname = "/inventario";
-        destination.search = "";
+        destination.href = new URL("/inventario", self.location.origin).href;
     }
+
     const notificationId = event.notification.data?.notificationId;
+
     if (notificationId) {
         destination.searchParams.set("notificacion_id", notificationId);
     }
 
-    event.waitUntil(
-        self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(
-            async (clients) => {
-                for (const client of clients) {
-                    if (client.url.startsWith(self.location.origin)) {
-                        await client.navigate(destination.href);
-                        return client.focus();
-                    }
-                }
+    event.waitUntil((async () => {
+        try {
+            const clients = await self.clients.matchAll({
+                type: "window",
+                includeUncontrolled: true
+            });
 
-                return self.clients.openWindow(destination.href);
+            for (const client of clients) {
+                try {
+                    if (new URL(client.url).origin !== self.location.origin) {
+                        continue;
+                    }
+
+                    await client.navigate(destination.href);
+                    await client.focus();
+                    return;
+                } catch (error) {
+                    console.warn("Error reutilizando ventana:", error);
+                }
             }
-        )
-    );
+
+            await self.clients.openWindow(destination.href);
+
+        } catch (error) {
+            console.error("Error abriendo notificación:", error);
+
+            try {
+                await self.clients.openWindow(
+                    new URL("/inventario", self.location.origin).href
+                );
+            } catch (fallbackError) {
+                console.error("Error abriendo FactuPlus:", fallbackError);
+            }
+        }
+    })());
 });
