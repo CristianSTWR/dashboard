@@ -25,17 +25,6 @@ function IconoTendencia({ value }) {
     return <Icon aria-hidden="true" size={15} strokeWidth={2.5} />;
 }
 
-function estaEnRangoFecha(venta, inicio, fin) {
-    if (!venta.fecha) return false;
-
-    const fecha = new Date(venta.fecha);
-    return (
-        !Number.isNaN(fecha.getTime()) &&
-        fecha >= inicio &&
-        fecha <= fin
-    );
-}
-
 function TarjetaResumen({
     icon: Icon,
     tone,
@@ -78,8 +67,19 @@ export default function Ventas({
 }) {
     const { empresa } = useEmpresaCompartida();
     const [ventas, setVentas] = useState([]);
+    const [totalVentas, setTotalVentas] = useState(0);
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState("");
+    const [resumenVentas, setResumenVentas] = useState({
+        total: 0,
+        totalAnterior: 0,
+        facturado: 0,
+        facturadoAnterior: 0,
+        pagado: 0,
+        pagadoAnterior: 0,
+        pendiente: 0,
+        pendienteAnterior: 0
+    });
 
     const [busqueda, setBusqueda] = useState("");
     const [filtroEstado, setFiltroEstado] = useState("Todos");
@@ -469,106 +469,98 @@ export default function Ventas({
         () => obtenerRangosResumen(filtroResumen),
         [obtenerRangosResumen, filtroResumen]
     );
-    const ventasPeriodo = useMemo(
-        () => ventas.filter((venta) =>
-            estaEnRangoFecha(venta, rangosResumen.inicio, rangosResumen.fin)
-        ),
-        [ventas, rangosResumen]
-    );
-    const ventasPagina = useMemo(
-        () => ventasPeriodo.slice((pagina - 1) * porPagina, pagina * porPagina),
-        [ventasPeriodo, pagina, porPagina]
-    );
-    const resumenVentas = useMemo(() => {
-        const ventasPeriodoAnterior = ventas.filter((venta) =>
-            estaEnRangoFecha(
-                venta,
-                rangosResumen.inicioAnterior,
-                rangosResumen.finAnterior
-            )
-        );
-        const sumar = (registros, campo) =>
-            registros.reduce(
-                (acumulado, venta) => acumulado + (Number(venta[campo]) || 0),
-                0
-            );
+    const ventasPagina = ventas;
 
-        return {
-            total: ventasPeriodo.length,
-            totalAnterior: ventasPeriodoAnterior.length,
-            facturado: sumar(ventasPeriodo, "total"),
-            facturadoAnterior: sumar(ventasPeriodoAnterior, "total"),
-            pagado: sumar(ventasPeriodo, "monto_pagado"),
-            pagadoAnterior: sumar(ventasPeriodoAnterior, "monto_pagado"),
-            pendiente: sumar(ventasPeriodo, "monto_pendiente"),
-            pendienteAnterior: sumar(ventasPeriodoAnterior, "monto_pendiente")
-        };
-    }, [ventas, ventasPeriodo, rangosResumen]);
+    const cargarResumenVentas = useCallback(async () => {
+        try {
+            const parametros = new URLSearchParams({
+                solo_resumen: "true",
+                busqueda,
+                estado: filtroEstado,
+                tipo_pago: filtroPago,
+                fecha_desde: rangosResumen.inicioAnterior.toISOString(),
+                fecha_hasta: rangosResumen.fin.toISOString(),
+                resumen_inicio: rangosResumen.inicio.toISOString(),
+                resumen_fin: rangosResumen.fin.toISOString(),
+                resumen_inicio_anterior: rangosResumen.inicioAnterior.toISOString(),
+                resumen_fin_anterior: rangosResumen.finAnterior.toISOString()
+            });
+            const response = await apiFetch(
+                `${API}/ventas?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudo cargar el resumen de ventas"
+                );
+            }
+            if (!data.resumen || typeof data.resumen !== "object") {
+                throw new Error("La respuesta del resumen de ventas no es válida");
+            }
+
+            setResumenVentas({
+                total: Number(data.resumen.total) || 0,
+                totalAnterior: Number(data.resumen.total_anterior) || 0,
+                facturado: Number(data.resumen.facturado) || 0,
+                facturadoAnterior: Number(data.resumen.facturado_anterior) || 0,
+                pagado: Number(data.resumen.pagado) || 0,
+                pagadoAnterior: Number(data.resumen.pagado_anterior) || 0,
+                pendiente: Number(data.resumen.pendiente) || 0,
+                pendienteAnterior: Number(data.resumen.pendiente_anterior) || 0
+            });
+        } catch (error) {
+            console.error("ERROR CARGANDO RESUMEN DE VENTAS:", error);
+        }
+    }, [busqueda, filtroEstado, filtroPago, rangosResumen]);
 
     const cargarVentas = useCallback(async ({ silencioso = false } = {}) => {
         if (!silencioso) setCargando(true);
         setError("");
 
         try {
-            const cargarPagina = async (numeroPagina) => {
-                const parametros = new URLSearchParams({
-                    pagina: String(numeroPagina),
-                    por_pagina: "100",
-                    busqueda,
-                    estado: filtroEstado,
-                    tipo_pago: filtroPago
-                });
-
-                const response = await apiFetch(
-                    `${API}/ventas?${parametros.toString()}`,
-                    {
-                        method: "GET",
-                        credentials: "include"
-                    }
-                );
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.detail || "No se pudieron cargar las ventas"
-                    );
+            const parametros = new URLSearchParams({
+                pagina: String(pagina),
+                por_pagina: String(porPagina),
+                busqueda,
+                estado: filtroEstado,
+                tipo_pago: filtroPago,
+                fecha_desde: rangosResumen.inicio.toISOString(),
+                fecha_hasta: rangosResumen.fin.toISOString()
+            });
+            const response = await apiFetch(
+                `${API}/ventas?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
                 }
-
-                return data;
-            };
-
-            const primeraPagina = await cargarPagina(1);
-            const todasLasVentas = Array.isArray(primeraPagina.ventas)
-                ? [...primeraPagina.ventas]
-                : [];
-            const totalPaginas = Math.max(
-                1,
-                Number(primeraPagina.paginacion?.total_paginas) || 1
             );
+            const data = await response.json();
 
-            for (let paginaInicio = 2; paginaInicio <= totalPaginas; paginaInicio += 4) {
-                const paginas = Array.from(
-                    { length: Math.min(4, totalPaginas - paginaInicio + 1) },
-                    (_, indice) => paginaInicio + indice
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "No se pudieron cargar las ventas"
                 );
-                const resultados = await Promise.all(
-                    paginas.map(cargarPagina)
-                );
-
-                resultados.forEach((data) => {
-                    if (Array.isArray(data.ventas)) {
-                        todasLasVentas.push(...data.ventas);
-                    }
-                });
             }
 
-            setVentas(todasLasVentas);
+            setVentas(Array.isArray(data.ventas) ? data.ventas : []);
+            setTotalVentas(Number(data.paginacion?.total) || 0);
+
+            const paginaRespuesta = Number(data.paginacion?.pagina);
+            if (Number.isInteger(paginaRespuesta) && paginaRespuesta > 0) {
+                setPagina(paginaRespuesta);
+            }
         } catch (error) {
             console.error("ERROR CARGANDO VENTAS:", error);
             setError(error.message);
 
             if (!silencioso) {
                 setVentas([]);
+                setTotalVentas(0);
             }
         } finally {
             if (!silencioso) setCargando(false);
@@ -576,7 +568,10 @@ export default function Ventas({
     }, [
         busqueda,
         filtroEstado,
-        filtroPago
+        filtroPago,
+        pagina,
+        porPagina,
+        rangosResumen
     ]);
 
     useEffect(() => {
@@ -589,6 +584,15 @@ export default function Ventas({
     }, [cargarVentas, busqueda]);
 
     useEffect(() => {
+        const temporizador = setTimeout(
+            () => cargarResumenVentas(),
+            busqueda ? 350 : 0
+        );
+
+        return () => clearTimeout(temporizador);
+    }, [cargarResumenVentas, busqueda]);
+
+    useEffect(() => {
         let temporizador = null;
         const actualizarAlVolver = () => {
             if (document.visibilityState !== "visible") return;
@@ -596,6 +600,7 @@ export default function Ventas({
             window.clearTimeout(temporizador);
             temporizador = window.setTimeout(() => {
                 void cargarVentas({ silencioso: true });
+                void cargarResumenVentas();
             }, 150);
         };
 
@@ -609,7 +614,7 @@ export default function Ventas({
             window.removeEventListener("pageshow", actualizarAlVolver);
             document.removeEventListener("visibilitychange", actualizarAlVolver);
         };
-    }, [cargarVentas]);
+    }, [cargarVentas, cargarResumenVentas]);
 
     useEmpresaWebSocket({
         empresaUuid: empresa?.uuid,
@@ -621,6 +626,7 @@ export default function Ventas({
             if (!ventaRecibida?.id) return;
 
             void cargarVentas({ silencioso: true });
+            void cargarResumenVentas();
         }
     });
 
@@ -861,11 +867,14 @@ export default function Ventas({
 
             <div className="pagina-listado-resumen">
                 <p>
-                    Total filtrado: <strong>{ventasPeriodo.length}</strong>
+                    Total filtrado: <strong>{totalVentas}</strong>
                 </p>
 
                 <button
-                    onClick={cargarVentas}
+                    onClick={() => {
+                        void cargarVentas();
+                        void cargarResumenVentas();
+                    }}
                     type="button"
                     className="pagina-actualizar"
                 >
@@ -1031,7 +1040,7 @@ export default function Ventas({
                 setPagina={setPagina}
                 porPagina={porPagina}
                 setPorPagina={setPorPagina}
-                total={ventasPeriodo.length}
+                total={totalVentas}
             />
 
             {/*    <VerVentaModal
