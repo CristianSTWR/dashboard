@@ -663,11 +663,6 @@ export default function VerVentaModal({
                                                 setMenuAbierto(false);
                                                 void imprimirFactura();
                                             }}
-                                            style={{
-                                                opacity: impresoraSeleccionada?.activa === 0 || imprimiendoFactura ? 0.6 : 1, borderTopLeftRadius: 6,
-                                                borderTopRightRadius: 6
-                                            }}
-
                                             disabled={impresoraSeleccionada?.activa === 0 || imprimiendoFactura}
                                         >
                                             {imprimiendoFactura ? "Imprimiendo..." : "Imprimir factura"}

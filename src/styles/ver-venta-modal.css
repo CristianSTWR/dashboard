@@ -60,6 +60,7 @@
     z-index: 20;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     width: 210px;
     max-height: min(60dvh, 360px);
     overflow-y: auto;
@@ -67,18 +68,19 @@
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+    animation: verVentaMenuFade .15s ease;
 }
 
 .ver-venta-modal .menu-acciones button {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 44px;
     padding: .85rem .9rem;
     border: 0;
     background: transparent;
     color: var(--card);
-    font: inherit;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
     font-size: 14px;
     text-align: left;
     cursor: pointer;
@@ -91,6 +93,18 @@
 .ver-venta-modal .menu-acciones button:disabled {
     color: #94a3b8;
     cursor: not-allowed;
+}
+
+@keyframes verVentaMenuFade {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .ver-venta-header-title {
@@ -277,7 +291,7 @@
     .ver-venta-modal .menu-acciones button {
         min-height: 44px;
         padding: .75rem .85rem;
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .ver-venta-header-title h2 {
