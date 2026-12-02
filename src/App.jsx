@@ -6,6 +6,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/dashboard";
 import Inventario from "./pages/inventario";
 import Ventas from "./pages/ventas";
+import useEsPWA from "./hooks/useEsPWA";
 import useSesion from "./hooks/useSesion";
 
 function RutaProtegida() {
@@ -42,9 +43,11 @@ function RutaProtegida() {
 }
 
 function App() {
+    const esPWA = useEsPWA();
+
     return (
         <>
-            <div className="safe-area-top" aria-hidden="true" />
+            {esPWA && <div className="safe-area-top" aria-hidden="true" />}
             <BrowserRouter>
                 <Routes>
                     <Route element={<RutaProtegida />}>
