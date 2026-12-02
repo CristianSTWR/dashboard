@@ -4,9 +4,11 @@ import {
     DollarSign,
     Minus,
     Receipt,
+    Search,
     TrendingDown,
     TrendingUp,
-    Wallet
+    Wallet,
+    X
 } from "lucide-react";
 import "../styles/ventas.css";
 import "../styles/pagina.css";
@@ -830,13 +832,22 @@ export default function Ventas({
             <div className="contenedor-herramientas">
 
                 <div className="buscador-web">
+                    <Search size={19} aria-hidden="true" />
                     <input
-                        type="text"
+                        type="search"
                         placeholder="Buscar por número, cliente o método de pago"
                         value={busqueda}
                         onChange={(e) => cambiarFiltro(setBusqueda, e.target.value)}
                     />
-
+                    {busqueda && (
+                        <button
+                            type="button"
+                            onClick={() => cambiarFiltro(setBusqueda, "")}
+                            aria-label="Limpiar búsqueda"
+                        >
+                            <X size={17} />
+                        </button>
+                    )}
                 </div>
 
                 <div className="resumen-dashboard">

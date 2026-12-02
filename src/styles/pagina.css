@@ -481,14 +481,15 @@
         min-width: 0;
         padding: 8px;
         border: 0;
-        font-size: 12px;
+        font-size: 14px;
+        line-height: 1.4;
         overflow-wrap: anywhere;
     }
 
     .tabla-dashboard--movil-cards tbody tr:not(.tabla-fila-estado) td::before {
         content: attr(data-label);
         color: #64748b;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 600;
     }
 
