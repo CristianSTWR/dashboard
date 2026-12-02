@@ -1,4 +1,5 @@
 
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import logo from "./assets/logo.png";
 
@@ -44,6 +45,57 @@ function RutaProtegida() {
 
 function App() {
     const esPWA = useEsPWA();
+
+    useEffect(() => {
+        if (!esPWA) return undefined;
+
+        const visualViewport = window.visualViewport;
+        const registrarViewport = (evento) => {
+            const barra = document.querySelector(".safe-area-top");
+
+            console.info("[FactuPlus Safe Area]", {
+                evento,
+                innerHeight: window.innerHeight,
+                visualViewportHeight: visualViewport?.height ?? null,
+                visualViewportOffsetTop: visualViewport?.offsetTop ?? null,
+                visualViewportPageTop: visualViewport?.pageTop ?? null,
+                documentScrollTop: document.documentElement.scrollTop,
+                bodyScrollTop: document.body.scrollTop,
+                barraTop: barra?.getBoundingClientRect().top ?? null,
+                barraHeight: barra?.getBoundingClientRect().height ?? null,
+                bodyPosition: getComputedStyle(document.body).position
+            });
+        };
+        const registrarDespuesDelEvento = (evento) => {
+            registrarViewport(evento);
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => registrarViewport(`${evento}:settled`));
+            });
+        };
+        const registrarFoco = (event) => {
+            if (!(event.target instanceof HTMLElement)) return;
+            if (!event.target.matches("input, textarea, select, [contenteditable='true']")) return;
+            registrarDespuesDelEvento(event.type);
+        };
+        const registrarResize = () => registrarDespuesDelEvento("window:resize");
+        const registrarVisualViewport = (event) =>
+            registrarDespuesDelEvento(`visualViewport:${event.type}`);
+
+        registrarViewport("initial");
+        document.addEventListener("focusin", registrarFoco);
+        document.addEventListener("focusout", registrarFoco);
+        window.addEventListener("resize", registrarResize);
+        visualViewport?.addEventListener("resize", registrarVisualViewport);
+        visualViewport?.addEventListener("scroll", registrarVisualViewport);
+
+        return () => {
+            document.removeEventListener("focusin", registrarFoco);
+            document.removeEventListener("focusout", registrarFoco);
+            window.removeEventListener("resize", registrarResize);
+            visualViewport?.removeEventListener("resize", registrarVisualViewport);
+            visualViewport?.removeEventListener("scroll", registrarVisualViewport);
+        };
+    }, [esPWA]);
 
     return (
         <>
