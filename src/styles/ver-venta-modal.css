@@ -32,20 +32,34 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
+    gap: 5px;
+    width: auto;
     height: 36px;
-    padding: 0;
-    border: 0;
+    padding: 0 9px;
+    border: 1px solid #dbe3e8;
     border-radius: 9px;
-    background: transparent;
-    color: var(--muted);
+    background: #f7f9fa;
+    color: var(--card);
     cursor: pointer;
     transition: background 0.2s ease;
 }
 
+.ver-venta-modal .boton-menu svg {
+    width: 18px !important;
+    height: 18px;
+    fill: none;
+}
+
+.ver-venta-modal .boton-menu span {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .ver-venta-modal .boton-menu:hover,
 .ver-venta-modal .boton-menu:focus-visible {
-    background: var(--muted2);
+    background: #eaf0f3;
 }
 
 .ver-venta-modal .boton-menu:focus-visible,
@@ -98,6 +112,7 @@
 }
 
 .ver-venta-header-title {
+    flex: 1 1 auto;
     min-width: 0;
     flex-wrap: wrap;
 }
@@ -262,10 +277,16 @@
         gap: 6px !important;
     }
 
-    .ver-venta-modal .boton-menu,
     .ver-venta-modal .blur-encabezado .boton-cerrar {
         flex-basis: 40px;
         width: 40px;
+        height: 40px;
+    }
+
+    .ver-venta-modal .boton-menu {
+        flex: 0 0 auto;
+        width: auto;
+        padding: 0 8px;
         height: 40px;
     }
 
