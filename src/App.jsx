@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import logo from "./assets/logo.png";
 
@@ -45,61 +45,52 @@ function RutaProtegida() {
 
 function App() {
     const esPWA = useEsPWA();
+    const safeAreaTopRef = useRef(null);
 
     useEffect(() => {
         if (!esPWA) return undefined;
 
         const visualViewport = window.visualViewport;
-        const registrarViewport = (evento) => {
-            const barra = document.querySelector(".safe-area-top");
+        let focusTimeout;
+        const sincronizarBarra = () => {
+            const barra = safeAreaTopRef.current;
+            if (!barra) return;
 
-            console.info("[FactuPlus Safe Area]", {
-                evento,
-                innerHeight: window.innerHeight,
-                visualViewportHeight: visualViewport?.height ?? null,
-                visualViewportOffsetTop: visualViewport?.offsetTop ?? null,
-                visualViewportPageTop: visualViewport?.pageTop ?? null,
-                documentScrollTop: document.documentElement.scrollTop,
-                bodyScrollTop: document.body.scrollTop,
-                barraTop: barra?.getBoundingClientRect().top ?? null,
-                barraHeight: barra?.getBoundingClientRect().height ?? null,
-                bodyPosition: getComputedStyle(document.body).position
-            });
+            const offsetTop = visualViewport?.offsetTop ?? 0;
+            barra.style.transform = `translate3d(0, ${offsetTop}px, 0)`;
         };
-        const registrarDespuesDelEvento = (evento) => {
-            registrarViewport(evento);
-            window.requestAnimationFrame(() => {
-                window.requestAnimationFrame(() => registrarViewport(`${evento}:settled`));
-            });
+        const sincronizarTrasCambioDeFoco = () => {
+            sincronizarBarra();
+            window.clearTimeout(focusTimeout);
+            focusTimeout = window.setTimeout(sincronizarBarra, 300);
         };
-        const registrarFoco = (event) => {
-            if (!(event.target instanceof HTMLElement)) return;
-            if (!event.target.matches("input, textarea, select, [contenteditable='true']")) return;
-            registrarDespuesDelEvento(event.type);
-        };
-        const registrarResize = () => registrarDespuesDelEvento("window:resize");
-        const registrarVisualViewport = (event) =>
-            registrarDespuesDelEvento(`visualViewport:${event.type}`);
 
-        registrarViewport("initial");
-        document.addEventListener("focusin", registrarFoco);
-        document.addEventListener("focusout", registrarFoco);
-        window.addEventListener("resize", registrarResize);
-        visualViewport?.addEventListener("resize", registrarVisualViewport);
-        visualViewport?.addEventListener("scroll", registrarVisualViewport);
+        sincronizarBarra();
+        window.addEventListener("resize", sincronizarBarra);
+        document.addEventListener("focusin", sincronizarTrasCambioDeFoco);
+        document.addEventListener("focusout", sincronizarTrasCambioDeFoco);
+        visualViewport?.addEventListener("resize", sincronizarBarra);
+        visualViewport?.addEventListener("scroll", sincronizarBarra);
 
         return () => {
-            document.removeEventListener("focusin", registrarFoco);
-            document.removeEventListener("focusout", registrarFoco);
-            window.removeEventListener("resize", registrarResize);
-            visualViewport?.removeEventListener("resize", registrarVisualViewport);
-            visualViewport?.removeEventListener("scroll", registrarVisualViewport);
+            window.clearTimeout(focusTimeout);
+            window.removeEventListener("resize", sincronizarBarra);
+            document.removeEventListener("focusin", sincronizarTrasCambioDeFoco);
+            document.removeEventListener("focusout", sincronizarTrasCambioDeFoco);
+            visualViewport?.removeEventListener("resize", sincronizarBarra);
+            visualViewport?.removeEventListener("scroll", sincronizarBarra);
         };
     }, [esPWA]);
 
     return (
         <>
-            {esPWA && <div className="safe-area-top" aria-hidden="true" />}
+            {esPWA && (
+                <div
+                    ref={safeAreaTopRef}
+                    className="safe-area-top"
+                    aria-hidden="true"
+                />
+            )}
             <BrowserRouter>
                 <Routes>
                     <Route element={<RutaProtegida />}>
