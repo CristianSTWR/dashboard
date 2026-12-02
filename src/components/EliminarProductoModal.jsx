@@ -29,13 +29,15 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
         <div className={`blur ${esPWA ? "es-pwa" : ""}`} style={{ textAlign: "left" }}>
             <div
                 ref={contenidoRef}
-                className="blur-contenedor eliminar-producto-modal"
+                className="blur-contenedor"
             >
-                <h2 style={{ marginTop: 0, color: "var(--card)", fontSize: "1.4rem" }}>
+                <div className="blur-encabezado">
+                    <h2 style={{ marginTop: 0, color: "var(--card)", fontSize: "1.4rem" }}>
                     Eliminar producto(s)
                 </h2>
+                </div>
 
-                <p style={{ color: "var(--text)" }}>
+                <p style={{ color: "var(--text)", padding: "0 10px", marginBottom: 15 }}>
                     ¿Seguro que deseas eliminar{" "}
                     <strong>
                         {producto?.nombre || `${productos?.size || 0} producto(s)`}
@@ -76,7 +78,7 @@ export default function EliminarProductoModal({ mostrar, producto, productos, lo
                     </div>
                 )}
 
-                <div className="modal-footer eliminar-producto-acciones">
+                <div className="acciones-form" style={{ padding: "10px 10px", display: "flex", gap: 15, flexDirection: "column" }}>
 
 
                     <button
