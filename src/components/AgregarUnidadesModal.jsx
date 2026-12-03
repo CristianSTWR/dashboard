@@ -4,11 +4,9 @@ import useUppercaseInput from "../hooks/inputMayuscula";
 import { inputStyles } from "../hooks/Helper";
 import useEsPWA from "../hooks/useEsPWA";
 import { createPortal } from "react-dom";
-import useBloqueoModal from "../hooks/useBloqueoModal";
 import useModalDismiss from "../hooks/useModalDismiss";
 
 function AgregarUnidadesModal({ mostrar, loader, onClose, onSubmit }) {
-    useBloqueoModal(mostrar);
     const contenidoRef = useRef(null);
     const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
     const [unidadesTemp, setUnidadesTemp] = useState([]);
