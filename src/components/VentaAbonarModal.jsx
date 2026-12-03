@@ -3,7 +3,6 @@ import { MoreVertical, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { inputStyles, formatoMoneda, formatearFechaHora, formatearIdCorto } from "../hooks/Helper";
 import "../styles/ventas.css";
-import useBloqueoModal from "../hooks/useBloqueoModal";
 import useEsPWA from "../hooks/useEsPWA";
 import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ver-venta-modal.css";/* 
@@ -35,9 +34,6 @@ export default function VentaAbonarModal({
         }));
     };
     const esPWA = useEsPWA();
-
-
-    useBloqueoModal(mostrar);
 
     const formularioValido = useMemo(() => {
         const saldoPendiente = Number(
