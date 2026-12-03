@@ -601,7 +601,7 @@ export default function VerVentaModal({
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
                 ref={contenidoRef}
-                className="blur-contenedor"
+                className="blur-contenedor ver-venta-modal"
                 style={{ maxWidth: "1000px", width: "100%" }}
             >
                 <div className="blur-encabezado">
