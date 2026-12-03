@@ -179,3 +179,7 @@ export const formatearSoloFecha = (fecha) => {
     year: "numeric"
   });
 };
+
+export function formatearIdCorto(id) {
+  return String(id ?? "").slice(-6);
+}

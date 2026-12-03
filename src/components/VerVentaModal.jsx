@@ -1,13 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { MoreVertical, X } from "lucide-react";
-import { formatoMoneda, formatearFechaHora, formatearSoloFecha, formatearStock } from "../hooks/Helper"; 
+import { formatoMoneda, formatearFechaHora, formatearSoloFecha, formatearStock } from "../hooks/Helper";
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useEsPWA from "../hooks/useEsPWA";
 import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ver-venta-modal.css";
-/* import Tooltip from "../components/Tooltip"
 import VentaAbonarModal from "../components/VentaAbonarModal";
+/* import Tooltip from "../components/Tooltip"
+
 import VentaDevolucionModal from "../components/VentaDevolucionModal";
 import VentaAnularModal from "../components/VentaAnularModal"; */
 export default function VerVentaModal({
@@ -40,12 +41,48 @@ export default function VerVentaModal({
     const botonMenuRef = useRef(null);
     const menuRef = useRef(null);
     const cerrarModal = useModalDismiss(
-        mostrar,
-        () => setMostrarVerVenta(false),
-        contenidoRef
-    );
+    mostrar,
+    () => setMostrarVerVenta(false),
+    contenidoRef,
+    () => {
+        if (menuAbierto) {
+            setMenuAbierto(false);
+            return true;
+        }
+
+        return false;
+    }
+);
 
     useBloqueoModal(mostrar);
+
+
+
+    const abrirAccion = (accion) => {
+        setMenuAbierto(false);
+
+        switch (accion) {
+            case "imprimir":
+                imprimirFactura();
+                break;
+
+            case "facturacion":
+                setTabActiva("facturacion-electronica");
+                break;
+
+            case "abonar":
+                setMostrarAbonarVenta(venta);
+                break;
+
+            case "anular":
+                setMostrarAnularVenta(venta);
+                break;
+
+            case "devolver":
+                setMostrarDevolucionVenta(venta);
+                break;
+        }
+    };
 
     useEffect(() => {
         setVentaLocal(venta);
@@ -659,13 +696,19 @@ export default function VerVentaModal({
                                     >
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                setMenuAbierto(false);
-                                                void imprimirFactura();
-                                            }}
+                                            onClick={() => abrirAccion("detalles", producto)}
                                             disabled={impresoraSeleccionada?.activa === 0 || imprimiendoFactura}
                                         >
                                             {imprimiendoFactura ? "Imprimiendo..." : "Imprimir factura"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => abrirAccion("abonar")}
+                                            disabled={Number(ventaLocal?.monto_pendiente || 0) <= 0}
+                                        >
+                                            Abonar pago
                                         </button>
 
                                         <button
@@ -1291,6 +1334,19 @@ export default function VerVentaModal({
 
 
             </div >
+
+            <VentaAbonarModal
+                mostrar={mostrarAbonarVenta}
+                setToast={setToast}
+                
+                venta={mostrarAbonarVenta}
+                mostrarAbonarVenta={mostrarAbonarVenta}
+                setMostrarAbonarVenta={setMostrarAbonarVenta}
+                setMostrarVerVenta={setMostrarVerVenta}
+                empresaCache={empresaCache}
+                onSubmit={confirmarAbonarVenta}
+                onClose={() => setMostrarAbonarVenta(false)}
+            />
 
             {/* <VentaAbonarModal
                 mostrar={mostrarAbonarVenta}
