@@ -37,3 +37,11 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+.blur.es-pwa > .ver-venta-modal > .contenido-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
