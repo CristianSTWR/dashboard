@@ -58,7 +58,6 @@ function TarjetaResumen({
 export default function Ventas({
     setToast,
     permisos,
-    empresaCache,
     impresoraSeleccionada,
     cajaActual,
     ventaParaAbrir,
@@ -1243,7 +1242,7 @@ export default function Ventas({
                 mostrar={mostrarVerVenta}
                 obtenerCliente={obtenerCliente}
                 obtenerMetodoPago={obtenerMetodoPago}
-                empresaCache={empresaCache}
+                empresaCache={empresa}
                 impresoraSeleccionada={impresoraSeleccionada}
                 setVentas={setVentas}
                 cajaActual={cajaActual}
