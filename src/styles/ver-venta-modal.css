@@ -1,436 +1,267 @@
-.ver-venta-backdrop {
-    padding: 20px;
-}
 
 .ver-venta-modal {
     width: min(100%, 1000px) !important;
-    max-height: min(92dvh, 900px) !important;
+    max-width: 1000px !important;
+    height: min(92dvh, 900px);
+    max-height: min(92dvh, 900px);
     min-height: 0;
-    padding: 0 0 12px;
-    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     box-sizing: border-box;
 }
 
 .ver-venta-modal .blur-encabezado {
-    flex-shrink: 0;
-    padding: 12px 16px 10px;
-}
-
-.ver-venta-header-row {
-    min-width: 0;
-    gap: 12px;
-}
-
-.ver-venta-modal .acciones-header {
-    position: relative;
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-}
-
-.ver-venta-modal .boton-menu {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 36px;
-    padding: 0;
-    border: 1px solid #e3e8ef;
-    border-radius: 8px;
-    background: #fff;
-    color: #152530;
-    cursor: pointer;
-}
-
-.ver-venta-modal .boton-menu:hover,
-.ver-venta-modal .boton-menu:focus-visible {
-    background: #f1f5f9;
-}
-
-.ver-venta-modal .boton-menu:focus-visible,
-.ver-venta-modal .menu-acciones button:focus-visible {
-    outline: 2px solid #1683d8;
-    outline-offset: 2px;
-}
-
-.ver-venta-modal .menu-acciones {
-    position: absolute;
-    top: calc(100% + 5px);
-    right: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 210px;
-    max-height: min(60dvh, 360px);
-    overflow-y: auto;
-    border: 1px solid var(--muted2);
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
-    animation: verVentaMenuFade .15s ease;
-}
-
-.ver-venta-modal .menu-acciones button {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
     width: 100%;
-    padding: .85rem .9rem;
-    border: 0;
-    background: transparent;
-    color: var(--card);
-    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-}
-
-.ver-venta-modal .menu-acciones button:hover:not(:disabled) {
-    background: var(--muted2);
-}
-
-.ver-venta-modal .menu-acciones button:disabled {
-    color: #94a3b8;
-    cursor: not-allowed;
-}
-
-@keyframes verVentaMenuFade {
-    from {
-        opacity: 0;
-        transform: translateY(-5px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.ver-venta-header-title {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
-    flex-wrap: wrap;
 }
 
-.ver-venta-header-title h2 {
+.ver-venta-modal .ver-venta-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+}
+
+.ver-venta-modal .ver-venta-header-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 5px;
+}
+
+.ver-venta-modal .ver-venta-header-title h2 {
+    margin: 0;
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.ver-venta-modal .blur-encabezado .boton-cerrar {
+.ver-venta-modal .acciones-header {
     display: flex;
-    flex: 0 0 36px;
     align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: var(--card);
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.ver-venta-modal .blur-encabezado .boton-cerrar:hover {
-    background: var(--muted2);
-}
-
-
-
-.ver-venta-fecha {
-    display: block;
-    margin-top: 4px !important;
+    flex-shrink: 0;
 }
 
 .ver-venta-modal .tabs {
-    flex-shrink: 0;
-    margin: 8px 0 0 !important;
-    padding: 0 16px 8px;
-    border-bottom: 0;
+    width: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.ver-venta-modal .observacion-ventas {
+    flex: 0 0 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .ver-venta-modal .contenido-scroll {
+    display: block;
+    flex: 1 1 0;
     width: 100%;
+    min-width: 0;
     min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.ver-venta-modal .tab-content {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
 }
 
 .ver-venta-modal .venta-contenedor-arriba,
 .ver-venta-modal .venta-contenedor-abajo {
-    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.8fr);
-    gap: 12px;
+    width: 100%;
     min-width: 0;
+    box-sizing: border-box;
 }
 
-.ver-venta-modal section {
+.ver-venta-modal .venta-contenedor-arriba section,
+.ver-venta-modal .venta-contenedor-abajo section {
     min-width: 0;
+    box-sizing: border-box;
 }
 
 .ver-venta-modal .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
 }
 
 .ver-venta-modal .card {
     min-width: 0;
-    padding: 10px;
-    border-radius: 8px;
-    background: var(--muted2);
-}
-
-.ver-venta-modal .label {
-    margin: 0 0 5px;
-    color: #64748b;
-    font-size: 12px;
+    overflow-wrap: anywhere;
 }
 
 .ver-venta-modal .valor {
-    margin: 0;
     overflow-wrap: anywhere;
-    color: var(--card);
-    font-size: 14px;
-    font-weight: 700;
+    word-break: break-word;
 }
 
 .ver-venta-modal .tabla-dashboard-wrap {
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
 }
 
 .ver-venta-modal .ver-venta-tabla {
     width: 100%;
     border-collapse: collapse;
+    border-spacing: 0;
 }
 
 .ver-venta-modal .ver-venta-tabla th,
 .ver-venta-modal .ver-venta-tabla td {
-    padding: 9px 10px;
-    border-bottom: 1px solid #eef2f6;
+    padding: 10px;
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
 }
 
 .ver-venta-modal .ver-venta-tabla th {
-    background: #f7f9fc;
-    color: #1f2b3a;
-    font-size: 13px;
     white-space: nowrap;
 }
 
 .ver-venta-modal .ver-venta-tabla td {
-    color: #334155;
-    font-size: 13px;
-}
-
-.ver-venta-pago-fecha {
-    display: block;
-    margin-top: 3px;
-    color: #64748b;
-    font-size: 11px;
-}
-
-.ver-venta-modal .motivo-anulacion,
-.ver-venta-modal .numero-devoluciones,
-.ver-venta-modal .observacion-ventas {
-    align-items: flex-start;
-    flex-wrap: wrap;
     overflow-wrap: anywhere;
 }
 
+.ver-venta-modal .ver-venta-tabla-productos {
+    min-width: 550px;
+}
+
+.ver-venta-modal .ver-venta-tabla-pagos {
+    min-width: 250px;
+}
+
+.ver-venta-modal .ver-venta-pago-fecha {
+    display: block;
+    margin-top: 3px;
+    color: gray;
+    font-size: 0.78rem;
+}
+
+.ver-venta-modal button {
+    flex-shrink: 0;
+}
+
 @media (max-width: 650px) {
-    .ver-venta-backdrop {
-        align-items: stretch;
-        justify-content: center;
-        padding: 0;
-    }
+    .blur > .ver-venta-modal {
+        position: relative !important;
+        top: auto;
+        left: auto;
+        right: auto;
+        transform: none;
 
-    .ver-venta-modal {
-        position: fixed;
         width: 100% !important;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 100dvh !important;
+        max-width: 100% !important;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+
         margin: 0;
-        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+        padding: 12px;
         border-radius: 0;
-        box-shadow: none;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
 
-    .ver-venta-modal .blur-encabezado {
-        padding: 8px 12px;
+    .blur > .ver-venta-modal .blur-encabezado {
+        flex: 0 0 auto;
+        width: 100%;
     }
 
-    .ver-venta-header-row {
-        align-items: center !important;
+    .blur > .ver-venta-modal .ver-venta-header-row {
         gap: 6px;
     }
 
-    .ver-venta-header-title {
-        gap: 6px !important;
-    }
-
-    .ver-venta-modal .blur-encabezado .boton-cerrar {
-        flex-basis: 40px;
-        width: 40px;
-        height: 40px;
-    }
-
-    .ver-venta-modal .boton-menu {
-        flex: 0 0 38px;
-    }
-
-    .ver-venta-modal .menu-acciones {
-        width: min(210px, calc(100vw - 32px));
-        max-height: 250px;
-    }
-
-    .ver-venta-modal .menu-acciones button {
-        min-height: 44px;
-        padding: .75rem .85rem;
-        font-size: 14px;
-    }
-
-    .ver-venta-header-title h2 {
-        font-size: 1.4rem !important;
-    }
-
-
-    .ver-venta-modal .tabs {
+    .blur > .ver-venta-modal .ver-venta-header-title {
+        flex-wrap: wrap;
         gap: 4px;
-        margin-top: 4px !important;
-        padding: 0 12px 8px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
     }
 
-    .ver-venta-modal .tabs button {
+    .blur > .ver-venta-modal .ver-venta-header-title h2 {
+        font-size: 1.05rem;
+    }
+
+    .blur > .ver-venta-modal .tabs {
         flex: 0 0 auto;
-        padding: 8px 12px;
-        font-size: 12px;
-        white-space: nowrap;
+        width: 100%;
+        margin-top: 12px;
     }
 
-    .ver-venta-modal .venta-contenedor-arriba,
-    .ver-venta-modal .venta-contenedor-abajo {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-        padding: 6px 12px !important;
+    .blur > .ver-venta-modal .observacion-ventas {
+        flex: 0 0 auto;
+        margin-top: 8px;
     }
 
-    .ver-venta-modal .grid {
+    .blur > .ver-venta-modal .contenido-scroll {
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .blur > .ver-venta-modal .contenido-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .blur > .ver-venta-modal .venta-contenedor-arriba,
+    .blur > .ver-venta-modal .venta-contenedor-abajo {
+        padding: 8px 0 !important;
+    }
+
+    .blur > .ver-venta-modal .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-    }
-
-    .ver-venta-modal .card {
-        padding: 9px;
-    }
-
-    .ver-venta-modal .tabla-dashboard-wrap {
-        overflow: visible;
-        border: 0;
-        background: transparent;
-    }
-
-    .ver-venta-modal .ver-venta-tabla {
-        display: block;
-        min-width: 0;
-    }
-
-    .ver-venta-modal .ver-venta-tabla thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody {
-        display: grid;
         gap: 8px;
     }
 
-    .ver-venta-modal .ver-venta-tabla tbody tr:not(.ver-venta-fila-vacia) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 6px;
-        padding: 4px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        background: #fff;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody td {
-        display: flex;
-        min-width: 0;
-        flex-direction: column;
-        gap: 4px;
-        padding: 7px;
-        border: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody td::before {
-        content: attr(data-label);
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .ver-venta-modal .ver-venta-tabla-productos tbody td:nth-child(1) {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .ver-venta-modal .ver-venta-tabla-productos tbody td:nth-child(2) {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    .ver-venta-modal .ver-venta-tabla-productos tbody td:nth-child(3) {
-        grid-column: 1;
-        grid-row: 3;
-    }
-
-    .ver-venta-modal .ver-venta-tabla-productos tbody td:nth-child(4) {
-        grid-column: 2;
-        grid-row: 3;
-    }
-
-    .ver-venta-modal .ver-venta-tabla-productos tbody td:nth-child(5) {
-        grid-column: 1 / -1;
-        grid-row: 4;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody tr.ver-venta-fila-vacia {
-        display: block;
-        border: 0;
-        background: transparent;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody tr.ver-venta-fila-vacia td {
-        display: block;
-        text-align: center;
-    }
-
-    .ver-venta-modal .ver-venta-tabla tbody tr.ver-venta-fila-vacia td::before {
-        content: none;
-    }
-
-    .ver-venta-modal pre {
+    .blur > .ver-venta-modal .tabla-dashboard-wrap {
         max-width: 100%;
-        overflow-wrap: anywhere;
+        overflow-x: auto;
+        overflow-y: hidden;
     }
 
-    .ver-venta-modal .motivo-anulacion,
-    .ver-venta-modal .numero-devoluciones,
-    .ver-venta-modal .observacion-ventas {
-        margin-right: 12px;
-        margin-left: 12px;
+    .blur > .ver-venta-modal .ver-venta-tabla-productos {
+        min-width: 550px;
+    }
+
+    .blur > .ver-venta-modal .ver-venta-tabla-pagos {
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 380px) {
+    .blur > .ver-venta-modal .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blur > .ver-venta-modal .ver-venta-header-title h2 {
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .blur.es-pwa > .ver-venta-modal {
+        padding-top: calc(env(safe-area-inset-top) + 12px);
+        padding-bottom: env(safe-area-inset-bottom);
     }
 }
