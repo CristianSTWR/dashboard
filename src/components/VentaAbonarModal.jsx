@@ -213,12 +213,13 @@ export default function VentaAbonarModal({
 
                             <input
                                 type="number"
+                                step="any"
+                                inputMode="decimal"
                                 className="input-field-two"
                                 style={inputStyles.base}
                                 value={form.monto}
                                 min="0"
                                 max={Number(venta?.monto_pendiente ?? venta?.saldo_pendiente ?? venta?.saldo ?? 0)}
-                                step="0.01"
                                 onChange={(e) =>
                                     cambiarInput(
                                         "monto",
