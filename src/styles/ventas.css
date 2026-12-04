@@ -229,3 +229,194 @@
         padding: 14px;
     }
 }
+
+@media (max-width: 650px) {
+
+    /* Productos */
+    .devolucion-cuerpo .tabla-dashboard-wrap {
+        overflow: visible;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla {
+        display: block;
+        width: 100%;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla thead {
+        display: none;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--muted2);
+        border-radius: var(--radius);
+        box-sizing: border-box;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        padding: 4px;
+        border: none;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(1) {
+        display: none;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(2) {
+        grid-column: 1 / -1;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--muted2);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(2)::before {
+        content: "PRODUCTO";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(3)::before {
+        content: "VENDIDO";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(4)::before {
+        content: "PRECIO ORIGINAL";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(5)::before {
+        content: "DESCUENTOS";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(6)::before {
+        content: "CANTIDAD A DEVOLVER";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(7)::before {
+        content: "SUBTOTAL NETO";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(8)::before {
+        content: "ITBIS";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(9)::before {
+        content: "TOTAL A DEVOLVER";
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td::before {
+        font-size: 10px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(9) {
+        grid-column: 1 / -1;
+        font-weight: 600;
+    }
+
+    .devolucion-cuerpo .numero-cantidad-devolver {
+        width: 100% !important;
+        max-width: 130px;
+        min-height: 42px;
+        padding: 6px;
+        font-size: 16px !important;
+        box-sizing: border-box;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody tr:has(td[colspan]) {
+        display: block;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody tr:has(td[colspan]) td {
+        display: block;
+        text-align: center;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody tr:has(td[colspan]) td::before {
+        content: none;
+    }
+
+    /* Motivo */
+    .devolucion-cuerpo > div:nth-child(2) textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Resumen */
+    .devolucion-cuerpo + div {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px !important;
+        padding: 12px !important;
+        margin: 10px 0 0 !important;
+    }
+
+    .devolucion-cuerpo + div > div {
+        border: none !important;
+        padding: 0 !important;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .devolucion-cuerpo + div > div:last-child {
+        grid-column: 1 / -1;
+        padding-top: 10px !important;
+        border-top: 1px solid var(--muted2) !important;
+    }
+
+    .devolucion-cuerpo + div span {
+        font-size: 11px !important;
+    }
+
+    .devolucion-cuerpo + div strong {
+        font-size: 16px !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* Botón */
+    .devolucion-cuerpo ~ div:last-child {
+        margin: 10px 0 !important;
+        width: 100% !important;
+    }
+
+    .devolucion-cuerpo ~ div:last-child button {
+        width: 100% !important;
+        min-height: 44px;
+    }
+}
+
+
+
+@media (max-width: 380px) {
+
+    .devolucion-cuerpo .ver-venta-tabla tbody tr {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .devolucion-cuerpo .ver-venta-tabla tbody td {
+        font-size: 12px;
+    }
+
+    .devolucion-cuerpo + div strong {
+        font-size: 14px !important;
+    }
+}

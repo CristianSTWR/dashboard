@@ -14,6 +14,7 @@ import "../styles/ventas.css";
 import "../styles/pagina.css";
 import { formatearFechaHora, formatoMoneda } from "../hooks/Helper";
 import VerVentaModal from "../components/VerVentaModal";
+
 import Paginacion from "../components/Paginacion";
 import useEmpresaWebSocket from "../hooks/useEmpresaWebSocket";
 import { useEmpresaCompartida } from "../components/EmpresaContext";
@@ -681,6 +682,11 @@ export default function Ventas({
         resumenVentas.pendiente - resumenVentas.pendienteAnterior;
 
 
+    /* Devoluciones */
+
+    const [mostrarDevolucionVenta, setMostrarDevolucionVenta] = useState(false);
+
+
 
 
 
@@ -1251,6 +1257,9 @@ export default function Ventas({
                 setVentas={setVentas}
                 cajaActual={cajaActual}
             />
+
+
+            
 
             <Toast
                 visible={toast.visible}

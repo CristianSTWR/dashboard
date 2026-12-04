@@ -7,10 +7,11 @@ import useEsPWA from "../hooks/useEsPWA";
 import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ver-venta-modal.css";
 import VentaAbonarModal from "../components/VentaAbonarModal";
+import VentaDevolucionModal from "../components/VentaDevolucionModal";
 import API, { apiFetch } from "../config/apiClient";
 /* import Tooltip from "../components/Tooltip"
 
-import VentaDevolucionModal from "../components/VentaDevolucionModal";
+
 import VentaAnularModal from "../components/VentaAnularModal"; */
 export default function VerVentaModal({
     mostrar,
@@ -79,7 +80,7 @@ export default function VerVentaModal({
                 setMostrarAnularVenta(venta);
                 break;
 
-            case "devolver":
+            case "devolucion":
                 setMostrarDevolucionVenta(venta);
                 break;
         }
@@ -339,7 +340,7 @@ export default function VerVentaModal({
 
     const confirmarAbonoVenta = async (data) => {
         console.log("ABONO setToast:", typeof setToast);
-        
+
         const res = await abonarVenta(data);
 
         const pagoNuevo = {
@@ -382,7 +383,7 @@ export default function VerVentaModal({
             type: "success",
             visible: true
         });
-        
+
 
         setMostrarAbonarVenta(false);
 
@@ -709,6 +710,14 @@ export default function VerVentaModal({
                                             disabled={Number(ventaLocal?.monto_pendiente || 0) <= 0}
                                         >
                                             Abonar pago
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => abrirAccion("devolucion")}
+                                        >
+                                            Devolución
                                         </button>
 
                                         <button
@@ -1346,6 +1355,20 @@ export default function VerVentaModal({
                 empresaCache={empresaCache}
                 onSubmit={confirmarAbonoVenta}
                 onClose={() => setMostrarAbonarVenta(false)}
+            />
+
+            <VentaDevolucionModal
+                mostrar={mostrarDevolucionVenta}
+                venta={mostrarDevolucionVenta}
+                mostrarDevolucionVenta={mostrarDevolucionVenta}
+                setMostrarDevolucionVenta={setMostrarDevolucionVenta}
+                setToast={setToast}
+                /* permisos={permisos} */
+                setMostrarVerVenta={setMostrarVerVenta}
+                empresaCache={empresaCache}
+                /* onSubmit={confirmarDevolucionVenta} */
+                cajaActual={cajaActual}
+                onClose={() => setMostrarDevolucionVenta(false)}
             />
 
             {/* <VentaAbonarModal
