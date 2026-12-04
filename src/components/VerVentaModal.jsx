@@ -7,6 +7,7 @@ import useEsPWA from "../hooks/useEsPWA";
 import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ver-venta-modal.css";
 import VentaAbonarModal from "../components/VentaAbonarModal";
+import API, { apiFetch } from "../config/apiClient";
 /* import Tooltip from "../components/Tooltip"
 
 import VentaDevolucionModal from "../components/VentaDevolucionModal";
@@ -23,7 +24,7 @@ export default function VerVentaModal({
     empresaCache,
     impresoraSeleccionada,
     setVentas,
-    cajaActual
+    cajaActual,
 }) {
 
 
@@ -41,18 +42,18 @@ export default function VerVentaModal({
     const botonMenuRef = useRef(null);
     const menuRef = useRef(null);
     const cerrarModal = useModalDismiss(
-    mostrar,
-    () => setMostrarVerVenta(false),
-    contenidoRef,
-    () => {
-        if (menuAbierto) {
-            setMenuAbierto(false);
-            return true;
-        }
+        mostrar,
+        () => setMostrarVerVenta(false),
+        contenidoRef,
+        () => {
+            if (menuAbierto) {
+                setMenuAbierto(false);
+                return true;
+            }
 
-        return false;
-    }
-);
+            return false;
+        }
+    );
 
     useBloqueoModal(mostrar);
 
@@ -299,95 +300,94 @@ export default function VerVentaModal({
     const descuentoTotalAplicado = Number(ventaLocal?.descuento_monto || 0);
     const [mostrarAbonarVenta, setMostrarAbonarVenta] = useState(false)
 
-    async function confirmarAbonarVenta(data) {
-        try {
-            const res = await window.ventas.abonar({
-                venta_id: data.venta.id,
-                monto: data.monto,
-                metodo_pago_id: data.metodo_pago
-            });
-
-            if (!res?.ok) {
-                setToast({
-                    msg: res.message || "No se pudo registrar el abono",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-
-                return;
-            }
-
-            const montoAbono = Number(data.monto || 0);
-
-            const montoPagadoNuevo =
-                Number(ventaLocal?.monto_pagado || 0) + montoAbono;
-
-            const montoPendienteNuevo = Math.max(
-                0,
-                Number(ventaLocal?.monto_pendiente || 0) - montoAbono
-            );
-
-            const ventaActualizada = {
-                ...ventaLocal,
-                monto_pagado: montoPagadoNuevo,
-                monto_pendiente: montoPendienteNuevo,
-                saldo_pendiente: montoPendienteNuevo,
-                estado: montoPendienteNuevo === 0
-                    ? "pagada"
-                    : "pendiente",
-                pagos: [
-                    ...(Array.isArray(ventaLocal?.pagos)
-                        ? ventaLocal.pagos
-                        : []),
-                    {
-                        id: `abono-${Date.now()}`,
-                        metodo_pago_id: data.metodo_pago,
-                        metodo_pago_nombre: data.metodo_pago_nombre,
-                        monto: montoAbono
-                    }
-                ]
-            };
-
-            setVentaLocal(ventaActualizada);
-
-            setVentas(prev =>
-                prev.map(v =>
-                    v.id === ventaActualizada.id
-                        ? ventaActualizada
-                        : v
-                )
-            );
-
-            setToast({
-                msg: "Abono registrado correctamente",
-                type: "success",
-                visible: true
-            });
-
-            setTimeout(() => {
-                setToast(t => ({ ...t, visible: false }));
-            }, 4000);
-
-            setMostrarAbonarVenta(false);
-
-        } catch (error) {
-            console.error("Error registrando abono:", error);
-
-            setToast({
-                msg: error?.message || "No se pudo registrar el abono",
-                type: "error",
-                visible: true
-            });
-
-            setTimeout(() => {
-                setToast(t => ({ ...t, visible: false }));
-            }, 4000);
+    const abonarVenta = async ({
+        venta_id,
+        monto,
+        metodo_pago_id
+    }) => {
+        if (!venta_id) {
+            throw new Error("No se recibió el ID de la venta");
         }
-    }
+
+        const response = await apiFetch(
+            `${API}/ventas/${venta_id}/abonar`,
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    monto: Number(monto),
+                    metodo_pago_id
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const mensaje = Array.isArray(data.detail)
+                ? data.detail.map(error => error.msg).join(", ")
+                : data.detail || "No se pudo registrar el abono";
+
+            throw new Error(mensaje);
+        }
+
+        return data;
+    };
+
+    const confirmarAbonoVenta = async (data) => {
+        console.log("ABONO setToast:", typeof setToast);
+        
+        const res = await abonarVenta(data);
+
+        const pagoNuevo = {
+            id: res.pago_id,
+            metodo_pago_id: data.metodo_pago_id,
+            metodo_pago_nombre: data.metodo_pago_nombre || "Sin método",
+            monto: Number(res.monto_abono),
+            estado: "aprobado",
+            fecha: new Date().toISOString()
+        };
+
+        const ventaActualizada = {
+            ...ventaLocal,
+            monto_pagado: Number(res.monto_pagado),
+            monto_pendiente: Number(res.monto_pendiente),
+            saldo_pendiente: Number(res.monto_pendiente),
+            estado: res.estado,
+            sync_cursor: res.sync_cursor,
+            pagos: [
+                ...(ventaLocal?.pagos || []),
+                pagoNuevo
+            ]
+        };
+
+        setVentaLocal(ventaActualizada);
+
+        setVentas(prev =>
+            prev.map(v =>
+                v.id === ventaActualizada.id
+                    ? {
+                        ...v,
+                        ...ventaActualizada
+                    }
+                    : v
+            )
+        );
+
+        setToast({
+            msg: "Abono registrado con éxito",
+            type: "success",
+            visible: true
+        });
+        
+
+        setMostrarAbonarVenta(false);
+
+        return res;
+    };
 
     /* Anular venta */
 
@@ -1338,13 +1338,13 @@ export default function VerVentaModal({
             <VentaAbonarModal
                 mostrar={mostrarAbonarVenta}
                 setToast={setToast}
-                
+
                 venta={mostrarAbonarVenta}
                 mostrarAbonarVenta={mostrarAbonarVenta}
                 setMostrarAbonarVenta={setMostrarAbonarVenta}
                 setMostrarVerVenta={setMostrarVerVenta}
                 empresaCache={empresaCache}
-                onSubmit={confirmarAbonarVenta}
+                onSubmit={confirmarAbonoVenta}
                 onClose={() => setMostrarAbonarVenta(false)}
             />
 

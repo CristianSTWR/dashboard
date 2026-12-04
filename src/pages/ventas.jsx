@@ -17,6 +17,8 @@ import VerVentaModal from "../components/VerVentaModal";
 import Paginacion from "../components/Paginacion";
 import useEmpresaWebSocket from "../hooks/useEmpresaWebSocket";
 import { useEmpresaCompartida } from "../components/EmpresaContext";
+import useToast from "../hooks/useToast";
+import Toast from "../components/Toast";
 
 import API, { apiFetch } from "../config/apiClient";
 
@@ -56,7 +58,6 @@ function TarjetaResumen({
 }
 
 export default function Ventas({
-    setToast,
     permisos,
     impresoraSeleccionada,
     cajaActual,
@@ -69,6 +70,7 @@ export default function Ventas({
     const [totalVentas, setTotalVentas] = useState(0);
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState("");
+    const [toast, setToast] = useToast();
     const [resumenVentas, setResumenVentas] = useState({
         total: 0,
         totalAnterior: 0,
@@ -92,6 +94,8 @@ export default function Ventas({
     const [mostrarVerVenta, setMostrarVerVenta] = useState(false)
 
     const [filtroResumen, setFiltroResumen] = useState("Este mes");
+
+    console.log("VENTAS setToast:", typeof setToast);
 
 
 
@@ -1246,6 +1250,12 @@ export default function Ventas({
                 impresoraSeleccionada={impresoraSeleccionada}
                 setVentas={setVentas}
                 cajaActual={cajaActual}
+            />
+
+            <Toast
+                visible={toast.visible}
+                type={toast.type}
+                msg={toast.msg}
             />
 
         </div>

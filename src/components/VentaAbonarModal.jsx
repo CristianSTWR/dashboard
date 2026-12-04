@@ -60,15 +60,23 @@ export default function VentaAbonarModal({
     function enviarAbonoVenta(e) {
         e.preventDefault();
 
+        if (!venta?.id) {
+            setToast?.({
+                tipo: "error",
+                mensaje: "No se encontró el ID de la venta"
+            });
+            return;
+        }
+
         const metodoSeleccionado = empresaCache?.metodos_pago?.find(
             (metodo) => String(metodo.id) === String(form.metodo_pago)
         );
 
         onSubmit({
-            venta: venta,
-            metodo_pago: form.metodo_pago,
+            venta_id: venta.id,
+            metodo_pago_id: form.metodo_pago,
             metodo_pago_nombre: metodoSeleccionado?.nombre || "Sin método",
-            monto: form.monto
+            monto: Number(form.monto)
         });
     }
 
@@ -79,13 +87,15 @@ export default function VentaAbonarModal({
                 monto: "",
             });
         }
+
+        console.log("VER VENTA setToast:", typeof setToast);
     }, [mostrar]);
 
     if (!mostrar) return null;
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div ref={contenidoRef}  className="blur-contenedor">
+            <div ref={contenidoRef} className="blur-contenedor">
                 <div className="blur-encabezado">
                     <h2>
                         Abonar a venta #{formatearIdCorto(venta?.id)}
@@ -221,19 +231,19 @@ export default function VentaAbonarModal({
 
                         <div className="acciones-form">
 
-                        <button
-                            type="submit"
-                            style={{
-                                marginTop: "2rem",
-                                backgroundColor: formularioValido
-                                    ? "var(--card)"
-                                    : "#bfc3c7"
-                            }}
-                            disabled={!formularioValido}
-                            className="boton-general"
-                        >
-                            Confirmar abono
-                        </button>
+                            <button
+                                type="submit"
+                                style={{
+                                    marginTop: "2rem",
+                                    backgroundColor: formularioValido
+                                        ? "var(--card)"
+                                        : "#bfc3c7"
+                                }}
+                                disabled={!formularioValido}
+                                className="boton-general"
+                            >
+                                Confirmar abono
+                            </button>
                         </div>
                     </form>
 
