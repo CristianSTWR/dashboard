@@ -417,8 +417,7 @@ export default function VentaDevolucionModal({
                 className="blur-contenedor"
                 ref={contenidoRef}
                 style={{
-                    maxWidth: "950px",
-                    maxHeight: "80vh"
+                    maxWidth: "950px"
                 }}
             >
                 <div className="blur-encabezado">
