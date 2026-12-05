@@ -464,50 +464,47 @@ export default function VerVentaModal({
             }, 4000);
         }
     }
-    
+
 
     async function confirmarDevolucionVenta(data) {
         try {
-            const res = await window.ventas.devolver({
-                venta_id: data.venta_id,
-                items: data.items,
-                motivo: data.motivo,
-                caja: cajaActual?.caja_config_id
-            });
+            const response = await apiFetch(
+                `${API}/ventas/${data.venta_id}/devolver`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        venta_id: data.venta_id,
+                        items: data.items,
+                        motivo: data.motivo,
+                        caja: cajaActual?.caja_config_id
+                    })
+                }
+            );
 
-            if (!res?.ok) {
-                setToast({
-                    msg:
-                        res?.message ||
-                        "No se pudo procesar la devolución",
-                    type: "error",
-                    visible: true
-                });
+            const resultado = await response.json();
 
-                setTimeout(() => {
-                    setToast(t => ({
-                        ...t,
-                        visible: false
-                    }));
-                }, 4000);
-
-                return false;
+            if (!response.ok || !resultado?.ok) {
+                throw new Error(
+                    resultado?.message ||
+                    "No se pudo procesar la devolución"
+                );
             }
 
-            const itemsDevueltos =
-                Array.isArray(data.items)
-                    ? data.items
-                    : [];
+            const itemsDevueltos = Array.isArray(data.items)
+                ? data.items
+                : [];
 
             const productosActualizados =
                 Array.isArray(ventaLocal?.productos)
                     ? ventaLocal.productos.map(producto => {
-                        const itemDevuelto =
-                            itemsDevueltos.find(
-                                item =>
-                                    item.venta_detalle_id ===
-                                    producto.id
-                            );
+                        const itemDevuelto = itemsDevueltos.find(
+                            item =>
+                                item.venta_detalle_id === producto.id
+                        );
 
                         if (!itemDevuelto) {
                             return producto;
@@ -516,32 +513,22 @@ export default function VerVentaModal({
                         return {
                             ...producto,
                             cantidad_devuelta:
-                                Number(
-                                    producto.cantidad_devuelta || 0
-                                ) +
-                                Number(
-                                    itemDevuelto.cantidad || 0
-                                )
+                                Number(producto.cantidad_devuelta || 0) +
+                                Number(itemDevuelto.cantidad || 0)
                         };
                     })
                     : [];
 
             const montoPendienteActual =
-                Number(
-                    ventaLocal?.monto_pendiente || 0
-                );
+                Number(ventaLocal?.monto_pendiente || 0);
 
             const montoAplicadoSaldo =
-                Number(
-                    res?.monto_aplicado_saldo || 0
-                );
+                Number(resultado?.monto_aplicado_saldo || 0);
 
-            const montoPendienteNuevo =
-                Math.max(
-                    0,
-                    montoPendienteActual -
-                    montoAplicadoSaldo
-                );
+            const montoPendienteNuevo = Math.max(
+                0,
+                montoPendienteActual - montoAplicadoSaldo
+            );
 
             const estadoNuevo =
                 montoPendienteNuevo === 0
@@ -550,21 +537,11 @@ export default function VerVentaModal({
 
             const ventaActualizada = {
                 ...ventaLocal,
-
-                productos:
-                    productosActualizados,
-
+                productos: productosActualizados,
                 cantidad_devoluciones:
-                    Number(
-                        ventaLocal?.cantidad_devoluciones || 0
-                    ) + 1,
-
-                monto_pendiente:
-                    montoPendienteNuevo,
-
-                saldo_pendiente:
-                    montoPendienteNuevo,
-
+                    Number(ventaLocal?.cantidad_devoluciones || 0) + 1,
+                monto_pendiente: montoPendienteNuevo,
+                saldo_pendiente: montoPendienteNuevo,
                 estado:
                     ventaLocal?.estado === "anulada"
                         ? "anulada"
@@ -582,8 +559,7 @@ export default function VerVentaModal({
             );
 
             setToast({
-                msg:
-                    "Devolución procesada correctamente",
+                msg: "Devolución procesada correctamente",
                 type: "success",
                 visible: true
             });
@@ -600,10 +576,7 @@ export default function VerVentaModal({
             return true;
 
         } catch (error) {
-            console.error(
-                "Error procesando devolución:",
-                error
-            );
+            console.error("Error procesando devolución:", error);
 
             setToast({
                 msg:
