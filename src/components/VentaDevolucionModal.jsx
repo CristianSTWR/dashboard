@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef  } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { MoreVertical, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { formatoMoneda, formatearStock } from "../hooks/Helper";
@@ -6,6 +6,7 @@ import Tooltip from "../components/Tooltip"
 import useEsPWA from "../hooks/useEsPWA";
 import useModalDismiss from "../hooks/useModalDismiss";
 import "../styles/ventas.css";
+import API, { apiFetch } from "../config/apiClient";
 
 export default function VentaDevolucionModal({
     mostrar,
@@ -40,6 +41,7 @@ export default function VentaDevolucionModal({
             setErrorVistaPrevia("");
             setMotivo("");
             setProcesando(false);
+
             return () => {
                 cancelado = true;
             };
@@ -51,62 +53,64 @@ export default function VentaDevolucionModal({
         setMotivo("");
         setProcesando(false);
 
-        async function cargarVistaPrevia() {
+        const previsualizarDevolucion = async () => {
             try {
-                if (
-                    typeof window.ventas?.previsualizarDevolucion !==
-                    "function"
-                ) {
-                    throw new Error(
-                        "No está disponible la consulta de vista previa de devoluciones"
-                    );
+                const response = await apiFetch(
+                    `${API}/ventas/${venta.id}/previsualizar-devolucion`,
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const mensaje = Array.isArray(data.detail)
+                        ? data.detail.map(error => error.msg).join(", ")
+                        : data.detail || "No se pudo reconstruir el importe de esta venta";
+
+                    throw new Error(mensaje);
                 }
 
-                const resultado =
-                    await window.ventas.previsualizarDevolucion(venta.id);
-
-                if (!resultado?.ok) {
-                    throw new Error(
-                        resultado?.message ||
-                        "No se pudo reconstruir el importe de esta venta"
-                    );
+                if (!data.ok || !Array.isArray(data.productos)) {
+                    throw new Error("La respuesta del servidor no contiene los productos");
                 }
 
                 if (!cancelado) {
                     setProductos(
-                        (Array.isArray(resultado.productos)
-                            ? resultado.productos
-                            : []
-                        ).map(producto => ({
+                        data.productos.map(producto => ({
                             ...producto,
-                            cantidad_devolver: 0
+                            cantidad_devolver: ""
                         }))
                     );
                 }
+
             } catch (error) {
                 console.error(
-                    "Error cargando vista previa de devolución:",
+                    "ERROR CARGANDO VISTA PREVIA DE DEVOLUCIÓN:",
                     error
                 );
 
                 if (!cancelado) {
                     setErrorVistaPrevia(
-                        error?.message ||
-                        "No se pudo reconstruir el importe de esta venta"
+                        error.message || "No se pudo cargar la vista previa"
                     );
                 }
+
             } finally {
                 if (!cancelado) {
                     setCargandoVistaPrevia(false);
                 }
             }
-        }
+        };
 
-        cargarVistaPrevia();
+        previsualizarDevolucion();
 
         return () => {
             cancelado = true;
         };
+
     }, [mostrar, venta?.id]);
 
     const cambiarCantidad = (id, valor) => {
@@ -829,8 +833,7 @@ export default function VentaDevolucionModal({
                     <button
                         className="boton-general"
                         style={{
-                            width: "auto", margin: 0, opacity: !resumenDevolucion.total <=
-                                0 ? 1 : 0.5,
+                            width: "auto", margin: 0, opacity: resumenDevolucion.total > 0 ? 1 : 0.5,
                         }}
                         onClick={
                             enviarDevolucion

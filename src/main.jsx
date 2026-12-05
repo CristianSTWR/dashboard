@@ -18,6 +18,14 @@ if ("serviceWorker" in navigator) {
     );
 }
 
+document.addEventListener("wheel", (e) => {
+    if (
+        document.activeElement?.matches('input[type="number"]')
+    ) {
+        document.activeElement.blur();
+    }
+}, { passive: true });
+
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <EmpresaProvider>

@@ -464,6 +464,7 @@ export default function VerVentaModal({
             }, 4000);
         }
     }
+    
 
     async function confirmarDevolucionVenta(data) {
         try {
