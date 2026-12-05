@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     Clock,
     DollarSign,
@@ -14,7 +14,7 @@ import "../styles/ventas.css";
 import "../styles/pagina.css";
 import { formatearFechaHora, formatoMoneda } from "../hooks/Helper";
 import VerVentaModal from "../components/VerVentaModal";
-
+import { useCaja } from "../context/CajaContext";
 import Paginacion from "../components/Paginacion";
 import useEmpresaWebSocket from "../hooks/useEmpresaWebSocket";
 import { useEmpresaCompartida } from "../components/EmpresaContext";
@@ -61,7 +61,6 @@ function TarjetaResumen({
 export default function Ventas({
     permisos,
     impresoraSeleccionada,
-    cajaActual,
     ventaParaAbrir,
     onVentaParaAbrirCompleta,
     setCajaActual
@@ -83,6 +82,10 @@ export default function Ventas({
         pendienteAnterior: 0
     });
 
+    const {
+        cajaActual
+    } = useCaja();
+
     const [busqueda, setBusqueda] = useState("");
     const [filtroEstado, setFiltroEstado] = useState("Todos");
     const [filtroPago, setFiltroPago] = useState("Todos");
@@ -95,10 +98,6 @@ export default function Ventas({
     const [mostrarVerVenta, setMostrarVerVenta] = useState(false)
 
     const [filtroResumen, setFiltroResumen] = useState("Este mes");
-
-    console.log("VENTAS setToast:", typeof setToast);
-
-
 
     function cambiarFiltro(setter, value) {
         setter(value);
@@ -1259,7 +1258,7 @@ export default function Ventas({
             />
 
 
-            
+
 
             <Toast
                 visible={toast.visible}

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import './index.css'
 import App from "./App";
 import { EmpresaProvider } from "./components/EmpresaContext";
+import { CajaProvider } from "./context/CajaContext";
 
 if ("serviceWorker" in navigator) {
     window.addEventListener(
@@ -29,7 +30,9 @@ document.addEventListener("wheel", (e) => {
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <EmpresaProvider>
-            <App />
+            <CajaProvider>
+                <App />
+            </CajaProvider>
         </EmpresaProvider>
     </React.StrictMode>
 );

@@ -751,6 +751,8 @@ export default function VentaDevolucionModal({
                         textAlign: "center",
                         paddingTop: ".5rem",
                         paddingBottom: ".5rem",
+                        marginLeft: "1rem",
+                        marginRight: "1rem",
                         borderRadius: "var(--radius)"
                     }}
                 >
@@ -829,7 +831,7 @@ export default function VentaDevolucionModal({
 
                 </div>
 
-                <div style={{ width: "100%", textAlign: "right", marginTop: "1rem", display: "flex", justifyContent: "flex-end" }}>
+                <div className="acciones-form" style={{ width: "100%", padding: "0 1rem", textAlign: "right", marginTop: "1rem", display: "flex", justifyContent: "flex-end" }}>
                     <button
                         className="boton-general"
                         style={{

@@ -9,6 +9,7 @@ import "../styles/ver-venta-modal.css";
 import VentaAbonarModal from "../components/VentaAbonarModal";
 import VentaDevolucionModal from "../components/VentaDevolucionModal";
 import API, { apiFetch } from "../config/apiClient";
+
 /* import Tooltip from "../components/Tooltip"
 
 
@@ -87,6 +88,7 @@ export default function VerVentaModal({
     };
 
     useEffect(() => {
+        console.log("VENTA RECIBIDA EN MODAL:", cajaActual);
         setVentaLocal(venta);
         const fechaVenta = venta?.fecha
             ? new Date(venta.fecha)
@@ -466,6 +468,7 @@ export default function VerVentaModal({
     }
 
 
+
     async function confirmarDevolucionVenta(data) {
         try {
             const response = await apiFetch(
@@ -480,7 +483,7 @@ export default function VerVentaModal({
                         venta_id: data.venta_id,
                         items: data.items,
                         motivo: data.motivo,
-                        caja: cajaActual?.caja_config_id
+                        caja: cajaActual?.caja_config_id || null
                     })
                 }
             );
@@ -489,6 +492,7 @@ export default function VerVentaModal({
 
             if (!response.ok || !resultado?.ok) {
                 throw new Error(
+                    resultado?.detail ||
                     resultado?.message ||
                     "No se pudo procesar la devolución"
                 );
@@ -503,7 +507,8 @@ export default function VerVentaModal({
                     ? ventaLocal.productos.map(producto => {
                         const itemDevuelto = itemsDevueltos.find(
                             item =>
-                                item.venta_detalle_id === producto.id
+                                String(item.venta_detalle_id || item.id) ===
+                                String(producto.id)
                         );
 
                         if (!itemDevuelto) {
@@ -527,7 +532,9 @@ export default function VerVentaModal({
 
             const montoPendienteNuevo = Math.max(
                 0,
-                montoPendienteActual - montoAplicadoSaldo
+                Math.round(
+                    (montoPendienteActual - montoAplicadoSaldo) * 100
+                ) / 100
             );
 
             const estadoNuevo =
@@ -564,13 +571,6 @@ export default function VerVentaModal({
                 visible: true
             });
 
-            setTimeout(() => {
-                setToast(t => ({
-                    ...t,
-                    visible: false
-                }));
-            }, 4000);
-
             setMostrarDevolucionVenta(false);
 
             return true;
@@ -596,6 +596,7 @@ export default function VerVentaModal({
             return false;
         }
     }
+
 
     const puedeDevolver = Array.isArray(ventaLocal?.productos)
         && ventaLocal.productos.some(producto =>
@@ -1340,7 +1341,7 @@ export default function VerVentaModal({
                 /* permisos={permisos} */
                 setMostrarVerVenta={setMostrarVerVenta}
                 empresaCache={empresaCache}
-                /* onSubmit={confirmarDevolucionVenta} */
+                onSubmit={confirmarDevolucionVenta}
                 cajaActual={cajaActual}
                 onClose={() => setMostrarDevolucionVenta(false)}
             />
