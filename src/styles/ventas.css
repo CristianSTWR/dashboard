@@ -148,7 +148,7 @@
 }
 
 .ventas-modal-header span,
-.venta-detalle-item > span {
+.venta-detalle-item>span {
     color: #64748b;
     font-size: 12px;
 }
@@ -291,6 +291,8 @@
 
     .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(3)::before {
         content: "VENDIDO";
+        text-align: left;
+        align-self: flex-start;
     }
 
     .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(4)::before {
@@ -321,6 +323,8 @@
         font-size: 10px;
         font-weight: 600;
         margin-bottom: 4px;
+        text-align: left;
+        align-self: flex-start;
     }
 
     .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(5) {
@@ -355,13 +359,13 @@
     }
 
     /* Motivo */
-    .devolucion-cuerpo > div:nth-child(2) textarea {
+    .devolucion-cuerpo>div:nth-child(2) textarea {
         width: 100%;
         box-sizing: border-box;
     }
 
     /* Resumen */
-    .devolucion-cuerpo + div {
+    .devolucion-cuerpo+div {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px !important;
@@ -369,35 +373,35 @@
         margin: 10px 0 0 !important;
     }
 
-    .devolucion-cuerpo + div > div {
+    .devolucion-cuerpo+div>div {
         border: none !important;
         padding: 0 !important;
         min-width: 0;
         text-align: left;
     }
 
-    .devolucion-cuerpo + div > div:last-child {
+    .devolucion-cuerpo+div>div:last-child {
         grid-column: 1 / -1;
         padding-top: 10px !important;
         border-top: 1px solid var(--muted2) !important;
     }
 
-    .devolucion-cuerpo + div span {
+    .devolucion-cuerpo+div span {
         font-size: 11px !important;
     }
 
-    .devolucion-cuerpo + div strong {
+    .devolucion-cuerpo+div strong {
         font-size: 16px !important;
         overflow-wrap: anywhere;
     }
 
     /* Botón */
-    .devolucion-cuerpo ~ div:last-child {
+    .devolucion-cuerpo~div:last-child {
         margin: 10px 0 !important;
         width: 100% !important;
     }
 
-    .devolucion-cuerpo ~ div:last-child button {
+    .devolucion-cuerpo~div:last-child button {
         width: 100% !important;
         min-height: 44px;
     }
@@ -416,7 +420,7 @@
         font-size: 12px;
     }
 
-    .devolucion-cuerpo + div strong {
+    .devolucion-cuerpo+div strong {
         font-size: 14px !important;
     }
 }
