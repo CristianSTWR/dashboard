@@ -612,6 +612,7 @@ export default function VentaDevolucionModal({
                                                         <td>
                                                             <input
                                                                 type="number"
+                                                                inputMode="decimal"
                                                                 className="numero-cantidad-devolver"
                                                                 min="0"
                                                                 max={Math.max(

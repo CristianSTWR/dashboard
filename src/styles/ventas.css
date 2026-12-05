@@ -327,6 +327,13 @@
         align-self: flex-start;
     }
 
+    .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(3)>div {
+        justify-content: flex-start !important;
+        align-items: center !important;
+        width: 100%;
+        text-align: left;
+    }
+
     .devolucion-cuerpo .ver-venta-tabla tbody td:nth-child(5) {
         grid-column: 1 / -1;
     }
