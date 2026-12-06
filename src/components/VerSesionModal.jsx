@@ -73,41 +73,47 @@ export default function VerSesionModal({
         String(venta?.estado || "pendiente").toLowerCase();
 
     const abrirVenta = async (movimiento) => {
-        if (
+        /* if (
             !permisos.includes("ventas.ver") ||
             movimiento?.tipo !== "venta" ||
             !movimiento.venta_id ||
             cargandoVentaId
-        ) return;
+        ) return; */
+
         const ventaId = movimiento.venta_id;
 
         setCargandoVentaId(ventaId);
-        try {
-            if (!window.ventas?.getall) {
-                throw new Error(
-                    "El servicio de ventas no está disponible"
-                );
-            }
 
-            const resultado = await window.ventas.getall({
+        try {
+            const parametros = new URLSearchParams({
                 busqueda: String(ventaId),
                 estado: "Todos",
                 tipo_pago: "Todos",
-                pagina: 1,
-                porPagina: 10
+                pagina: "1",
+                por_pagina: "10"
             });
 
-            if (!resultado?.ok) {
+            const response = await apiFetch(
+                `${API}/ventas?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const resultado = await response.json();
+
+            if (!response.ok || !resultado?.ok) {
                 throw new Error(
-                    resultado?.message || "No se pudo buscar la venta"
+                    resultado?.detail ||
+                    resultado?.message ||
+                    "No se pudo buscar la venta"
                 );
             }
 
-            const venta = Array.isArray(resultado.data)
-                ? resultado.data.find(
-                    (item) => String(item.id) === String(ventaId)
-                )
-                : null;
+            const venta = resultado.ventas?.find(
+                (item) => String(item.id) === String(ventaId)
+            );
 
             if (!venta) {
                 throw new Error("No se encontró la venta asociada");
@@ -119,14 +125,17 @@ export default function VerSesionModal({
                 ),
                 venta
             ]);
+
             setVentaAbierta(venta);
+
         } catch (error) {
-            console.error("Error abriendo venta desde movimientos:", error);
-            setToast?.({
-                msg: error?.message || "No se pudo abrir la venta",
-                type: "error",
-                visible: true
+            console.error("ERROR ABRIENDO FACTURA:", error);
+
+            setToast({
+                tipo: "error",
+                mensaje: error?.message || "No se pudo abrir la venta"
             });
+
         } finally {
             setCargandoVentaId(null);
         }
@@ -734,7 +743,7 @@ export default function VerSesionModal({
 
                             </div>
                         ) : tabActiva === "movimientos" ? (
-                            <div style={{padding: "0 .5rem"}}>
+                            <div style={{ padding: "0 .5rem" }}>
                                 <div className="filtros-web" style={{ marginLeft: ".5rem", marginTop: ".5rem" }}>
 
                                     {/* ========================= */}
@@ -964,7 +973,7 @@ export default function VerSesionModal({
 
                                                         <td data-label="Tipo">
                                                             <span
-                                                            className="movimiento-tipo"
+                                                                className="movimiento-tipo"
                                                                 style={{
                                                                     padding: "3px 8px",
                                                                     borderRadius: "999px",
@@ -1036,7 +1045,7 @@ export default function VerSesionModal({
                                                         </td>
 
                                                         <td data-label="Factura">
-                                                            {m.tipo === "venta" && m.venta_id && permisos.includes("ventas.ver") ? (
+                                                            {m.tipo === "venta" && m.venta_id /* && permisos.includes("ventas.ver") */ ? (
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => abrirVenta(m)}
@@ -1092,7 +1101,26 @@ export default function VerSesionModal({
                 </div>
 
 
-
+                {ventaAbierta &&
+                    createPortal(
+                        <VerVentaModal
+                            mostrar={Boolean(ventaAbierta)}
+                            venta={ventaAbierta}
+                            setToast={setToast}
+                            permisos={permisos}
+                            setMostrarVerVenta={(mostrarVenta) => {
+                                if (!mostrarVenta) setVentaAbierta(null);
+                            }}
+                            mostrarVerVenta={ventaAbierta}
+                            obtenerEstado={obtenerEstado}
+                            obtenerCliente={obtenerCliente}
+                            obtenerMetodoPago={obtenerMetodoPago}
+                            empresaCache={empresaCache}
+                            setVentas={setVentasActualizadas}
+                            cajaActual={cajaActual}
+                        />,
+                        document.body
+                    )}
 
 
 
