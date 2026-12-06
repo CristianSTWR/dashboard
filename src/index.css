@@ -440,6 +440,80 @@ input[type="number"] {
 
 
 
+/*  */
+
+.blur-contenedor .detalle-secciones .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+.blur-contenedor .detalle-secciones .card {
+    min-width: 0;
+    height: fit-content;
+    padding: 13px;
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+
+.blur-contenedor .detalle-secciones {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 12px 5px 15px;
+}
+
+.blur-contenedor .detalle-secciones .label {
+    margin: 0 0 7px;
+    font-size: 12px;
+}
+
+.blur-contenedor .detalle-secciones .valor {
+    margin: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+.blur-contenedor .titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding-left: 2px;
+    color: var(--card);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+
+@media (max-width: 650px) {
+    .blur-contenedor .detalle-secciones .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        align-items: start;
+    }
+
+    .blur-contenedor .detalle-secciones .card {
+        padding: 11px 10px;
+        height: fit-content;
+    }
+
+    .blur-contenedor .detalle-secciones .card.full {
+        grid-column: 1 / -1;
+    }
+
+    .blur-contenedor .detalle-secciones .label {
+        font-size: 11px;
+    }
+
+    .blur-contenedor .detalle-secciones .valor {
+        font-size: 13px;
+    }
+}
 /* ANIMACIONES */
 
 @keyframes logoPulse {

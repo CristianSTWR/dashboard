@@ -183,3 +183,10 @@ export const formatearSoloFecha = (fecha) => {
 export function formatearIdCorto(id) {
   return String(id ?? "").slice(-6);
 }
+
+export function formatearUUIDsCortos(texto = "") {
+  return String(texto).replace(
+    /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi,
+    (uuid) => formatearIdCorto(uuid)
+  );
+}

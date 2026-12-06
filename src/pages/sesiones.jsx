@@ -10,8 +10,13 @@ import {
 import Tooltip from "../components/Tooltip";
 import Paginacion from "../components/Paginacion";
 import API, { apiFetch } from "../config/apiClient";
+import { useCajas } from "../context/CajasContext";
+import VerSesionModal from "../components/VerSesionModal.jsx";
+import { useEmpresaCompartida } from "../components/EmpresaContext";
+import useToast from "../hooks/useToast";
+import Toast from "../components/Toast";
 
-export default function Inventario() {
+export default function Sesiones() {
 
     const [busqueda, setBusqueda] = useState("");
     const [pagina, setPagina] = useState(1);
@@ -22,8 +27,13 @@ export default function Inventario() {
     const [totalSesiones, setTotalSesiones] = useState(0);
     const [estado, setEstado] = useState("Todos");
     const [ordenar, setOrdenar] = useState("reciente");
+    const { empresa } = useEmpresaCompartida();
+    const [toast, setToast] = useToast();
+
 
     const [cajaFiltro, setCajaFiltro] = useState("");
+
+    const { cajasConfig } = useCajas();
 
     function cambiarFiltro(setter, value) {
         setter(value);
@@ -105,6 +115,13 @@ export default function Inventario() {
         porPagina
     ]);
 
+    const [mostrarVerSesion, setMostrarVerSesion] = useState(false);
+
+    const abrirSesion = (sesion) => {
+        console.log("Abrir sesión:", sesion);
+        setMostrarVerSesion(sesion);
+    }
+
     return (
         <div className="pagina-web sesiones-web">
             <h1 className="pagina-titulo">Sesiones</h1>
@@ -133,6 +150,29 @@ export default function Inventario() {
 
                 <div className="filtros-web">
                     <select
+                        value={cajaFiltro}
+                        onChange={(e) => cambiarFiltro(setCajaFiltro, e.target.value)}
+                    >
+                        <option value="">
+                            Todas las cajas
+                        </option>
+
+                        {
+                            cajasConfig.map((caja) => (
+
+                                <option
+                                    key={caja.id}
+                                    value={caja.id}
+                                >
+
+                                    {caja.nombre}
+
+                                </option>
+
+                            ))
+                        }
+                    </select>
+                    <select
                         value={estado}
                         onChange={(e) => cambiarFiltro(setEstado, e.target.value)}
                     >
@@ -156,17 +196,7 @@ export default function Inventario() {
                         </option>
                     </select>
 
-                    {/* <select
-                    value={cajaFiltro}
-                    onChange={(e) => cambiarFiltro(setCajaFiltro, e.target.value)}
-                >
-                    <option value="">Todas las cajas</option>
-                    {cajas.map((caja) => (
-                        <option key={caja.id} value={caja.id}>
-                            {caja.nombre}
-                        </option>
-                    ))}
-                </select> */}
+
                 </div>
 
             </div>
@@ -176,7 +206,7 @@ export default function Inventario() {
 
             <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
 
-                <table className="tabla-dashboard tabla-dashboard--sesiones tabla-dashboard--movil-cards">
+                <table className="tabla-dashboard tabla-dashboard--sesiones tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
 
                     <thead>
                         <tr>
@@ -275,8 +305,8 @@ export default function Inventario() {
                                             {Number(h.movimientos_pendientes_autorizacion || 0) > 0 && (
                                                 <Tooltip
                                                     text={`${h.movimientos_pendientes_autorizacion} ${Number(h.movimientos_pendientes_autorizacion) === 1
-                                                            ? "movimiento pendiente de autorización"
-                                                            : "movimientos pendientes de autorización"
+                                                        ? "movimiento pendiente de autorización"
+                                                        : "movimientos pendientes de autorización"
                                                         }`}
                                                 >
                                                     <span
@@ -365,6 +395,26 @@ export default function Inventario() {
                 setPorPagina={setPorPagina}
                 total={totalSesiones}
             />
+
+            <VerSesionModal
+                mostrar={mostrarVerSesion}
+                sesion={mostrarVerSesion}
+                mostrarVerSesion={mostrarVerSesion}
+                setMostrarVerSesion={setMostrarVerSesion}
+                cajasConfig={cajasConfig}
+                setToast={setToast}
+                /* permisos={permisos} */
+                empresaCache={empresa}
+
+            />
+
+            <Toast
+                visible={toast.visible}
+                type={toast.type}
+                msg={toast.msg}
+            />
+
+
         </div>
     );
 }

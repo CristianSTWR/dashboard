@@ -4,6 +4,7 @@ import './index.css'
 import App from "./App";
 import { EmpresaProvider } from "./components/EmpresaContext";
 import { CajaProvider } from "./context/CajaContext";
+import { CajasProvider } from "./context/CajasContext";
 
 if ("serviceWorker" in navigator) {
     window.addEventListener(
@@ -31,7 +32,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <EmpresaProvider>
             <CajaProvider>
+            <CajasProvider>
                 <App />
+            </CajasProvider>
             </CajaProvider>
         </EmpresaProvider>
     </React.StrictMode>
