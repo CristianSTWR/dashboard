@@ -1,10 +1,12 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { formatoMoneda, formatearFechaHora, formatearIdCorto, formatearUUIDsCortos } from "../hooks/Helper";
 import Tooltip from "../components/Tooltip";
 import VerVentaModal from "./VerVentaModal";
 import useEsPWA from "../hooks/useEsPWA";
 import useBloqueoModal from "../hooks/useBloqueoModal";
+import API, { apiFetch } from "../config/apiClient";
+import Paginacion from "./Paginacion";
 
 const esVentaACreditoSinCobro = (movimiento) =>
     movimiento?.tipo === "venta" &&
@@ -23,6 +25,7 @@ export default function VerSesionModal({
 }) {
 
     const [tabActiva, setTabActiva] = useState("general");
+    const [loading, setLoading] = useState(false);
     const esPWA = useEsPWA();
     const [tipo, setTipo] =
         useState("Todos");
@@ -129,87 +132,75 @@ export default function VerSesionModal({
         }
     };
 
-    const cargarMovimientos = async () => {
+
+    const cargarMovimientos = useCallback(async () => {
+
+        if (!sesion?.id) return;
+
+        setLoading(true);
 
         try {
 
-            setCargandoMovimientos(true);
+            const parametros = new URLSearchParams({
+                tipo,
+                estado,
+                ordenar,
+                pagina: String(pagina),
+                porPagina: String(porPagina),
+                caja_id: String(sesion.id)
+            });
 
-            const res =
-                await window.cajas.movimientos({
+            const response = await apiFetch(
+                `${API}/cajas/movimientos/cargar?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
 
-                    caja_id: sesion?.id,
+            const data = await response.json();
 
-                    tipo,
-
-                    estado,
-
-                    ordenar,
-
-                    pagina,
-
-                    porPagina
-
-                });
-
-            if (!res.ok) {
-
-                setToast({
-                    tipo: "error",
-                    mensaje:
-                        res.message ||
-                        "Error cargando movimientos"
-                });
-
-                return;
-
+            if (!response.ok || !data.ok) {
+                throw new Error(
+                    data.detail ||
+                    data.message ||
+                    "Error cargando movimientos"
+                );
             }
 
-            setMovimientos(
-                res.data || []
-            );
-
-            console.log(res.data)
-
-            setTotal(
-                Number(res.total || 0)
-            );
+            setMovimientos(data.data || []);
+            setTotal(Number(data.total) || 0);
 
         } catch (error) {
 
-            console.error(error);
+            console.error("ERROR CARGANDO MOVIMIENTOS:", error);
 
-            setToast({
-                tipo: "error",
-                mensaje:
-                    "Error cargando movimientos"
-            });
+            setMovimientos([]);
+            setTotal(0);
 
         } finally {
 
-            setCargandoMovimientos(false);
+            setLoading(false);
 
         }
 
-    };
-
-    useEffect(() => {
-
-        if (
-            tabActiva !== "movimientos"
-        ) return;
-
-        cargarMovimientos();
-
     }, [
-        tabActiva,
-
+        sesion?.id,
         tipo,
         estado,
         ordenar,
         pagina,
         porPagina
     ]);
+
+
+    useEffect(() => {
+
+        if (!mostrar || tabActiva !== "movimientos") return;
+
+        cargarMovimientos();
+
+    }, [mostrar, tabActiva, cargarMovimientos]);
 
     useEffect(() => {
 
@@ -228,9 +219,7 @@ export default function VerSesionModal({
     const inicio = (pagina - 1) * porPagina;
     const fin = inicio + movimientos.length;
 
-    useEffect(() => {
-        cargarMovimientos();
-    }, []);
+
 
     const balanceado = useMemo(() => {
         return Number(sesion?.diferencia || 0) === 0
@@ -289,13 +278,20 @@ export default function VerSesionModal({
 
     ]);
 
+    useEffect(() => {
+        setPagina(1);
+        setMovimientos([]);
+        setTotal(0);
+    }, [sesion?.id]);
+
     if (!mostrar) return null
 
 
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className={`blur-contenedor`} style={{ maxWidth: "500px", width: "100%" }}>
+            <div className={`blur-contenedor ${tabActiva === "movimientos" ? "modal-web-expandido" : ""
+                }`} style={{ maxWidth: "500px", width: "100%" }}>
                 <div className="blur-encabezado">
 
                     <div style={{ width: "100%" }}>
@@ -364,20 +360,9 @@ export default function VerSesionModal({
 
                     <button
                         onClick={() => {
-
-                            setTabActiva(
-                                "movimientos"
-                            );
-
-                            cargarMovimientos();
-
+                            setTabActiva("movimientos");
                         }}
-
-                        className={
-                            tabActiva === "movimientos"
-                                ? "activo"
-                                : ""
-                        }
+                        className={tabActiva === "movimientos" ? "activo" : ""}
                     >
                         Movimientos
                     </button>
@@ -749,8 +734,8 @@ export default function VerSesionModal({
 
                             </div>
                         ) : tabActiva === "movimientos" ? (
-                            <div>
-                                <div className="sesiones-filtros" style={{ marginLeft: ".5rem", marginTop: ".5rem" }}>
+                            <div style={{padding: "0 .5rem"}}>
+                                <div className="filtros-web" style={{ marginLeft: ".5rem", marginTop: ".5rem" }}>
 
                                     {/* ========================= */}
                                     {/* FILTRO TIPO */}
@@ -942,257 +927,157 @@ export default function VerSesionModal({
                                         )}
                                     </div>
                                 </div>
-                                <div className="tabla-wrap" style={{ boxShadow: "none", margin: ".5rem" }}>
+                                <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
 
-                                    <table className="tabla-config">
+
+                                    <table className="tabla-dashboard tabla-dashboard--sesiones tabla-dashboard--movil-cards">
                                         <thead>
                                             <tr>
-
                                                 <th>ID</th>
-
                                                 <th>Fecha</th>
-
                                                 <th>Tipo</th>
-
                                                 <th>Monto</th>
-
                                                 <th>Descripción</th>
-
                                                 <th>Usuario</th>
-
                                                 <th>Autorizado por</th>
-
                                                 <th>Factura</th>
-
                                             </tr>
                                         </thead>
 
                                         <tbody>
-
-                                            {
-                                                movimientos.length === 0 ? (
-
-                                                    <tr>
-
-                                                        <td
-                                                            colSpan={8}
-                                                            style={{
-                                                                textAlign: "center",
-                                                                padding: "2rem",
-                                                                color: "var(--muted)"
-                                                            }}
-                                                        >
-
-                                                            No hay movimientos
-
+                                            {movimientos.length === 0 ? (
+                                                <tr className="tabla-fila-estado">
+                                                    <td colSpan={8} className="tabla-celda-vacia">
+                                                        No hay movimientos
+                                                    </td>
+                                                </tr>
+                                            ) : (
+                                                movimientos.map((m) => (
+                                                    <tr key={m.id}>
+                                                        <td data-label="ID">
+                                                            #{formatearIdCorto(m.id)}
                                                         </td>
 
-                                                    </tr>
+                                                        <td data-label="Fecha">
+                                                            {formatearFechaHora(m.created_at)}
+                                                        </td>
 
-                                                ) : (
-
-                                                    movimientos.map((m) => (
-
-                                                        <tr key={m.id}>
-
-                                                            <td>
-                                                                #{formatearIdCorto(m.id)}
-                                                            </td>
-
-                                                            <td>
-                                                                {
-                                                                    formatearFechaHora(
-                                                                        m.created_at
-                                                                    )
-                                                                }
-                                                            </td>
-
-                                                            <td>
-
-                                                                <span
-                                                                    style={{
-                                                                        padding: "3px 8px",
-                                                                        borderRadius: "999px",
-                                                                        fontSize: ".75rem",
-                                                                        fontWeight: 600,
-
-                                                                        color:
-                                                                            m.tipo === "venta"
-                                                                                ? "#4ade80"
-                                                                                : m.tipo === "egreso"
-                                                                                    ? "#f87171"
-                                                                                    : m.tipo === "apertura"
-                                                                                        ? "#60a5fa"
-                                                                                        : m.tipo === "devolucion"
-                                                                                            ? "#facc15"
-                                                                                            : "#c084fc",
-
-                                                                        background:
-                                                                            m.tipo === "venta"
-                                                                                ? "rgba(74,222,128,.12)"
-                                                                                : m.tipo === "egreso"
-                                                                                    ? "rgba(248,113,113,.12)"
-                                                                                    : m.tipo === "apertura"
-                                                                                        ? "rgba(96,165,250,.12)"
-                                                                                        : m.tipo === "devolucion"
-                                                                                            ? "rgba(250,204,21,.12)"
-                                                                                            : "rgba(192,132,252,.12)"
-                                                                    }}
-                                                                >
-
-                                                                    {
-                                                                        m.tipo.charAt(0).toUpperCase() +
-                                                                        m.tipo.slice(1)
-                                                                    }
-
-                                                                </span>
-
-                                                            </td>
-
-                                                            <td
+                                                        <td data-label="Tipo">
+                                                            <span
                                                                 style={{
+                                                                    padding: "3px 8px",
+                                                                    borderRadius: "999px",
+                                                                    fontSize: ".75rem",
                                                                     fontWeight: 600,
                                                                     color:
-                                                                        m.tipo === "egreso" || m.tipo === "devolucion"
-                                                                            ? "#f87171"
-                                                                            : m.tipo === "cierre"
-                                                                                ? "#c084fc"
-                                                                                : "#4ade80"
+                                                                        m.tipo === "venta"
+                                                                            ? "#4ade80"
+                                                                            : m.tipo === "egreso"
+                                                                                ? "#f87171"
+                                                                                : m.tipo === "apertura"
+                                                                                    ? "#60a5fa"
+                                                                                    : m.tipo === "devolucion"
+                                                                                        ? "#facc15"
+                                                                                        : "#c084fc",
+                                                                    background:
+                                                                        m.tipo === "venta"
+                                                                            ? "rgba(74,222,128,.12)"
+                                                                            : m.tipo === "egreso"
+                                                                                ? "rgba(248,113,113,.12)"
+                                                                                : m.tipo === "apertura"
+                                                                                    ? "rgba(96,165,250,.12)"
+                                                                                    : m.tipo === "devolucion"
+                                                                                        ? "rgba(250,204,21,.12)"
+                                                                                        : "rgba(192,132,252,.12)"
                                                                 }}
                                                             >
+                                                                {m.tipo.charAt(0).toUpperCase() + m.tipo.slice(1)}
+                                                            </span>
+                                                        </td>
 
-                                                                {
-                                                                    esVentaACreditoSinCobro(m)
-                                                                        ? ""
-                                                                        : m.tipo === "egreso" || m.tipo === "devolucion"
-                                                                            ? "-"
-                                                                            : m.tipo === "cierre"
-                                                                                ? ""
-                                                                                : "+"
-                                                                }
-
-                                                                {
-                                                                    esVentaACreditoSinCobro(m)
-                                                                        ? "Venta a crédito"
+                                                        <td
+                                                            data-label="Monto"
+                                                            style={{
+                                                                fontWeight: 600,
+                                                                color:
+                                                                    m.tipo === "egreso" || m.tipo === "devolucion"
+                                                                        ? "#f87171"
                                                                         : m.tipo === "cierre"
-                                                                            ? "CIERRE"
-                                                                            : formatoMoneda(Number(m.monto || 0))
-                                                                }
+                                                                            ? "#c084fc"
+                                                                            : "#4ade80"
+                                                            }}
+                                                        >
+                                                            {esVentaACreditoSinCobro(m)
+                                                                ? ""
+                                                                : m.tipo === "egreso" || m.tipo === "devolucion"
+                                                                    ? "-"
+                                                                    : m.tipo === "cierre"
+                                                                        ? ""
+                                                                        : "+"}
 
-                                                            </td>
+                                                            {esVentaACreditoSinCobro(m)
+                                                                ? "Venta a crédito"
+                                                                : m.tipo === "cierre"
+                                                                    ? "CIERRE"
+                                                                    : formatoMoneda(Number(m.monto || 0))}
+                                                        </td>
 
-                                                            <td>
-                                                                {
-                                                                    formatearUUIDsCortos(m.descripcion || "-")
-                                                                }
-                                                            </td>
+                                                        <td data-label="Descripción">
+                                                            {formatearUUIDsCortos(m.descripcion || "-")}
+                                                        </td>
 
-                                                            <td>
-                                                                {
-                                                                    m.usuario_nombre || "-"
-                                                                }
-                                                            </td>
+                                                        <td data-label="Usuario">
+                                                            {m.usuario_nombre || "-"}
+                                                        </td>
 
-                                                            <td>
-                                                                {m.autorizado_por_nombre}
-                                                            </td>
+                                                        <td data-label="Autorizado por">
+                                                            {m.autorizado_por_nombre || "-"}
+                                                        </td>
 
-                                                            <td>
-                                                                {
-                                                                    m.tipo === "venta" && m.venta_id && permisos.includes("ventas.ver")
-                                                                        ? (
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() => abrirVenta(m)}
-                                                                                disabled={cargandoVentaId !== null}
-                                                                                title="Abrir venta"
-                                                                                style={{
-                                                                                    padding: 0,
-                                                                                    border: 0,
-                                                                                    background: "none",
-                                                                                    color: "var(--card)",
-                                                                                    font: "inherit",
-                                                                                    cursor: "pointer",
-                                                                                    textDecoration: "underline"
-                                                                                }}
-                                                                            >
-                                                                                {cargandoVentaId === m.venta_id
-                                                                                    ? "Abriendo..."
-                                                                                    : `#${formatearIdCorto(m.venta_id)}`}
-                                                                            </button>
-                                                                        )
-                                                                        : m.tipo === "venta" && m.venta_id
-                                                                            ? `#${formatearIdCorto(m.venta_id)}`
-                                                                            : "-"
-                                                                }
-
-                                                            </td>
-
-                                                        </tr>
-
-                                                    ))
-
-                                                )
-                                            }
-
+                                                        <td data-label="Factura">
+                                                            {m.tipo === "venta" && m.venta_id && permisos.includes("ventas.ver") ? (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => abrirVenta(m)}
+                                                                    disabled={cargandoVentaId !== null}
+                                                                    title="Abrir venta"
+                                                                    style={{
+                                                                        padding: 0,
+                                                                        border: 0,
+                                                                        background: "none",
+                                                                        color: "var(--card)",
+                                                                        font: "inherit",
+                                                                        cursor: "pointer",
+                                                                        textDecoration: "underline"
+                                                                    }}
+                                                                >
+                                                                    {cargandoVentaId === m.venta_id
+                                                                        ? "Abriendo..."
+                                                                        : `#${formatearIdCorto(m.venta_id)}`}
+                                                                </button>
+                                                            ) : m.tipo === "venta" && m.venta_id ? (
+                                                                `#${formatearIdCorto(m.venta_id)}`
+                                                            ) : (
+                                                                "-"
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )}
                                         </tbody>
-
                                     </table>
+
                                 </div>
 
-                                <div className="footer-page" style={{ marginLeft: ".5rem" }}>
+                                {/* Paginas */}
 
-
-                                    <div className="paginacion">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPagina((p) => Math.max(p - 1, 1))}
-                                            disabled={pagina === 1}
-                                        >
-                                            Anterior
-                                        </button>
-
-                                        {Array.from({ length: totalPaginas || 1 }, (_, i) => i + 1).map((num) => (
-                                            <button
-                                                type="button"
-                                                key={num}
-                                                className={pagina === num ? "activo" : ""}
-                                                onClick={() => setPagina(num)}
-                                            >
-                                                {num}
-                                            </button>
-                                        ))}
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setPagina((p) => Math.min(p + 1, totalPaginas || 1))}
-                                            disabled={pagina === totalPaginas || totalPaginas === 0}
-                                        >
-                                            Siguiente
-                                        </button>
-                                    </div>
-
-                                    {ventaAbierta &&
-                                        createPortal(
-                                            <VerVentaModal
-                                                mostrar={Boolean(ventaAbierta)}
-                                                venta={ventaAbierta}
-                                                setToast={setToast}
-                                                permisos={permisos}
-                                                setMostrarVerVenta={(mostrarVenta) => {
-                                                    if (!mostrarVenta) setVentaAbierta(null);
-                                                }}
-                                                mostrarVerVenta={ventaAbierta}
-                                                obtenerEstado={obtenerEstado}
-                                                obtenerCliente={obtenerCliente}
-                                                obtenerMetodoPago={obtenerMetodoPago}
-                                                empresaCache={empresaCache}
-                                                setVentas={setVentasActualizadas}
-                                                cajaActual={cajaActual}
-                                            />,
-                                            document.body
-                                        )}
-                                </div>
+                                <Paginacion
+                                    pagina={pagina}
+                                    setPagina={setPagina}
+                                    porPagina={porPagina}
+                                    setPorPagina={setPorPagina}
+                                    total={total}
+                                />
 
                             </div>
 

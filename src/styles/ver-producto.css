@@ -368,13 +368,13 @@
     transition: max-width 0.3s ease;
 }
 
-.ver-producto-contenedor.modal-productos-expandido {
+.ver-producto-contenedor.modal-productos-expandido, .modal-web-expandido {
     width: 100%;
     max-width: 1100px !important;
 }
 
 @media (max-width: 650px) {
-    .ver-producto-contenedor.modal-productos-expandido {
+    .ver-producto-contenedor.modal-productos-expandido, .modal-web-expandido {
         max-width: none;
         width: 100%;
     }

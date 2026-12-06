@@ -782,3 +782,6 @@ input[type="number"] {
       
     }
 }
+.modal-web-expandido{
+    transition: max-width 0.3s ease;
+}
