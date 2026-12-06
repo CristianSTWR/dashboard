@@ -1058,7 +1058,8 @@ export default function VerSesionModal({
                                                                         color: "var(--card)",
                                                                         font: "inherit",
                                                                         cursor: "pointer",
-                                                                        textDecoration: "underline"
+                                                                        textDecoration: "underline",
+                                                                        textAlign: "left"
                                                                     }}
                                                                 >
                                                                     {cargandoVentaId === m.venta_id
