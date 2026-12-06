@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { formatoMoneda, formatearFechaHora, formatearIdCorto, formatearUUIDsCortos } from "../hooks/Helper";
 import Tooltip from "../components/Tooltip";
@@ -6,6 +6,7 @@ import VerVentaModal from "./VerVentaModal";
 import useEsPWA from "../hooks/useEsPWA";
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import API, { apiFetch } from "../config/apiClient";
+import useModalDismiss from "../hooks/useModalDismiss";
 import Paginacion from "./Paginacion";
 
 const esVentaACreditoSinCobro = (movimiento) =>
@@ -21,6 +22,7 @@ export default function VerSesionModal({
     setToast,
     cajasConfig,
     permisos = [],
+    onClose,
     empresaCache
 }) {
 
@@ -50,6 +52,13 @@ export default function VerSesionModal({
 
     const [total, setTotal] =
         useState(0);
+
+    const contenidoRef = useRef(null);
+    const cerrarModal = useModalDismiss(
+        mostrar && !!sesion,
+        onClose,
+        contenidoRef
+    );
 
     const [cargandoMovimientos, setCargandoMovimientos] =
         useState(false);
@@ -299,7 +308,7 @@ export default function VerSesionModal({
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div className={`blur-contenedor ${tabActiva === "movimientos" ? "modal-web-expandido" : ""
+            <div ref={contenidoRef} className={`blur-contenedor ${tabActiva === "movimientos" ? "modal-web-expandido" : ""
                 }`} style={{ maxWidth: "500px", width: "100%" }}>
                 <div className="blur-encabezado">
 
@@ -330,7 +339,7 @@ export default function VerSesionModal({
                             </div>
                             <button className="boton-cerrar" onClick={() => {
                                 if (mostrarVerSesion) {
-                                    setMostrarVerSesion(false);
+                                    cerrarModal
                                     setTabActiva("general")
                                     return;
                                 }

@@ -405,6 +405,7 @@ export default function Sesiones() {
                 setToast={setToast}
                 /* permisos={permisos} */
                 empresaCache={empresa}
+                onClose={() => setMostrarVerSesion(false)}
 
             />
 
