@@ -545,3 +545,13 @@
         background: transparent !important;
     }
 }
+
+@media (max-width: 768px) {
+    .tabla-dashboard--movil-cards .movimiento-tipo {
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        font-size: inherit !important;
+        font-weight: inherit !important;
+    }
+}

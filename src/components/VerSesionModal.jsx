@@ -964,6 +964,7 @@ export default function VerSesionModal({
 
                                                         <td data-label="Tipo">
                                                             <span
+                                                            className="movimiento-tipo"
                                                                 style={{
                                                                     padding: "3px 8px",
                                                                     borderRadius: "999px",
