@@ -5,10 +5,7 @@
 
 .ver-venta-modal {
     position: relative;
-    width: min(100%, 1000px) !important;
-    max-height: min(92dvh, 900px) !important;
-    min-height: 0;
-    padding: 0 0 12px;
+
     border-radius: 16px;
     box-sizing: border-box;
     display: flex;
@@ -16,10 +13,6 @@
     overflow: hidden;
 }
 
-.ver-venta-modal .blur-encabezado {
-    flex-shrink: 0;
-    padding: 12px 16px 10px;
-}
 
 .ver-venta-header-row {
     min-width: 0;
