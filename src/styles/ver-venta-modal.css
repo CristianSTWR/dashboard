@@ -150,12 +150,7 @@
     margin-top: 4px !important;
 }
 
-.ver-venta-modal .tabs {
-    flex-shrink: 0;
-    margin: 8px 0 0 !important;
-    padding: 0 16px 8px;
-    border-bottom: 0;
-}
+
 
 .ver-venta-modal .contenido-scroll {
     flex: 1 1 auto;
@@ -316,22 +311,8 @@
         font-size: 1.4rem !important;
     }
 
-    .ver-venta-modal .tabs {
-        flex-shrink: 0;
-        gap: 4px;
-        margin-top: 4px !important;
-        padding: 0 12px 8px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-    }
 
-    .ver-venta-modal .tabs button {
-        flex: 0 0 auto;
-        padding: 8px 12px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
+
 
     .ver-venta-modal .contenido-scroll {
         flex: 1 1 auto;
@@ -346,7 +327,7 @@
     .ver-venta-modal .venta-contenedor-abajo {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
-        padding: 6px 12px !important;
+        padding: 6px .5rem !important;
     }
 
     .ver-venta-modal .grid {
@@ -459,8 +440,8 @@
     .ver-venta-modal .motivo-anulacion,
     .ver-venta-modal .numero-devoluciones,
     .ver-venta-modal .observacion-ventas {
-        margin-right: 12px;
-        margin-left: 12px;
+        margin-right: .5rem;
+        margin-left: .5rem;
     }
 }
 
@@ -502,9 +483,7 @@
         flex-shrink: 0;
     }
 
-    .blur.es-pwa > .ver-venta-modal > .tabs {
-        flex-shrink: 0;
-    }
+ 
 
     .blur.es-pwa > .ver-venta-modal > .contenido-scroll {
         flex: 1 1 auto;

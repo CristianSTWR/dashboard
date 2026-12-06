@@ -739,7 +739,7 @@ export default function VerVentaModal({
                 </div>
 
 
-                <div className="tabs" style={{ margin: 0, marginTop: "1rem" }}>
+                <div className="tabs" >
                     <button
                         onClick={() => setTabActiva("general")}
                         className={tabActiva === "general" ? "activo" : ""}
@@ -818,7 +818,7 @@ export default function VerVentaModal({
                         {tabActiva === "general" ? (
                             <div>
 
-                                <div className="venta-contenedor-arriba" style={{ padding: "0.5rem 1rem" }}>
+                                <div className="venta-contenedor-arriba" style={{ padding: "0.5rem .5rem" }}>
 
 
                                     <section style={{ border: "2px solid var(--muted2)", height: "100%", padding: "10px", borderRadius: "var(--radius)" }}>
@@ -1094,7 +1094,7 @@ export default function VerVentaModal({
 
                                 </div>
 
-                                <div className="venta-contenedor-abajo" style={{ padding: "0.5rem 1rem" }}>
+                                <div className="venta-contenedor-abajo" style={{ padding: "0.5rem .5rem" }}>
 
                                     <section style={{ border: "2px solid var(--muted2)", height: "100%", padding: "10px", borderRadius: "var(--radius)" }}>
                                         <h3 className="titulo-seccion" style={{ marginTop: "0", fontSize: "1rem" }}>
