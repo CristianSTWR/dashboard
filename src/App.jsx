@@ -6,6 +6,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/dashboard";
 import Inventario from "./pages/inventario";
 import Sesiones from "./pages/sesiones";
+import Clientes from "./pages/clientes";
 import Ventas from "./pages/ventas";
 import useSesion from "./hooks/useSesion";
 
@@ -52,6 +53,7 @@ function App() {
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/inventario" element={<Inventario />} />
                         <Route path="/sesiones" element={<Sesiones />} />
+                        <Route path="/clientes" element={<Clientes />} />
                         <Route path="/ventas" element={<Ventas />} />
                     </Route>
                 </Route>
