@@ -6,6 +6,8 @@ import { EmpresaProvider } from "./components/EmpresaContext";
 import { CajaProvider } from "./context/CajaContext";
 import { CajasProvider } from "./context/CajasContext";
 
+import { PermisosProvider } from "./context/PermisosContext";
+
 if ("serviceWorker" in navigator) {
     window.addEventListener(
         "load",
@@ -33,7 +35,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <EmpresaProvider>
             <CajaProvider>
             <CajasProvider>
+            
+            <PermisosProvider>
+
                 <App />
+            </PermisosProvider>
             </CajasProvider>
             </CajaProvider>
         </EmpresaProvider>

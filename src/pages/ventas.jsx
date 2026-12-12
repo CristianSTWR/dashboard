@@ -99,6 +99,8 @@ export default function Ventas({
 
     const [filtroResumen, setFiltroResumen] = useState("Este mes");
 
+    
+
     function cambiarFiltro(setter, value) {
         setter(value);
         setPagina(1);

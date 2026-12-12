@@ -15,6 +15,7 @@ import {
     Eye,
     X
 } from "lucide-react";
+import { usePermisos } from "../context/PermisosContext";
 
 import React, { use, useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { formatoMoneda, formatearFechaHora, tiempoRelativo } from "../hooks/Helper";
@@ -24,7 +25,7 @@ import API, { apiFetch } from "../config/apiClient";
 
 
 
-export default function Clientes({ setToast, empresaCache, setEmpresaCache, permisos }) {
+export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
     const facturacionFiscalHabilitada = empresaCache?.ncf === true;
 
     const [mostrarRegistrarClientes, setMostrarRegistrarClientes] = useState(false);
@@ -63,14 +64,16 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
         setPagina(1);
     }
 
+    const { permisos } = usePermisos();
+
     /* Seleccionar */
     const [seleccionados, setSeleccionados] = useState(new Set());
 
     /* Permisos */
-    /*   const puedeVerClientes = permisos.includes("clientes.ver");
+      const puedeVerClientes = permisos.includes("clientes.ver");
       const puedeRegistarClientes = permisos.includes("clientes.crear");
       const puedeEditarClientes = permisos.includes("clientes.editar")
-      const puedeEliminarClientes = permisos.includes("clientes.eliminar") */
+      const puedeEliminarClientes = permisos.includes("clientes.eliminar") 
 
 
 
@@ -522,9 +525,9 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
                 <h1 className="pagina-titulo">Clientes</h1>
                 <button
                     className="boton-general boton-registrar-clientes"
-                    style={{ width: "auto", marginTop: 0, /* , opacity: puedeRegistarClientes ? 1 : 0.8 */ }}
+                    style={{ width: "auto", marginTop: 0, opacity: puedeRegistarClientes ? 1 : 0.8 }}
                     onClick={() => setMostrarRegistrarClientes(true)}
-                /* disabled={!puedeRegistarClientes} */
+                disabled={!puedeRegistarClientes} 
                 >
                     Registrar cliente
                 </button>
@@ -887,7 +890,7 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
                 mostrar={mostrarVerCliente}
                 cliente={mostrarVerCliente}
                 onClose={() => setMostrarVerCliente(false)}
-                /* permisos={permisos} */
+                permisos={permisos} 
                 setToast={setToast}
                 empresaCache={empresaCache}
                 onClienteActualizado={actualizarClienteTrasAbono}
