@@ -1,11 +1,12 @@
 import "../styles/clientes.css";
 import VerClienteModal from "../components/VerClienteModal";
+
+import EditarClienteModal from "../components/EditarClienteModal";
 /* 
 import RegistrarClienteModal from "../components/RegistrarClienteModal"; 
 
 import VerCliente from "../components/VerCliente";
 import EliminarClienteModal from "../components/EliminarClienteModal";
-import EditarClienteModal from "../components/EditarClienteModal";
 */
 import {
     Search,
@@ -896,6 +897,15 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
                 onClienteActualizado={actualizarClienteTrasAbono}
             />
 
+                <EditarClienteModal
+        mostrar={mostrarEditarCliente}
+        cliente={mostrarEditarCliente}
+        onClose={() => setMostrarEditarCliente(false)}
+        permisos={permisos}
+        mostrarClienteFiscal={facturacionFiscalHabilitada}
+        onSubmit={guardarEditarCliente}
+      />
+
 
 
 
@@ -906,17 +916,6 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
         mostrarClienteFiscal={facturacionFiscalHabilitada}
         onClose={() => setMostrarRegistrarClientes(false)}
         onSubmit={registrarCliente}
-      />
-
-
-
-      <EditarClienteModal
-        mostrar={mostrarEditarCliente}
-        cliente={mostrarEditarCliente}
-        onClose={() => setMostrarEditarCliente(false)}
-        permisos={permisos}
-        mostrarClienteFiscal={facturacionFiscalHabilitada}
-        onSubmit={guardarEditarCliente}
       />
 
       
