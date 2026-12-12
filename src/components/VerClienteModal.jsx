@@ -335,7 +335,7 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
                     ) : tabActiva === "estadistica" ? (
                         <div className="detalle-secciones">
                             <section className="seccion-detalle">
-                                <h3 className="titulo-seccion">Estadísticas del cliente</h3>
+                                <h3 className="titulo-seccion" style={{ marginBottom: "1rem" }}>Estadísticas del cliente</h3>
                                 <div className="grid">
                                     <div className="card">
                                         <p className="label">Cantidad de compras</p>
