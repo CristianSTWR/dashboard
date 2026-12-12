@@ -1,8 +1,8 @@
 import "../styles/clientes.css";
-
+import VerClienteModal from "../components/VerClienteModal";
 /* 
 import RegistrarClienteModal from "../components/RegistrarClienteModal"; 
-import VerClienteModal from "../components/VerClienteModal";
+
 import VerCliente from "../components/VerCliente";
 import EliminarClienteModal from "../components/EliminarClienteModal";
 import EditarClienteModal from "../components/EditarClienteModal";
@@ -621,7 +621,7 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
                             <button className="boton-general" style={{ width: "100%", marginTop: "0.5rem" }} onClick={() => setMostrarAgregarProducto(true)}>
                                 Registrar cliente
                             </button>
-                           
+
                         </div>
                     </>
 
@@ -883,7 +883,15 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
 
             }
 
-
+            <VerClienteModal
+                mostrar={mostrarVerCliente}
+                cliente={mostrarVerCliente}
+                onClose={() => setMostrarVerCliente(false)}
+                /* permisos={permisos} */
+                setToast={setToast}
+                empresaCache={empresaCache}
+                onClienteActualizado={actualizarClienteTrasAbono}
+            />
 
 
 
@@ -908,15 +916,7 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache, perm
         onSubmit={guardarEditarCliente}
       />
 
-      <VerClienteModal
-        mostrar={mostrarVerCliente}
-        cliente={mostrarVerCliente}
-        onClose={() => setMostrarVerCliente(false)}
-        permisos={permisos}
-        setToast={setToast}
-        empresaCache={empresaCache}
-        onClienteActualizado={actualizarClienteTrasAbono}
-      />
+      
 
       <EliminarClienteModal
         mostrar={mostrarEliminarCliente}
