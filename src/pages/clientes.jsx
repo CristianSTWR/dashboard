@@ -393,21 +393,23 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
 
         setClientes(prev =>
             prev.map(cliente =>
-                cliente?.id === clienteActualizado.id
-                    ? { ...cliente, ...clienteActualizado }
+                cliente.id === clienteActualizado.id
+                    ? {
+                        ...cliente,
+                        ...clienteActualizado,
+                        email: clienteActualizado.email
+                    }
                     : cliente
             )
         );
+
+        setMostrarEditarCliente(false);
 
         setToast({
             msg: "Cliente actualizado con éxito",
             type: "success",
             visible: true
         });
-
-        setMostrarEditarCliente(false);
-
-        cargarClientes();
 
         return res;
 
