@@ -1,6 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef  } from "react";
 
 import { inputStyles, todoMayuscula, primeraMayuscula, capitalizarCadaPalabra, soloMasNumerosYGuiones, soloEntradaDecimal } from "../hooks/Helper";
+import { createPortal } from "react-dom";
+
+import useEsPWA from "../hooks/useEsPWA";
+import useBloqueoModal from "../hooks/useBloqueoModal";
+import useModalDismiss from "../hooks/useModalDismiss";
 
 export default function EditarClienteModal({
     mostrar,
@@ -26,7 +31,19 @@ export default function EditarClienteModal({
         limite_credito: "",
         cliente_fiscal: false
     });
-
+    const esPWA = useEsPWA();
+    useBloqueoModal(mostrar);
+    const contenidoRef = useRef(null);
+    const cerrarModal = useModalDismiss(
+            mostrar,
+            onClose,
+            contenidoRef,
+            () => {
+       
+    
+                return false;
+            }
+        );
     const cambiarInput = (campo, valor) => {
         setForm(prev => {
             const nuevo = {
@@ -182,27 +199,23 @@ export default function EditarClienteModal({
 
     if (!mostrar) return
 
-    return (
-        <div className="blur">
+
+    return createPortal(
+        <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
             <div
                 className="blur-contenedor"
-
+ref={contenidoRef} 
                 style={{
                     maxWidth: "35rem",
-                    maxHeight: "80vh",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    padding: 0,
-                    margin: 0,
+                  
                 }}
 
             >
-                <div className="blur-encabezado" style={{ paddingLeft: "1rem", paddingRight: "1rem" }}>
+                <div className="blur-encabezado">
                     <h2>Editar cliente</h2>
                     <button
                         className="boton-cerrar"
-                        onClick={onClose}
+                        onClick={cerrarModal}
                         title="Cerrar"
                         type="button"
                     >
@@ -218,16 +231,8 @@ export default function EditarClienteModal({
 
                 <div className="contenido-scroll"
 
-                    style={{
-                        flex: "1",
-                        overflowY: "auto",
-                        overflowX: "hidden",
-                        marginRight: "0.1rem",
-                        marginBottom: "0.2rem"
-                    }}>
-                    <form noValidate
-                        style={{ paddingLeft: "0.8rem", paddingRight: "0.8rem", marginTop: "1rem", paddingBottom: "1rem" }}
-                    >
+                  >
+                    <form noValidate>
                         <div
                             className="input-two"
                             style={{
@@ -578,6 +583,7 @@ export default function EditarClienteModal({
 
             </div>
 
-        </div>
+        </div>,
+        document.body
     )
 }
