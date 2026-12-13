@@ -23,10 +23,12 @@ import { formatoMoneda, formatearFechaHora, tiempoRelativo } from "../hooks/Help
 import Paginacion from "../components/Paginacion";
 import { data } from "react-router-dom";
 import API, { apiFetch } from "../config/apiClient";
+import useToast from "../hooks/useToast";
+import Toast from "../components/Toast"
 
 
 
-export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
+export default function Clientes({ empresaCache, setEmpresaCache }) {
     const facturacionFiscalHabilitada = empresaCache?.ncf === true;
 
     const [mostrarRegistrarClientes, setMostrarRegistrarClientes] = useState(false);
@@ -35,6 +37,8 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
     const [totalClientes, setTotalClientes] = useState(0);
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
+    
+    const [toast, setToast] = useToast();
 
     /*  */
 
@@ -358,39 +362,72 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
 
     /* Guardar editar cliente */
 
-    async function guardarEditarCliente(data) {
-        if (!mostrarEditarCliente) return;
+    const guardarEditarCliente = async (data) => {
+    if (!mostrarEditarCliente) return;
 
-        const res = await window.clientes.actualizar({
-            id: data.id,
-            nombre: data.nombre,
-            documento: data.documento,
-            telefono: data.telefono,
-            correo: data.correo,
-            direccion: data.direccion,
-            ciudad: data.ciudad,
-            sector: data.sector,
-            limite_credito: data.limite_credito,
-            cliente_fiscal: data.cliente_fiscal
+    try {
+        const response = await apiFetch(`${API}/clientes/${data.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                nombre: data.nombre,
+                documento: data.documento,
+                telefono: data.telefono,
+                correo: data.correo,
+                direccion: data.direccion,
+                ciudad: data.ciudad,
+                sector: data.sector,
+                limite_credito: data.limite_credito,
+                cliente_fiscal: data.cliente_fiscal
+            })
         });
 
-        console.log(data)
+        const res = await response.json();
 
-        if (res.ok) {
-            setToast({
-                msg: `Cliente actualizado con éxito`,
-                type: "success",
-                visible: true
-            });
-
-            setTimeout(() => {
-                setToast((t) => ({ ...t, visible: false }));
-            }, 4000);
-
-            setMostrarEditarCliente(false)
-            cargarClientes()
+        if (!response.ok) {
+            throw new Error(
+                res.detail || res.message || "Error al actualizar el cliente"
+            );
         }
+
+        const clienteActualizado = res.data;
+
+        setClientes(prev =>
+            prev.map(cliente =>
+                cliente?.id === clienteActualizado.id
+                    ? { ...cliente, ...clienteActualizado }
+                    : cliente
+            )
+        );
+
+        setToast({
+            msg: "Cliente actualizado con éxito",
+            type: "success",
+            visible: true
+        });
+
+        setMostrarEditarCliente(false);
+
+        cargarClientes();
+
+        return res;
+
+    } catch (error) {
+        console.error("ERROR ACTUALIZANDO CLIENTE:", error);
+
+        setToast({
+            msg: error.message || "Error al actualizar el cliente",
+            type: "error",
+            visible: true
+        });
+
+        return {
+            ok: false,
+            message: error.message
+        };
     }
+};
+
+
 
     /* Ver cliente */
 
@@ -929,6 +966,12 @@ export default function Clientes({ setToast, empresaCache, setEmpresaCache }) {
         loader={loaderEliminarCliente}
 
       /> */}
+
+      <Toast
+                      visible={toast.visible}
+                      type={toast.type}
+                      msg={toast.msg}
+                  />
 
 
 
