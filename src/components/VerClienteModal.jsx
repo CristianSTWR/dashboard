@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useMemo, use } from "react";
-import { formatearFechaHora, formatoMoneda, formatearIdCorto, tiempoRelativo } from "../hooks/Helper";
+import { formatearFechaHora, formatoMoneda, formatearIdCorto, tiempoRelativo  } from "../hooks/Helper";
 import { createPortal } from "react-dom";
 import useEsPWA from "../hooks/useEsPWA";
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useModalDismiss from "../hooks/useModalDismiss";
+
+import API, { apiFetch } from "../config/apiClient";
 /* import VentaAbonarModal from "./VentaAbonarModal";
 import AbonosClienteContenido from "./AbonosClienteContenido";
 import AbonoGlobalModal from "./AbonoGlobalModal"; */
@@ -35,20 +37,45 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
             return false;
         }
     );
+
     const cargarVentas = async () => {
-        if (!cliente?.id || !puedeAbonar) return;
-        setCargandoVentas(true);
-        try {
-            const res = await window.clientes.ventas(cliente.id);
-            if (res?.ok) {
-                setVentas(res.ventas || []);
-            } else {
-                setToast?.({ msg: res?.message || "No se pudieron cargar las ventas", type: "error", visible: true });
-            }
-        } finally {
-            setCargandoVentas(false);
+    if (!cliente?.id || !puedeAbonar) return;
+
+    setCargandoVentas(true);
+
+    try {
+        const response = await apiFetch(`${API}/clientes/${cliente.id}/ventas`);
+
+        const res = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                res.detail || res.message || "No se pudieron cargar las ventas"
+            );
         }
-    };
+
+        setVentas(Array.isArray(res.ventas) ? res.ventas : []);
+
+        return res;
+
+    } catch (error) {
+        console.error("ERROR CARGANDO VENTAS DEL CLIENTE:", error);
+
+        setToast?.({
+            msg: error.message || "No se pudieron cargar las ventas",
+            type: "error",
+            visible: true
+        });
+
+        return {
+            ok: false,
+            message: error.message
+        };
+
+    } finally {
+        setCargandoVentas(false);
+    }
+};
 
 
 
@@ -214,7 +241,8 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div ref={contenidoRef} className={`blur-contenedor ${tabActiva === "ventas" || tabActiva === "abonos" ? "expandido" : ""}`}>
+            <div ref={contenidoRef} className={`blur-contenedor ${tabActiva === "ventas" ? "modal-web-expandido" : ""
+                }`}>
                 <div className="blur-encabezado">
                     <div style={{ width: "100%" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
@@ -325,29 +353,101 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
                         <section className="seccion-detalle">
                             <h3 className="titulo-seccion">Ventas del cliente</h3>
                             {cargandoVentas ? <p>Cargando ventas...</p> : ventas.length === 0 ? <p>No hay ventas asociadas a este cliente.</p> : (
-                                <div style={{ overflowX: "auto" }}>
-                                    <table className="inventario-tabla">
-                                        <thead><tr><th>Venta</th><th>Fecha</th><th>Total</th><th>Abonado</th><th>Balance</th><th>Estado</th><th></th></tr></thead>
-                                        <tbody>{ventas.map(venta => {
-                                            const pendiente = Number(venta.monto_pendiente || 0);
-                                            return <tr key={venta.id}>
-                                                <td>#{formatearIdCorto(venta.id)}</td>
-                                                <td>{formatearFechaHora(venta.fecha)}</td>
-                                                <td>{formatoMoneda(Number(venta.total || 0))}</td>
-                                                <td>{formatoMoneda(Number(venta.monto_pagado || 0))}</td>
-                                                <td>{formatoMoneda(pendiente)}</td>
-                                                <td>
-                                                    {venta.devolucion_total
-                                                        ? "Devuelta"
-                                                        : pendiente <= 0.01
-                                                            ? "Pagada"
-                                                            : "Pendiente"}
-                                                </td>
-                                                <td>{pendiente > 0.01 && <button className="boton-general" type="button" style={{ margin: 0 }} onClick={() => setVentaAbonar(venta)}>Abonar</button>}</td>
-                                            </tr>;
-                                        })}</tbody>
-                                    </table>
-                                </div>
+                                <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
+    <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
+        <thead>
+            <tr>
+                <th>Venta</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Abonado</th>
+                <th>Balance</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {cargandoVentas ? (
+                <tr className="tabla-fila-estado">
+                    <td colSpan="7" className="tabla-celda-vacia">
+                        Cargando ventas...
+                    </td>
+                </tr>
+            ) : ventas.length === 0 ? (
+                <tr className="tabla-fila-estado">
+                    <td colSpan="7" className="tabla-celda-vacia">
+                        <div>
+                            <strong>No hay ventas</strong>
+                            <span>
+                                Este cliente no tiene ventas registradas.
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            ) : (
+                ventas.map((venta) => {
+                    const pendiente = Number(venta.monto_pendiente || 0);
+
+                    const estado = venta.devolucion_total
+                        ? "Devuelta"
+                        : pendiente <= 0.01
+                            ? "Pagada"
+                            : "Pendiente";
+
+                    return (
+                        <tr key={venta.id}>
+                            <td data-label="Venta">
+                                #{formatearIdCorto(venta.id)}
+                            </td>
+
+                            <td data-label="Fecha">
+                                {formatearFechaHora(venta.fecha)}
+                            </td>
+
+                            <td data-label="Total">
+                                ${formatoMoneda(Number(venta.total || 0))}
+                            </td>
+
+                            <td data-label="Abonado">
+                                ${formatoMoneda(Number(venta.monto_pagado || 0))}
+                            </td>
+
+                            <td data-label="Balance">
+                                ${formatoMoneda(pendiente)}
+                            </td>
+
+                            <td data-label="Estado">
+                                <span className={`venta-estado ${
+                                    venta.devolucion_total
+                                        ? "estado-devuelta"
+                                        : pendiente <= 0.01
+                                            ? "estado-pagada"
+                                            : "estado-pendiente"
+                                }`}>
+                                    {estado}
+                                </span>
+                            </td>
+
+                            <td data-label="Acción">
+                                {pendiente > 0.01 && !venta.devolucion_total && (
+                                    <button
+                                        className="boton-general"
+                                        type="button"
+                                        style={{ margin: 0 }}
+                                        onClick={() => setVentaAbonar(venta)}
+                                    >
+                                        Abonar
+                                    </button>
+                                )}
+                            </td>
+                        </tr>
+                    );
+                })
+            )}
+        </tbody>
+    </table>
+</div>
                             )}
                         </section>
                     ) : tabActiva === "estadistica" ? (
