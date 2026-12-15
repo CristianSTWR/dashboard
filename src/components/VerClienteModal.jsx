@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useMemo, use } from "react";
-import { formatearFechaHora, formatoMoneda, formatearIdCorto, tiempoRelativo  } from "../hooks/Helper";
+import { formatearFechaHora, formatoMoneda, formatearIdCorto, tiempoRelativo } from "../hooks/Helper";
 import { createPortal } from "react-dom";
 import useEsPWA from "../hooks/useEsPWA";
 import useBloqueoModal from "../hooks/useBloqueoModal";
 import useModalDismiss from "../hooks/useModalDismiss";
-
+import VerVentaModal from "./VerVentaModal";
 import API, { apiFetch } from "../config/apiClient";
+import VentaAbonarModal from "../components/VentaAbonarModal";
 /* import VentaAbonarModal from "./VentaAbonarModal";
 import AbonosClienteContenido from "./AbonosClienteContenido";
 import AbonoGlobalModal from "./AbonoGlobalModal"; */
@@ -39,43 +40,43 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
     );
 
     const cargarVentas = async () => {
-    if (!cliente?.id || !puedeAbonar) return;
+        if (!cliente?.id || !puedeAbonar) return;
 
-    setCargandoVentas(true);
+        setCargandoVentas(true);
 
-    try {
-        const response = await apiFetch(`${API}/clientes/${cliente.id}/ventas`);
+        try {
+            const response = await apiFetch(`${API}/clientes/${cliente.id}/ventas`);
 
-        const res = await response.json();
+            const res = await response.json();
 
-        if (!response.ok) {
-            throw new Error(
-                res.detail || res.message || "No se pudieron cargar las ventas"
-            );
+            if (!response.ok) {
+                throw new Error(
+                    res.detail || res.message || "No se pudieron cargar las ventas"
+                );
+            }
+
+            setVentas(Array.isArray(res.ventas) ? res.ventas : []);
+
+            return res;
+
+        } catch (error) {
+            console.error("ERROR CARGANDO VENTAS DEL CLIENTE:", error);
+
+            setToast?.({
+                msg: error.message || "No se pudieron cargar las ventas",
+                type: "error",
+                visible: true
+            });
+
+            return {
+                ok: false,
+                message: error.message
+            };
+
+        } finally {
+            setCargandoVentas(false);
         }
-
-        setVentas(Array.isArray(res.ventas) ? res.ventas : []);
-
-        return res;
-
-    } catch (error) {
-        console.error("ERROR CARGANDO VENTAS DEL CLIENTE:", error);
-
-        setToast?.({
-            msg: error.message || "No se pudieron cargar las ventas",
-            type: "error",
-            visible: true
-        });
-
-        return {
-            ok: false,
-            message: error.message
-        };
-
-    } finally {
-        setCargandoVentas(false);
-    }
-};
+    };
 
 
 
@@ -86,40 +87,6 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
         setMenuAbierto(false)
     }, [cliente?.id]);
 
-    async function confirmarAbono({ venta, monto, metodo_pago }) {
-        const res = await window.ventas.abonar({
-            venta_id: venta.id,
-            monto,
-            metodo_pago_id: metodo_pago
-        });
-
-        if (!res?.ok) {
-            setToast?.({ msg: res?.message || "No se pudo registrar el abono", type: "error", visible: true });
-            return;
-        }
-
-        setVentas(actuales => actuales.map(item =>
-            item.id === venta.id
-                ? {
-                    ...item,
-                    monto_pagado: res.monto_pagado,
-                    monto_pendiente: res.monto_pendiente,
-                    estado: res.estado
-                }
-                : item
-        ));
-        setVentaAbonar(false);
-        onClienteActualizado?.(cliente.id, res.monto_abono);
-        setToast({
-            msg: "Abono registrado correctamente",
-            type: "success",
-            visible: true
-        });
-
-        setTimeout(() => {
-            setToast(t => ({ ...t, visible: false }));
-        }, 4000);
-    }
 
     const [ventasPendientes, setVentasPendientes] = useState([]);
 
@@ -236,6 +203,193 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
             visible: true
         });
     }
+
+    const [ventaAbierta, setVentaAbierta] = useState(null);
+    const [ventasActualizadas, setVentasActualizadas] = useState([]);
+    const [cargandoVentaId, setCargandoVentaId] = useState(null);
+
+    const obtenerCliente = (venta) =>
+        venta?.cliente_nombre ||
+        venta?.nombre_cliente ||
+        venta?.cliente ||
+        "Consumidor Final";
+
+    const obtenerMetodoPago = (venta) =>
+        venta?.tipo_pago ||
+        venta?.metodo_pago_nombre ||
+        "—";
+
+    const obtenerEstado = (venta) =>
+        String(venta?.estado || "pendiente").toLowerCase();
+
+    const abrirVenta = async (venta) => {
+        if (!venta?.id || cargandoVentaId) return;
+
+        const ventaId = venta.id;
+
+        setCargandoVentaId(ventaId);
+
+        try {
+            const parametros = new URLSearchParams({
+                busqueda: String(ventaId),
+                estado: "Todos",
+                tipo_pago: "Todos",
+                pagina: "1",
+                por_pagina: "10"
+            });
+
+            const response = await apiFetch(
+                `${API}/ventas?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const resultado = await response.json();
+
+            if (!response.ok || !resultado?.ok) {
+                throw new Error(
+                    resultado?.detail ||
+                    resultado?.message ||
+                    "No se pudo buscar la venta"
+                );
+            }
+
+            const ventaEncontrada = resultado.ventas?.find(
+                item => String(item.id) === String(ventaId)
+            );
+
+            if (!ventaEncontrada) {
+                throw new Error("No se encontró la venta");
+            }
+
+            setVentasActualizadas(actuales => [
+                ...actuales.filter(
+                    item => String(item.id) !== String(ventaEncontrada.id)
+                ),
+                ventaEncontrada
+            ]);
+
+            setVentaAbierta(ventaEncontrada);
+
+        } catch (error) {
+            console.error("ERROR ABRIENDO VENTA:", error);
+
+            setToast?.({
+                msg: error.message || "No se pudo abrir la venta",
+                type: "error",
+                visible: true
+            });
+
+        } finally {
+            setCargandoVentaId(null);
+        }
+    };
+
+    const abonarVenta = async ({
+        venta_id,
+        monto,
+        metodo_pago_id
+    }) => {
+        if (!venta_id) {
+            throw new Error("No se recibió el ID de la venta");
+        }
+
+        const response = await apiFetch(
+            `${API}/ventas/${venta_id}/abonar`,
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    monto: Number(monto),
+                    metodo_pago_id
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const mensaje = Array.isArray(data.detail)
+                ? data.detail.map(error => error.msg).join(", ")
+                : data.detail || "No se pudo registrar el abono";
+
+            throw new Error(mensaje);
+        }
+
+        return data;
+    };
+
+    const confirmarAbonoVenta = async (data) => {
+        try {
+            const res = await abonarVenta(data);
+
+            const ventaLocal = ventas.find(
+                v => String(v.id) === String(data.venta_id)
+            ) || ventaAbonar;
+
+            if (!ventaLocal) {
+                throw new Error("No se encontró la venta que se está abonando");
+            }
+
+            const pagoNuevo = {
+                id: res.pago_id,
+                metodo_pago_id: data.metodo_pago_id,
+                metodo_pago_nombre: data.metodo_pago_nombre || "Sin método",
+                monto: Number(res.monto_abono),
+                estado: "aprobado",
+                fecha: new Date().toISOString()
+            };
+
+            const ventaActualizada = {
+                ...ventaLocal,
+                monto_pagado: Number(res.monto_pagado),
+                monto_pendiente: Number(res.monto_pendiente),
+                saldo_pendiente: Number(res.monto_pendiente),
+                estado: res.estado,
+                sync_cursor: res.sync_cursor,
+                pagos: [
+                    ...(ventaLocal.pagos || []),
+                    pagoNuevo
+                ]
+            };
+
+            setVentas(prev =>
+                prev.map(v =>
+                    String(v.id) === String(ventaActualizada.id)
+                        ? ventaActualizada
+                        : v
+                )
+            );
+
+            setVentaAbonar(null);
+
+            onClienteActualizado?.(cliente.id, res.monto_abono);
+
+            setToast?.({
+                msg: "Abono registrado con éxito",
+                type: "success",
+                visible: true
+            });
+
+            return res;
+
+        } catch (error) {
+            console.error("ERROR REGISTRANDO ABONO:", error);
+
+            setToast?.({
+                msg: error.message || "No se pudo registrar el abono",
+                type: "error",
+                visible: true
+            });
+
+            throw error;
+        }
+    };
 
     if (!mostrar) return
 
@@ -354,100 +508,112 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
                             <h3 className="titulo-seccion">Ventas del cliente</h3>
                             {cargandoVentas ? <p>Cargando ventas...</p> : ventas.length === 0 ? <p>No hay ventas asociadas a este cliente.</p> : (
                                 <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
-    <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
-        <thead>
-            <tr>
-                <th>Venta</th>
-                <th>Fecha</th>
-                <th>Total</th>
-                <th>Abonado</th>
-                <th>Balance</th>
-                <th>Estado</th>
-                <th>Acción</th>
-            </tr>
-        </thead>
+                                    <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
+                                        <thead>
+                                            <tr>
+                                                <th>Venta</th>
+                                                <th>Fecha</th>
+                                                <th>Total</th>
+                                                <th>Abonado</th>
+                                                <th>Balance</th>
+                                                <th>Estado</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
 
-        <tbody>
-            {cargandoVentas ? (
-                <tr className="tabla-fila-estado">
-                    <td colSpan="7" className="tabla-celda-vacia">
-                        Cargando ventas...
-                    </td>
-                </tr>
-            ) : ventas.length === 0 ? (
-                <tr className="tabla-fila-estado">
-                    <td colSpan="7" className="tabla-celda-vacia">
-                        <div>
-                            <strong>No hay ventas</strong>
-                            <span>
-                                Este cliente no tiene ventas registradas.
-                            </span>
-                        </div>
-                    </td>
-                </tr>
-            ) : (
-                ventas.map((venta) => {
-                    const pendiente = Number(venta.monto_pendiente || 0);
+                                        <tbody>
+                                            {cargandoVentas ? (
+                                                <tr className="tabla-fila-estado">
+                                                    <td colSpan="7" className="tabla-celda-vacia">
+                                                        Cargando ventas...
+                                                    </td>
+                                                </tr>
+                                            ) : ventas.length === 0 ? (
+                                                <tr className="tabla-fila-estado">
+                                                    <td colSpan="7" className="tabla-celda-vacia">
+                                                        <div>
+                                                            <strong>No hay ventas</strong>
+                                                            <span>
+                                                                Este cliente no tiene ventas registradas.
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ) : (
+                                                ventas.map((venta) => {
+                                                    const pendiente = Number(venta.monto_pendiente || 0);
 
-                    const estado = venta.devolucion_total
-                        ? "Devuelta"
-                        : pendiente <= 0.01
-                            ? "Pagada"
-                            : "Pendiente";
+                                                    const estado = venta.devolucion_total
+                                                        ? "Devuelta"
+                                                        : pendiente <= 0.01
+                                                            ? "Pagada"
+                                                            : "Pendiente";
 
-                    return (
-                        <tr key={venta.id}>
-                            <td data-label="Venta">
-                                #{formatearIdCorto(venta.id)}
-                            </td>
+                                                    return (
+                                                        <tr
+                                                            key={venta.id}
+                                                            onClick={() => abrirVenta(venta)}
+                                                            style={{
+                                                                cursor: "pointer",
+                                                                userSelect: "none"
+                                                            }}
+                                                        >
+                                                            <td data-label="Venta">
+                                                                #{formatearIdCorto(venta.id)}
+                                                            </td>
 
-                            <td data-label="Fecha">
-                                {formatearFechaHora(venta.fecha)}
-                            </td>
+                                                            <td data-label="Fecha">
+                                                                {formatearFechaHora(venta.fecha)}
+                                                            </td>
 
-                            <td data-label="Total">
-                                ${formatoMoneda(Number(venta.total || 0))}
-                            </td>
+                                                            <td data-label="Total">
+                                                                {formatoMoneda(Number(venta.total || 0))}
+                                                            </td>
 
-                            <td data-label="Abonado">
-                                ${formatoMoneda(Number(venta.monto_pagado || 0))}
-                            </td>
+                                                            <td data-label="Abonado">
+                                                                {formatoMoneda(Number(venta.monto_pagado || 0))}
+                                                            </td>
 
-                            <td data-label="Balance">
-                                ${formatoMoneda(pendiente)}
-                            </td>
+                                                            <td data-label="Balance">
+                                                                {formatoMoneda(pendiente)}
+                                                            </td>
 
-                            <td data-label="Estado">
-                                <span className={`venta-estado ${
-                                    venta.devolucion_total
-                                        ? "estado-devuelta"
-                                        : pendiente <= 0.01
-                                            ? "estado-pagada"
-                                            : "estado-pendiente"
-                                }`}>
-                                    {estado}
-                                </span>
-                            </td>
+                                                            <td data-label="Estado">
+                                                                <span className={`venta-estado ${venta.devolucion_total
+                                                                    ? "estado-devuelta"
+                                                                    : pendiente <= 0.01
+                                                                        ? "estado-pagada"
+                                                                        : "estado-pendiente"
+                                                                    }`}>
+                                                                    {estado}
+                                                                </span>
+                                                            </td>
 
-                            <td data-label="Acción">
-                                {pendiente > 0.01 && !venta.devolucion_total && (
-                                    <button
-                                        className="boton-general"
-                                        type="button"
-                                        style={{ margin: 0 }}
-                                        onClick={() => setVentaAbonar(venta)}
-                                    >
-                                        Abonar
-                                    </button>
-                                )}
-                            </td>
-                        </tr>
-                    );
-                })
-            )}
-        </tbody>
-    </table>
-</div>
+                                                            <td data-label="">
+                                                                {pendiente > 0.01 &&
+                                                                    !venta.devolucion_total &&
+                                                                    String(venta.estado || "").toLowerCase() !== "devuelta" &&
+                                                                    (
+                                                                        <button
+                                                                            className="boton-general boton-abonar-tabla"
+                                                                            type="button"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                setVentaAbonar(venta);
+                                                                            }}
+                                                                        >
+                                                                            Abonar
+                                                                        </button>
+                                                                    )
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
                     ) : tabActiva === "estadistica" ? (
@@ -627,16 +793,43 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
 
                         </div>}
                 </div>
+                {ventaAbonar && createPortal(
+                    <VentaAbonarModal
+                        mostrar={Boolean(ventaAbonar)}
+                        venta={ventaAbonar}
+                        permisos={permisos}
+                        empresaCache={empresaCache}
+                        setToast={setToast}
+                        setMostrarAbonarVenta={setVentaAbonar}
+                        onSubmit={confirmarAbonoVenta}
+                        onClose={() => setMostrarAbonarVenta(false)}
+                    />,
+                    document.body
+                )}
+
+                {ventaAbierta && createPortal(
+                    <VerVentaModal
+                        mostrar={Boolean(ventaAbierta)}
+                        venta={ventaAbierta}
+                        setToast={setToast}
+                        permisos={permisos}
+                        setMostrarVerVenta={(mostrarVenta) => {
+                            if (!mostrarVenta) {
+                                setVentaAbierta(null);
+                            }
+                        }}
+                        mostrarVerVenta={ventaAbierta}
+                        obtenerEstado={obtenerEstado}
+                        obtenerCliente={obtenerCliente}
+                        obtenerMetodoPago={obtenerMetodoPago}
+                        empresaCache={empresaCache}
+                        setVentas={setVentasActualizadas}
+                        cajaActual={cajaActual}
+                    />,
+                    document.body
+                )}
             </div>
-            {/*    <VentaAbonarModal
-                mostrar={Boolean(ventaAbonar)}
-                venta={ventaAbonar}
-                permisos={permisos}
-                empresaCache={empresaCache}
-                setToast={setToast}
-                setMostrarAbonarVenta={setVentaAbonar}
-                onSubmit={confirmarAbono}
-            />
+            {/*    
 
             <AbonoGlobalModal
                 mostrar={mostrarAbonoGlobal}

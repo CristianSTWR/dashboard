@@ -25,11 +25,16 @@ import { data } from "react-router-dom";
 import API, { apiFetch } from "../config/apiClient";
 import useToast from "../hooks/useToast";
 import Toast from "../components/Toast"
+import useEmpresaWebSocket from "../hooks/useEmpresaWebSocket";
+import { useEmpresaCompartida } from "../components/EmpresaContext";
 
 
+export default function Clientes({ setEmpresaCache }) {
 
-export default function Clientes({ empresaCache, setEmpresaCache }) {
-    const facturacionFiscalHabilitada = empresaCache?.ncf === true;
+
+    const { empresa } = useEmpresaCompartida();
+
+    const facturacionFiscalHabilitada = empresa?.ncf === true;
 
     const [mostrarRegistrarClientes, setMostrarRegistrarClientes] = useState(false);
     const [loaderRegistrarClientes, setLoaderRegistrarClientes] = useState(false)
@@ -37,7 +42,7 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
     const [totalClientes, setTotalClientes] = useState(0);
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
-    
+
     const [toast, setToast] = useToast();
 
     /*  */
@@ -75,10 +80,10 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
     const [seleccionados, setSeleccionados] = useState(new Set());
 
     /* Permisos */
-      const puedeVerClientes = permisos.includes("clientes.ver");
-      const puedeRegistarClientes = permisos.includes("clientes.crear");
-      const puedeEditarClientes = permisos.includes("clientes.editar")
-      const puedeEliminarClientes = permisos.includes("clientes.eliminar") 
+    const puedeVerClientes = permisos.includes("clientes.ver");
+    const puedeRegistarClientes = permisos.includes("clientes.crear");
+    const puedeEditarClientes = permisos.includes("clientes.editar")
+    const puedeEliminarClientes = permisos.includes("clientes.eliminar")
 
 
 
@@ -363,71 +368,71 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
     /* Guardar editar cliente */
 
     const guardarEditarCliente = async (data) => {
-    if (!mostrarEditarCliente) return;
+        if (!mostrarEditarCliente) return;
 
-    try {
-        const response = await apiFetch(`${API}/clientes/${data.id}`, {
-            method: "PUT",
-            body: JSON.stringify({
-                nombre: data.nombre,
-                documento: data.documento,
-                telefono: data.telefono,
-                correo: data.correo,
-                direccion: data.direccion,
-                ciudad: data.ciudad,
-                sector: data.sector,
-                limite_credito: data.limite_credito,
-                cliente_fiscal: data.cliente_fiscal
-            })
-        });
+        try {
+            const response = await apiFetch(`${API}/clientes/${data.id}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    nombre: data.nombre,
+                    documento: data.documento,
+                    telefono: data.telefono,
+                    correo: data.correo,
+                    direccion: data.direccion,
+                    ciudad: data.ciudad,
+                    sector: data.sector,
+                    limite_credito: data.limite_credito,
+                    cliente_fiscal: data.cliente_fiscal
+                })
+            });
 
-        const res = await response.json();
+            const res = await response.json();
 
-        if (!response.ok) {
-            throw new Error(
-                res.detail || res.message || "Error al actualizar el cliente"
+            if (!response.ok) {
+                throw new Error(
+                    res.detail || res.message || "Error al actualizar el cliente"
+                );
+            }
+
+            const clienteActualizado = res.data;
+
+            setClientes(prev =>
+                prev.map(cliente =>
+                    cliente.id === clienteActualizado.id
+                        ? {
+                            ...cliente,
+                            ...clienteActualizado,
+                            email: clienteActualizado.email
+                        }
+                        : cliente
+                )
             );
+
+            setMostrarEditarCliente(false);
+
+            setToast({
+                msg: "Cliente actualizado con éxito",
+                type: "success",
+                visible: true
+            });
+
+            return res;
+
+        } catch (error) {
+            console.error("ERROR ACTUALIZANDO CLIENTE:", error);
+
+            setToast({
+                msg: error.message || "Error al actualizar el cliente",
+                type: "error",
+                visible: true
+            });
+
+            return {
+                ok: false,
+                message: error.message
+            };
         }
-
-        const clienteActualizado = res.data;
-
-        setClientes(prev =>
-            prev.map(cliente =>
-                cliente.id === clienteActualizado.id
-                    ? {
-                        ...cliente,
-                        ...clienteActualizado,
-                        email: clienteActualizado.email
-                    }
-                    : cliente
-            )
-        );
-
-        setMostrarEditarCliente(false);
-
-        setToast({
-            msg: "Cliente actualizado con éxito",
-            type: "success",
-            visible: true
-        });
-
-        return res;
-
-    } catch (error) {
-        console.error("ERROR ACTUALIZANDO CLIENTE:", error);
-
-        setToast({
-            msg: error.message || "Error al actualizar el cliente",
-            type: "error",
-            visible: true
-        });
-
-        return {
-            ok: false,
-            message: error.message
-        };
-    }
-};
+    };
 
 
 
@@ -567,7 +572,7 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
                     className="boton-general boton-registrar-clientes"
                     style={{ width: "auto", marginTop: 0, opacity: puedeRegistarClientes ? 1 : 0.8 }}
                     onClick={() => setMostrarRegistrarClientes(true)}
-                disabled={!puedeRegistarClientes} 
+                    disabled={!puedeRegistarClientes}
                 >
                     Registrar cliente
                 </button>
@@ -930,20 +935,20 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
                 mostrar={mostrarVerCliente}
                 cliente={mostrarVerCliente}
                 onClose={() => setMostrarVerCliente(false)}
-                permisos={permisos} 
+                permisos={permisos}
                 setToast={setToast}
-                empresaCache={empresaCache}
+                empresaCache={empresa}
                 onClienteActualizado={actualizarClienteTrasAbono}
             />
 
-                <EditarClienteModal
-        mostrar={mostrarEditarCliente}
-        cliente={mostrarEditarCliente}
-        onClose={() => setMostrarEditarCliente(false)}
-        permisos={permisos}
-        mostrarClienteFiscal={facturacionFiscalHabilitada}
-        onSubmit={guardarEditarCliente}
-      />
+            <EditarClienteModal
+                mostrar={mostrarEditarCliente}
+                cliente={mostrarEditarCliente}
+                onClose={() => setMostrarEditarCliente(false)}
+                permisos={permisos}
+                mostrarClienteFiscal={facturacionFiscalHabilitada}
+                onSubmit={guardarEditarCliente}
+            />
 
 
 
@@ -969,11 +974,11 @@ export default function Clientes({ empresaCache, setEmpresaCache }) {
 
       /> */}
 
-      <Toast
-                      visible={toast.visible}
-                      type={toast.type}
-                      msg={toast.msg}
-                  />
+            <Toast
+                visible={toast.visible}
+                type={toast.type}
+                msg={toast.msg}
+            />
 
 
 

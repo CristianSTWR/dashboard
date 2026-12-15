@@ -25,7 +25,12 @@ export default function VentaAbonarModal({
         monto: "",
     });
     const contenidoRef = useRef(null);
-    const cerrarModal = useModalDismiss(mostrar, onClose, contenidoRef);
+    const cerrarModal = useModalDismiss(
+        mostrar,
+        () => setMostrarAbonarVenta(false),
+        contenidoRef,
+      
+    );
 
     const cambiarInput = (campo, valor) => {
         setForm((prev) => ({

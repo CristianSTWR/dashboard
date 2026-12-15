@@ -10,7 +10,10 @@
 
 .estado-anulada {
     color: var(--error);
+}
 
+.estado-anulada, .estado-devuelta {
+    color: var(--error);
 }
 
 /* Ventas ver */
