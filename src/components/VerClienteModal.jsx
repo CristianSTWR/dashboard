@@ -598,6 +598,7 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
                                                                         <button
                                                                             className="boton-general boton-abonar-tabla"
                                                                             type="button"
+                                                                            style={{marginTop: 0}}
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setVentaAbonar(venta);
