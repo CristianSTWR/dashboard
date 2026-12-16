@@ -7,8 +7,9 @@ import useModalDismiss from "../hooks/useModalDismiss";
 import VerVentaModal from "./VerVentaModal";
 import API, { apiFetch } from "../config/apiClient";
 import VentaAbonarModal from "../components/VentaAbonarModal";
-/* import VentaAbonarModal from "./VentaAbonarModal";
 import AbonosClienteContenido from "./AbonosClienteContenido";
+/* import VentaAbonarModal from "./VentaAbonarModal";
+
 import AbonoGlobalModal from "./AbonoGlobalModal"; */
 
 /* import "../styles/config.css"; */
@@ -396,7 +397,7 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
 
     return createPortal(
         <div className={`blur ${esPWA ? "es-pwa" : ""}`}>
-            <div ref={contenidoRef} className={`blur-contenedor ${tabActiva === "ventas" ? "modal-web-expandido" : ""
+            <div ref={contenidoRef} className={`blur-contenedor ${tabActiva === "ventas" || tabActiva === "abonos" ? "modal-web-expandido" : ""
                 }`}>
                 <div className="blur-encabezado">
                     <div style={{ width: "100%" }}>
@@ -660,8 +661,6 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
                             puedeAbonar={puedeAbonar}
                             cajaActual={cajaActual}
                             impresoraSeleccionada={impresoraSeleccionada}
-
-
                         />
                     )
 
