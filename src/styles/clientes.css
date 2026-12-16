@@ -406,3 +406,17 @@
 .tabs-clientes button {
     font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
 }
+
+.btn-mas-info {
+    width: 200px;
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline;
+    margin-top: .5rem;
+    font-family: "Gabarito", system-ui, -apple-system, Segoe UI, sans-serif;
+}

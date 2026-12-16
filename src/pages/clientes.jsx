@@ -2,6 +2,7 @@ import "../styles/clientes.css";
 import VerClienteModal from "../components/VerClienteModal";
 
 import EditarClienteModal from "../components/EditarClienteModal";
+import RegistrarClienteModal from "../components/RegistrarClienteModal";
 /* 
 import RegistrarClienteModal from "../components/RegistrarClienteModal"; 
 
@@ -213,57 +214,68 @@ export default function Clientes({ setEmpresaCache }) {
 
             setLoaderRegistrarClientes(true);
 
-            const res = await window.clientes.registrar({
-                nombre: data.nombre,
-                telefono: data.telefono,
-                email: data.correo,
-                direccion: data.direccion,
-                ciudad: data.ciudad,
-                sector: data.sector,
-                documento: data.documento,
-                creditos: data.creditos,
-                cliente_fiscal: data.cliente_fiscal
+            const response = await apiFetch(`${API}/clientes`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nombre: data.nombre,
+                    telefono: data.telefono,
+                    email: data.correo,
+                    direccion: data.direccion,
+                    ciudad: data.ciudad,
+                    sector: data.sector,
+                    documento: data.documento,
+                    limite_credito: data.creditos,
+                    cliente_fiscal: data.cliente_fiscal
+                })
             });
 
-            if (!res) {
-                alert("No se recibió respuesta del servidor.");
-                return;
+            const res = await response.json();
+
+            if (!response.ok) {
+                const mensaje = Array.isArray(res.detail)
+                    ? res.detail.map(error => error.msg).join(", ")
+                    : res.detail || "No se pudo registrar el cliente";
+
+                throw new Error(mensaje);
             }
 
             if (!res.ok) {
-
-                console.error(res)
-
-                setToast({
-                    msg: res.message || "No se pudo regustrar el cliente",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast((t) => ({ ...t, visible: false }));
-                }, 4000);
-                return;
+                throw new Error(
+                    res.message || "No se pudo registrar el cliente"
+                );
             }
 
             setToast({
-                msg: `Cliente registrado con éxito`,
+                msg: "Cliente registrado con éxito",
                 type: "success",
                 visible: true
             });
 
             setTimeout(() => {
-                setToast((t) => ({ ...t, visible: false }));
+                setToast(t => ({ ...t, visible: false }));
             }, 4000);
 
             setMostrarRegistrarClientes(false);
-            /* cargarClientesTwo() */
 
-            /* cargarClientes?.(); */
+            cargarClientes?.();
 
         } catch (error) {
-            console.error(error);
-            alert("Ocurrió un error al registrar el cliente.");
+            console.error("ERROR REGISTRANDO CLIENTE:", error);
+
+            setToast({
+                msg: error.message || "Ocurrió un error al registrar el cliente",
+                type: "error",
+                visible: true
+            });
+
+            setTimeout(() => {
+                setToast(t => ({ ...t, visible: false }));
+            }, 4000);
+
         } finally {
             setLoaderRegistrarClientes(false);
         }
@@ -950,17 +962,19 @@ export default function Clientes({ setEmpresaCache }) {
                 onSubmit={guardarEditarCliente}
             />
 
+            <RegistrarClienteModal
+                mostrar={mostrarRegistrarClientes}
+                loader={loaderRegistrarClientes}
+                permisos={permisos}
+                mostrarClienteFiscal={facturacionFiscalHabilitada}
+                onClose={() => setMostrarRegistrarClientes(false)}
+                onSubmit={registrarCliente}
+            />
 
 
 
-            {/* <RegistrarClienteModal
-        mostrar={mostrarRegistrarClientes}
-        loader={loaderRegistrarClientes}
-        permisos={permisos}
-        mostrarClienteFiscal={facturacionFiscalHabilitada}
-        onClose={() => setMostrarRegistrarClientes(false)}
-        onSubmit={registrarCliente}
-      />
+
+            {/* 
 
       
 

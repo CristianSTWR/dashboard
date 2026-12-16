@@ -558,7 +558,7 @@ ref={contenidoRef}
                 <div style={{
                     position: "sticky",
                     bottom: 0,
-                    padding: "1rem",
+                    padding: ".5rem",
                     background: "var(--bg)",
 
 

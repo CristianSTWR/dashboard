@@ -391,6 +391,7 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
         }
     };
 
+
     if (!mostrar) return
 
     return createPortal(
@@ -504,8 +505,8 @@ function VerClienteModal({ mostrar, cliente, onClose, setToast, permisos = [], e
 
                 <div className="contenido-scroll">
                     {tabActiva === "ventas" && puedeAbonar ? (
-                        <section className="seccion-detalle">
-                            <h3 className="titulo-seccion">Ventas del cliente</h3>
+                        <section className="seccion-detalle" style={{padding: ".5rem .5rem 0 .5rem"}}>
+                            <h3 className="titulo-seccion" style={{ marginBottom: ".5rem" }}>Ventas del cliente</h3>
                             {cargandoVentas ? <p>Cargando ventas...</p> : ventas.length === 0 ? <p>No hay ventas asociadas a este cliente.</p> : (
                                 <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
                                     <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
