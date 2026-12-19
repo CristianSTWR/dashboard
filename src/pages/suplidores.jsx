@@ -29,7 +29,7 @@ export default function Suplidores({ setToast }) {
 
     const [suplidores, setSuplidores] = useState([]);
 
- const { permisos } = usePermisos();
+    const { permisos } = usePermisos();
 
     const firstLoad = useRef(true);
 
@@ -56,8 +56,8 @@ export default function Suplidores({ setToast }) {
     const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
     const menuRef = useRef(null);
 
-    
-    
+
+
     const puedeRegistrarSuplidor = permisos.includes("suplidores.registrar")
     const puedeRegistrarSuplidorCompra = permisos.includes("suplidores.registrar.compra")
     const puedeEliminarSuplidores = permisos.includes("suplidores.eliminar")
@@ -66,107 +66,107 @@ export default function Suplidores({ setToast }) {
 
 
     async function cargarSuplidores() {
-    try {
-        setCargando(true);
+        try {
+            setCargando(true);
 
-        const parametros = new URLSearchParams({
-            busqueda,
-            estado,
-            ordenar,
-            pagina: String(pagina),
-            porPagina: String(porPagina)
-        });
-
-        const response = await apiFetch(
-            `${API}/suplidores/cargar?${parametros.toString()}`,
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.ok) {
-            setToast({
-                tipo: "error",
-                mensaje: data.detail || "No se pudieron cargar los suplidores"
+            const parametros = new URLSearchParams({
+                busqueda,
+                estado,
+                ordenar,
+                pagina: String(pagina),
+                porPagina: String(porPagina)
             });
 
-            return;
-        }
+            const response = await apiFetch(
+                `${API}/suplidores/cargar?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
 
-        setSuplidores(
-            Array.isArray(data.data) ? data.data : []
-        );
+            const data = await response.json();
 
-        setTotalSuplidores(
-            Number(data.total) || 0
-        );
+            if (!response.ok || !data.ok) {
+                setToast({
+                    tipo: "error",
+                    mensaje: data.detail || "No se pudieron cargar los suplidores"
+                });
 
-    } catch (error) {
-        console.error("ERROR CARGANDO SUPLIDORES:", error);
-
-        setToast({
-            tipo: "error",
-            mensaje: error.message || "Error al cargar los suplidores"
-        });
-
-    } finally {
-        setCargando(false);
-    }
-}
-async function cargarSuplidores() {
-    try {
-        setCargando(true);
-
-        const parametros = new URLSearchParams({
-            busqueda,
-            estado,
-            ordenar,
-            pagina: String(pagina),
-            porPagina: String(porPagina)
-        });
-
-        const response = await apiFetch(
-            `${API}/suplidores/cargar?${parametros.toString()}`,
-            {
-                method: "GET",
-                credentials: "include"
+                return;
             }
-        );
 
-        const data = await response.json();
+            setSuplidores(
+                Array.isArray(data.data) ? data.data : []
+            );
 
-        if (!response.ok || !data.ok) {
+            setTotalSuplidores(
+                Number(data.total) || 0
+            );
+
+        } catch (error) {
+            console.error("ERROR CARGANDO SUPLIDORES:", error);
+
             setToast({
                 tipo: "error",
-                mensaje: data.detail || "No se pudieron cargar los suplidores"
+                mensaje: error.message || "Error al cargar los suplidores"
             });
 
-            return;
+        } finally {
+            setCargando(false);
         }
-
-        setSuplidores(
-            Array.isArray(data.data) ? data.data : []
-        );
-
-        setTotalSuplidores(
-            Number(data.total) || 0
-        );
-
-    } catch (error) {
-        console.error("ERROR CARGANDO SUPLIDORES:", error);
-
-        setToast({
-            tipo: "error",
-            mensaje: error.message || "Error al cargar los suplidores"
-        });
-
-    } finally {
-        setCargando(false);
     }
-}
+    async function cargarSuplidores() {
+        try {
+            setCargando(true);
+
+            const parametros = new URLSearchParams({
+                busqueda,
+                estado,
+                ordenar,
+                pagina: String(pagina),
+                porPagina: String(porPagina)
+            });
+
+            const response = await apiFetch(
+                `${API}/suplidores/cargar?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                setToast({
+                    tipo: "error",
+                    mensaje: data.detail || "No se pudieron cargar los suplidores"
+                });
+
+                return;
+            }
+
+            setSuplidores(
+                Array.isArray(data.data) ? data.data : []
+            );
+
+            setTotalSuplidores(
+                Number(data.total) || 0
+            );
+
+        } catch (error) {
+            console.error("ERROR CARGANDO SUPLIDORES:", error);
+
+            setToast({
+                tipo: "error",
+                mensaje: error.message || "Error al cargar los suplidores"
+            });
+
+        } finally {
+            setCargando(false);
+        }
+    }
 
     async function cargarSuplidoresTwo() {
 
@@ -513,19 +513,25 @@ async function cargarSuplidores() {
 
             <div className="suplidores-header">
 
-                <button
-                    className="boton-general"
-                    style={{ width: "auto", marginBottom: "1.5rem", opacity: puedeRegistrarSuplidor ? 1 : 0.8 }}
-                    onClick={() => setMostrarRegistrarSuplidor(true)}
-                    disabled={!puedeRegistrarSuplidor}
-                    
-                >
-                    Registrar suplidor
-                </button>
+                <div className="botones-pc">
+
+                    <button
+                        className="boton-general"
+                        style={{ width: "auto", marginBottom: "1.5rem", opacity: puedeRegistrarSuplidor ? 1 : 0.8 }}
+                        onClick={() => setMostrarRegistrarSuplidor(true)}
+                        disabled={!puedeRegistrarSuplidor}
+
+                    >
+                        Registrar suplidor
+                    </button>
+
+
+                </div>
+
 
             </div>
 
-            
+
 
             <div className="contenedor-herramientas">
 
@@ -549,44 +555,58 @@ async function cargarSuplidores() {
                     )}
                 </div>
 
-                
-           
 
-                
-            <div className="filtros-web">
-                <select
-                    value={estado}
-                    onChange={(e) => {
-                        setEstado(e.target.value);
-                        setPagina(1);
-                    }}
-                >
-                    <option value="Todos">Todos</option>
-                    <option value="activo">Activos</option>
-                    <option value="inactivo">Inactivos</option>
-                </select>
 
-                <select
-                    value={ordenar}
-                    onChange={(e) => {
-                        setOrdenar(e.target.value);
-                        setPagina(1);
-                    }}
-                >
-                    <option value="reciente">Más recientes</option>
-                    <option value="antiguo">Más antiguos</option>
-                    <option value="nombre-asc">Nombre A-Z</option>
-                    <option value="nombre-desc">Nombre Z-A</option>
-                </select>
+
+
+                <div className="filtros-web">
+                    <select
+                        value={estado}
+                        onChange={(e) => {
+                            setEstado(e.target.value);
+                            setPagina(1);
+                        }}
+                    >
+                        <option value="Todos">Todos</option>
+                        <option value="activo">Activos</option>
+                        <option value="inactivo">Inactivos</option>
+                    </select>
+
+                    <select
+                        value={ordenar}
+                        onChange={(e) => {
+                            setOrdenar(e.target.value);
+                            setPagina(1);
+                        }}
+                    >
+                        <option value="reciente">Más recientes</option>
+                        <option value="antiguo">Más antiguos</option>
+                        <option value="nombre-asc">Nombre A-Z</option>
+                        <option value="nombre-desc">Nombre Z-A</option>
+                    </select>
+
+                </div>
+                <div className="botones-movil" style={{display: "none"}}>
+
+                    <button
+                        className="boton-general"
+                        style={{ width: "auto", opacity: puedeRegistrarSuplidor ? 1 : 0.8 }}
+                        onClick={() => setMostrarRegistrarSuplidor(true)}
+                        disabled={!puedeRegistrarSuplidor}
+
+                    >
+                        Registrar suplidor
+                    </button>
+
+                </div>
 
             </div>
 
-            </div>
 
 
-            <div className="sesiones-resumen">
+            <div className="pagina-listado-resumen">
                 <p>Resultados: {totalSuplidores}</p>
-               
+
             </div>
 
             <div className="tabla-dashboard-wrap tabla-encabezado-fijo">
@@ -614,14 +634,14 @@ async function cargarSuplidores() {
                         </button>
 
                         <button
-                           
+
                             onClick={() => {
                                 const suplidor = suplidores.find((p) => p.id === menuSuplidorAbierto);
                                 if (suplidor) RegistrarCompraSuplidor(suplidor);
                             }}
                             disabled={!puedeRegistrarSuplidorCompra}
                             style={!puedeRegistrarSuplidorCompra ? { opacity: 0.6 } : {}}
-                            
+
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="16" height="16" fill="currentColor"><path d="M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z" /></svg>
                             Registrar compra
@@ -658,116 +678,205 @@ async function cargarSuplidores() {
                         </button>
                     </div>
                 )}
-                
 
-            <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
-                <table className="tabla-dashboard tabla-dashboard--suplidores tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
 
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Nombre</th>
-                            <th>RNC</th>
-                            <th>Contacto</th>
-                            <th>Teléfono</th>
-                            <th>Correo</th>
-                            <th>Estado</th>
-                            <th>Ult. compra</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
+                <div className="tabla-dashboard-wrap inventario-tabla-contenedor">
+                    <table className="tabla-dashboard tabla-dashboard--suplidores inventario-tabla-web">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>RNC</th>
+                                <th>Contacto</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Estado</th>
+                                <th>Última compra</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
 
-                    <tbody style={{ position: "relative" }}>
-                        {loadingTwo && (<div className="loader-two"></div>)}
-                        {!cargando && suplidores.length > 0 ? (
-
-                            suplidores.map((s) => (
-
-                                <tr
-                                    key={s.id}
-                                    className="tr-historial-caja"
-
-                                >
-
-                                    <td>
-                                        #{s.numero_suplidor}
+                        <tbody>
+                            {loadingTwo && (
+                                <tr className="tabla-fila-estado">
+                                    <td colSpan={9}>
+                                        <div className="loader-two"></div>
                                     </td>
+                                </tr>
+                            )}
 
-                                    <td>
-                                        {s.nombre}
+                            {!cargando && suplidores.length > 0 ? (
+                                suplidores.map((s) => (
+                                    <tr key={s.id}>
+                                        <td data-label="#">
+                                            #{s.numero_suplidor}
+                                        </td>
+
+                                        <td data-label="Nombre" style={{ fontWeight: "bold" }}>
+                                            {s.nombre}
+                                        </td>
+
+                                        <td data-label="RNC">
+                                            {s.rnc || "-"}
+                                        </td>
+
+                                        <td data-label="Contacto">
+                                            {s.contacto || "-"}
+                                        </td>
+
+                                        <td data-label="Teléfono">
+                                            {s.telefono || "-"}
+                                        </td>
+
+                                        <td data-label="Correo">
+                                            {s.correo || "-"}
+                                        </td>
+
+                                        <td data-label="Estado">
+                                            <span
+                                                style={{
+                                                    color: s.activo ? "#4ade80" : "#f87171",
+                                                    fontWeight: "600"
+                                                }}
+                                            >
+                                                {s.activo ? "Activo" : "Inactivo"}
+                                            </span>
+                                        </td>
+
+                                        <td data-label="Última compra">
+                                            {s.ultima_compra_fecha
+                                                ? formatearFechaHora(s.ultima_compra_fecha)
+                                                : "Sin compras"}
+                                        </td>
+
+                                        <td data-label="Acciones">
+                                            <div className="clientes-acciones-wrapper">
+                                                <button
+                                                    type="button"
+                                                    className="inventario-acciones"
+                                                    onClick={(e) =>
+                                                        abrirMenuSuplidor(
+                                                            s.id,
+                                                            e.currentTarget,
+                                                            s.activo
+                                                        )
+                                                    }
+                                                    aria-label={`Acciones de ${s.nombre}`}
+                                                    aria-expanded={menuSuplidorAbierto === s.id}
+                                                >
+                                                    <MoreVertical size={19} />
+                                                </button>
+
+                                                {menuSuplidorAbierto === s.id && (
+                                                    <div
+                                                        className={`inventario-menu-contenedor ${menuSuplidorPosicion} ${menuSuplidorLateral}`}
+                                                    >
+                                                        {renderMenuAccionesSuplidor(s)}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : !cargando && suplidores.length === 0 ? (
+                                <tr className="tabla-fila-estado">
+                                    <td colSpan={9} className="tabla-celda-vacia">
+                                        <div>
+                                            <strong>No hay suplidores</strong>
+                                            <span>No se encontraron suplidores para mostrar.</span>
+                                        </div>
                                     </td>
-
-                                    <td>
-                                        {s.rnc || "-"}
+                                </tr>
+                            ) : cargando ? (
+                                <tr className="tabla-fila-estado">
+                                    <td colSpan={9} className="tabla-celda-vacia">
+                                        <span className="loader-card"></span>
                                     </td>
+                                </tr>
+                            ) : null}
+                        </tbody>
+                    </table>
 
-                                    <td>
-                                        {s.contacto || "-"}
-                                    </td>
+                    <div className="inventario-tarjetas">
+                        {suplidores.map((suplidor) => (
+                            <article
+                                className={`inventario-producto-card ${menuSuplidorAbierto === suplidor.id ? "menu-activo" : ""
+                                    }`}
+                                key={suplidor.id}
+                            >
+                                <div className="inventario-card-superior">
+                                    <strong>#{suplidor.numero_suplidor}</strong>
 
-                                    <td>
-                                        {s.telefono || "-"}
-                                    </td>
+                                    <button
+                                        type="button"
+                                        className="inventario-acciones"
+                                        onClick={(e) =>
+                                            abrirMenuSuplidor(
+                                                suplidor.id,
+                                                e.currentTarget,
+                                                suplidor.activo
+                                            )
+                                        }
+                                        aria-label={`Acciones de ${suplidor.nombre}`}
+                                        aria-expanded={menuSuplidorAbierto === suplidor.id}
+                                    >
+                                        <MoreVertical size={19} />
+                                    </button>
 
-                                    <td>
-                                        {s.correo || "-"}
-                                    </td>
+                                    {menuSuplidorAbierto === suplidor.id && (
+                                        <div
+                                            className={`inventario-menu-contenedor ${menuSuplidorPosicion} ${menuSuplidorLateral}`}
+                                        >
+                                            {renderMenuAccionesSuplidor(suplidor)}
+                                        </div>
+                                    )}
+                                </div>
 
-                                    <td>
+                                <h3>{suplidor.nombre}</h3>
 
-                                        <span
+                                <span className="inventario-card-codigo">
+                                    {suplidor.rnc || "Sin RNC"}
+                                </span>
+
+                                <div className="inventario-card-datos">
+                                    <div>
+                                        <span>Contacto</span>
+                                        <strong>{suplidor.contacto || "-"}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Teléfono</span>
+                                        <strong>{suplidor.telefono || "-"}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Correo</span>
+                                        <strong>{suplidor.correo || "-"}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Estado</span>
+                                        <strong
                                             style={{
-                                                color:
-                                                    s.activo
-                                                        ? "#4ade80"
-                                                        : "#f87171",
-                                                fontWeight: "600"
+                                                color: suplidor.activo ? "#4ade80" : "#f87171"
                                             }}
                                         >
-                                            {
-                                                s.activo
-                                                    ? "Activo"
-                                                    : "Inactivo"
-                                            }
-                                        </span>
+                                            {suplidor.activo ? "Activo" : "Inactivo"}
+                                        </strong>
+                                    </div>
 
-                                    </td>
-
-                                    <td>
-                                        {s.ultima_compra_fecha
-                                            ? formatearFechaHora(s.ultima_compra_fecha)
-                                            : "Sin compras"}
-                                    </td>
-
-                                    <td>
-                                        <button
-                                            type="button"
-                                            className="btn-accion"
-                                            onClick={(e) => abrirMenuSuplidor(s.id, e.currentTarget, s.activo)}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width={13} fill="var(--card)" viewBox="0 0 640 640"><path d="M320 208C289.1 208 264 182.9 264 152C264 121.1 289.1 96 320 96C350.9 96 376 121.1 376 152C376 182.9 350.9 208 320 208zM320 432C350.9 432 376 457.1 376 488C376 518.9 350.9 544 320 544C289.1 544 264 518.9 264 488C264 457.1 289.1 432 320 432zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320z" /></svg>
-                                        </button>
-                                    </td>
-
-                                </tr>
-
-                            ))
-
-                        ) : !cargando ? (
-
-                            <tr>
-                                <td colSpan="8">
-                                    No hay suplidores
-                                </td>
-                            </tr>
-
-                        ) : <tr>
-                            <td colSpan="8" className="sin-resultados">
-                                <span class="loader-card"></span>
-                            </td>
-                        </tr>}
-                    </tbody>
-                </table>
+                                    <div>
+                                        <span>Última compra</span>
+                                        <strong>
+                                            {suplidor.ultima_compra_fecha
+                                                ? formatearFechaHora(suplidor.ultima_compra_fecha)
+                                                : "Sin compras"}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
                 </div>
             </div>
 
@@ -779,7 +888,7 @@ async function cargarSuplidores() {
                 total={totalSuplidores}
             />
 
-{/* 
+            {/* 
             <VerSuplidorModal
                 suplidor={suplidorSeleccionado}
                 mostrar={mostrarVerSuplidor}
