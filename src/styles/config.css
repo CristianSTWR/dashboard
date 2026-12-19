@@ -1,0 +1,709 @@
+.blur-contenedor-config {
+    max-width: 60rem;
+    min-height: 40rem;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+  .cuerpo-config {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  .config-left {
+    height: 100%;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--muted2);
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+
+  }
+  
+  .config-right {
+    flex: 1;
+    border: 1px solid var(--muted2);
+   
+    height: 100%;
+    box-sizing: border-box;
+    border-top-right-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+  }
+  .button-config {
+    background-color: transparent;
+    color: var(--card);
+    border: none;
+    margin: 0;
+    padding: 12px 8px;
+    width: 100%;
+    text-align: left;
+    box-sizing: border-box;
+    margin-bottom: 0.2rem;
+    
+  }
+
+  .button-config:hover{
+    background-color: var(--muted2) !important;
+  }
+
+  /* Roles */
+
+  .roles-encabezado, .config-encabezado *{
+    padding: 0;
+    margin: 0;
+  }
+
+  /* =========================================================
+   ROLES CONFIG
+========================================================= */
+
+.roles-config {
+  width: 100%;
+}
+
+
+/* =========================================================
+ INFORMACIÓN DE JERARQUÍA
+========================================================= */
+
+.roles-orden-info {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+
+  margin-bottom: 16px;
+
+  padding: 11px 13px;
+
+  border: 1px solid var(--border);
+  
+
+  background-color: var(--muted2);
+}
+
+.roles-orden-info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 18px;
+  height: 18px;
+
+  flex-shrink: 0;
+
+  color: var(--muted);
+}
+
+.roles-orden-info-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.roles-orden-info-text {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.roles-orden-info-title {
+  font-size: 1rem;
+  font-weight: bold;
+
+  color: var(--card);
+}
+
+.roles-orden-info-description {
+  font-size: 0.76rem;
+  line-height: 1.35;
+
+  color: var(--muted);
+}
+
+
+/* =========================================================
+ CONTENEDOR
+========================================================= */
+
+.tabla-wrap-roles-config {
+  width: 100%;
+
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+
+/* =========================================================
+ TABLA FLEX
+========================================================= */
+
+.roles-tabla-config {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+ HEADER
+========================================================= */
+
+.roles-tabla-header {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 40px;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid var(--border);
+
+  user-select: none;
+}
+
+.roles-tabla-header > div {
+  box-sizing: border-box;
+  font-weight: bold;
+
+  padding: 10px 12px;
+  padding-bottom: 18px;
+
+  font-size: 0.95rem;
+  color: var(--card);
+}
+
+
+/* Primera columna */
+
+.roles-col-rol {
+  flex: 1;
+
+  min-width: 0;
+}
+
+
+/* Segunda columna */
+
+.roles-col-miembros {
+  width: 120px;
+
+  flex-shrink: 0;
+}
+
+
+/* Tercera columna */
+
+.roles-col-acciones {
+  width: 100px;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+ CONTENEDOR DE CADA ROL
+========================================================= */
+
+.rol-contenedor {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+ FILA
+========================================================= */
+
+.rol-fila {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 54px;
+
+  box-sizing: border-box;
+  border-top: 1px solid var(--muted2);
+  background: transparent;
+
+  transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease;
+
+  
+}
+
+.rol-fila:hover {
+  background: var(--muted2);
+}
+
+.rol-fila.rol-destino {
+  border-top: 3px solid var(--card);
+  border-radius: 2px;
+}
+
+.icono-rol {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+  position: absolute;
+  left: 0;
+}
+
+.rol-fila:hover .icono-rol {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* =========================================================
+ ROL ARRASTRADO
+========================================================= */
+
+.rol-arrastrando {
+  opacity: 0.9;
+  background: var(--hover);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+}
+.rol-arrastrando:hover {
+  background: transparent;
+}
+
+
+/* =========================================================
+ NOMBRE DEL ROL
+========================================================= */
+
+.rol-nombre {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  min-width: 0;
+
+  height: 54px;
+
+  box-sizing: border-box;
+  position: relative;
+
+  padding: 9px 12px;
+}
+
+.rol-nombre-texto {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding-left: 15px;
+
+  color: var(--card);
+}
+
+
+/* =========================================================
+ DRAG HANDLE
+========================================================= */
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  margin-right: 6px;
+
+  border-radius: 6px;
+
+  color: var(--muted);
+
+  cursor: grab;
+
+  user-select: none;
+
+  transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+}
+
+.drag-handle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.drag-handle:hover {
+  
+
+  color: var(--card);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+
+/* =========================================================
+ MIEMBROS
+========================================================= */
+
+.rol-miembros {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  width: 120px;
+  height: 54px;
+
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  padding: 9px 12px;
+
+  color: var(--muted);
+
+  font-size: 0.84rem;
+}
+
+.rol-miembros-icon {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  color: var(--muted);
+}
+
+
+/* =========================================================
+ ACCIONES
+========================================================= */
+
+.rol-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 5px;
+
+  width: 100px;
+  height: 54px;
+
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  padding: 9px 12px;
+}
+
+
+/* =========================================================
+ BOTONES
+========================================================= */
+
+.editar-rol-config,
+.eliminar-rol-config {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+}
+
+.editar-rol-config svg,
+.eliminar-rol-config svg {
+  width: 16px;
+  height: 16px;
+}
+
+.editar-rol-config {
+  color: var(--muted);
+}
+
+.editar-rol-config:hover {
+  background: var(--hover);
+
+  color: var(--card);
+}
+
+.eliminar-rol-config {
+  color: var(--muted);
+}
+
+.eliminar-rol-config:hover {
+  background: rgba(220, 53, 69, 0.08);
+
+  color: #dc3545;
+}
+
+
+/* =========================================================
+ INDICADOR DE DROP
+========================================================= */
+
+.drop-indicator {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+
+  height: 6px;
+
+  flex-shrink: 0;
+
+  z-index: 20;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+ LÍNEA AZUL
+========================================================= */
+
+.drop-indicator-line {
+  display: block;
+
+  width: 100%;
+  height: 4px;
+
+  border-radius: 999px;
+
+  background: var(--primary);
+
+  box-shadow:
+      0 0 5px color-mix(
+          in srgb,
+          var(--primary) 35%,
+          transparent
+      );
+
+  animation: dropLinePulse 0.9s ease-in-out infinite;
+}
+
+
+/* =========================================================
+ CÍRCULO IZQUIERDO
+========================================================= */
+
+.drop-indicator-dot {
+  position: absolute;
+
+  left: -5px;
+
+  top: 50%;
+
+  width: 10px;
+  height: 10px;
+
+  transform: translateY(-50%);
+
+  border-radius: 50%;
+
+  background: var(--primary);
+
+  z-index: 30;
+
+  box-shadow:
+      0 0 0 2px var(--background);
+}
+
+
+/* =========================================================
+ INDICADOR FINAL
+========================================================= */
+
+.drop-indicator-final {
+  margin-top: 0;
+}
+
+
+/* =========================================================
+ ANIMACIÓN
+========================================================= */
+
+@keyframes dropLinePulse {
+
+  0% {
+      opacity: 0.65;
+  }
+
+  50% {
+      opacity: 1;
+  }
+
+  100% {
+      opacity: 0.65;
+  }
+}
+
+
+/* =========================================================
+ DRAG
+========================================================= */
+
+.roles-tabla-config {
+  user-select: none;
+}
+
+
+/* =========================================================
+ CURSOR
+========================================================= */
+
+.rol-fila[draggable="true"] {
+  cursor: default;
+}
+
+
+/* =========================================================
+ RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .roles-tabla-header > div {
+      padding-left: 8px;
+      padding-right: 8px;
+  }
+
+  .roles-col-miembros {
+      width: 90px;
+  }
+
+  .roles-col-acciones {
+      width: 75px;
+  }
+
+  .rol-nombre {
+      padding-left: 8px;
+      padding-right: 8px;
+  }
+
+  .rol-miembros {
+      width: 90px;
+
+      padding-left: 8px;
+      padding-right: 8px;
+  }
+
+  .rol-acciones {
+      width: 75px;
+
+      padding-left: 8px;
+      padding-right: 8px;
+  }
+
+  .drag-handle {
+      width: 27px;
+      height: 27px;
+
+      margin-right: 4px;
+  }
+
+  .roles-orden-info {
+      padding: 10px;
+  }
+}
+
+  
+/* .tabla-wrap-roles-config {
+  background: #fff;
+  border: 1px solid #d8dde6;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+ */
+.roles-tabla-config {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.roles-tabla-config thead {
+  background: white;
+  color: white;
+}
+
+.roles-tabla-config th {
+  text-align: left;
+  padding: 2px 16px 4px 16px;
+  font-size: 0.92rem;
+  color: var(--card);
+ 
+  font-weight: bold;
+}
+
+.roles-tabla-config td {
+ padding: 10px 16px;
+ border-bottom: 1px solid var(--muted2);
+  color: #253043;
+  vertical-align: middle;
+}
+
+.roles-tabla-config tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.editar-rol-config{
+  background-color: var(--card);
+  color: white;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius);
+}
+
+.eliminar-rol-config{
+  background-color: var(--error);
+  border: none;
+  color: white;
+  padding: 8px;
+  border-radius: var(--radius);
+}
+/*  */

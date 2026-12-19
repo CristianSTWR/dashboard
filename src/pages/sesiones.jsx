@@ -239,7 +239,6 @@ export default function Sesiones() {
 
                                 <tr
                                     key={h.id}
-                                    className="tr-historial-caja"
                                     onClick={() => abrirSesion(h)}
                                 >
 

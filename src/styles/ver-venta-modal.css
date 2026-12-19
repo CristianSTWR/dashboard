@@ -48,13 +48,13 @@
     background: #f1f5f9;
 }
 
-.ver-venta-modal .boton-menu:focus-visible,
-.ver-venta-modal .menu-acciones button:focus-visible {
+.boton-menu:focus-visible,
+.menu-acciones button:focus-visible {
     outline: 2px solid #1683d8;
     outline-offset: 2px;
 }
 
-.ver-venta-modal .menu-acciones {
+ .menu-acciones {
     position: absolute;
     top: calc(100% + 5px);
     right: 0;
@@ -75,7 +75,7 @@
     animation: verVentaMenuFade .15s ease;
 }
 
-.ver-venta-modal .menu-acciones button {
+.menu-acciones button {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -92,11 +92,12 @@
     touch-action: manipulation;
 }
 
-.ver-venta-modal .menu-acciones button:hover:not(:disabled) {
+
+.menu-acciones button:hover:not(:disabled) {
     background: var(--muted2);
 }
 
-.ver-venta-modal .menu-acciones button:disabled {
+.menu-acciones button:disabled {
     color: #94a3b8;
     cursor: not-allowed;
 }
@@ -293,13 +294,13 @@
         height: 40px;
     }
 
-    .ver-venta-modal .menu-acciones {
+    .menu-acciones {
         right: 0;
         width: min(230px, calc(100vw - 32px));
         max-height: min(50dvh, 300px);
     }
 
-    .ver-venta-modal .menu-acciones button {
+    .menu-acciones button {
         min-height: 44px;
         padding: .75rem .85rem;
         font-size: 14px;
