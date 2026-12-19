@@ -23,6 +23,8 @@ import Paginacion from "../components/Paginacion";
 
 import { usePermisos } from "../context/PermisosContext";
 
+import API, { apiFetch } from "../config/apiClient";
+
 export default function Suplidores({ setToast }) {
 
     const [suplidores, setSuplidores] = useState([]);
@@ -64,52 +66,107 @@ export default function Suplidores({ setToast }) {
 
 
     async function cargarSuplidores() {
+    try {
+        setCargando(true);
 
-        try {
+        const parametros = new URLSearchParams({
+            busqueda,
+            estado,
+            ordenar,
+            pagina: String(pagina),
+            porPagina: String(porPagina)
+        });
 
-            setCargando(true);
-
-            const res = await window.suplidores.cargar({
-                busqueda,
-                estado,
-                ordenar,
-                pagina,
-                porPagina
-            });
-
-            if (!res.ok) {
-
-                setToast({
-                    tipo: "error",
-                    mensaje: res.message
-                });
-
-                return;
+        const response = await apiFetch(
+            `${API}/suplidores/cargar?${parametros.toString()}`,
+            {
+                method: "GET",
+                credentials: "include"
             }
+        );
 
-            setSuplidores(
-                res.data
-            );
+        const data = await response.json();
 
-            console.log(res.data)
-
-            setTotalSuplidores(res.total);
-
-        } catch (error) {
-
-            console.error(error);
-
+        if (!response.ok || !data.ok) {
             setToast({
                 tipo: "error",
-                mensaje: error.message
+                mensaje: data.detail || "No se pudieron cargar los suplidores"
             });
 
-        } finally {
-
-            setCargando(false);
-
+            return;
         }
+
+        setSuplidores(
+            Array.isArray(data.data) ? data.data : []
+        );
+
+        setTotalSuplidores(
+            Number(data.total) || 0
+        );
+
+    } catch (error) {
+        console.error("ERROR CARGANDO SUPLIDORES:", error);
+
+        setToast({
+            tipo: "error",
+            mensaje: error.message || "Error al cargar los suplidores"
+        });
+
+    } finally {
+        setCargando(false);
     }
+}
+async function cargarSuplidores() {
+    try {
+        setCargando(true);
+
+        const parametros = new URLSearchParams({
+            busqueda,
+            estado,
+            ordenar,
+            pagina: String(pagina),
+            porPagina: String(porPagina)
+        });
+
+        const response = await apiFetch(
+            `${API}/suplidores/cargar?${parametros.toString()}`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+            setToast({
+                tipo: "error",
+                mensaje: data.detail || "No se pudieron cargar los suplidores"
+            });
+
+            return;
+        }
+
+        setSuplidores(
+            Array.isArray(data.data) ? data.data : []
+        );
+
+        setTotalSuplidores(
+            Number(data.total) || 0
+        );
+
+    } catch (error) {
+        console.error("ERROR CARGANDO SUPLIDORES:", error);
+
+        setToast({
+            tipo: "error",
+            mensaje: error.message || "Error al cargar los suplidores"
+        });
+
+    } finally {
+        setCargando(false);
+    }
+}
 
     async function cargarSuplidoresTwo() {
 
@@ -529,9 +586,7 @@ export default function Suplidores({ setToast }) {
 
             <div className="sesiones-resumen">
                 <p>Resultados: {totalSuplidores}</p>
-                <button onClick={cargarSuplidoresTwo} type="button" className="btn-actualizar">
-                    Actualizar
-                </button>
+               
             </div>
 
             <div className="tabla-dashboard-wrap tabla-encabezado-fijo">
@@ -603,7 +658,11 @@ export default function Suplidores({ setToast }) {
                         </button>
                     </div>
                 )}
-                <table className="tabla-dashboard">
+                
+
+            <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
+                <table className="tabla-dashboard tabla-dashboard--suplidores tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
+
                     <thead>
                         <tr>
                             <th>#</th>
@@ -709,6 +768,7 @@ export default function Suplidores({ setToast }) {
                         </tr>}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <Paginacion
