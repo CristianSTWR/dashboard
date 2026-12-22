@@ -15,10 +15,11 @@ import {
     Trash2
 } from "lucide-react";
 /* import VerSuplidorModal from "../components/VerSuplidorModal.jsx"
-import RegistrarCompraModal from "../components/RegistrarCompraModal.jsx";
-import RegistrarSuplidorModal from "../components/RegistrarSuplidorModal.jsx";
 import EliminarSuplidorModal from "../components/EliminarSuplidorModal.jsx";
 import EditarSuplidorModal from "../components/EditarSuplidorModal"; */
+
+
+import RegistrarSuplidorModal from "../components/RegistrarSuplidorModal.jsx";
 import Paginacion from "../components/Paginacion";
 
 import { usePermisos } from "../context/PermisosContext";
@@ -692,7 +693,7 @@ export default function Suplidores({ setToast }) {
                                 <th>Correo</th>
                                 <th>Estado</th>
                                 <th>Última compra</th>
-                                <th>Acciones</th>
+                                <th></th>
                             </tr>
                         </thead>
 
@@ -749,7 +750,7 @@ export default function Suplidores({ setToast }) {
                                                 : "Sin compras"}
                                         </td>
 
-                                        <td data-label="Acciones">
+                                        <td data-label="">
                                             <div className="clientes-acciones-wrapper">
                                                 <button
                                                     type="button"
@@ -888,6 +889,17 @@ export default function Suplidores({ setToast }) {
                 total={totalSuplidores}
             />
 
+             <RegistrarSuplidorModal
+                mostrar={mostrarRegistrarSuplidor}
+                mostrarRegistrarSuplidor={mostrarRegistrarSuplidor}
+                setMostrarRegistrarSuplidor={setMostrarRegistrarSuplidor}
+                setLoaderRegistrarSuplidor={setLoaderRegistrarSuplidor}
+                loaderRegistrarSuplidor={loaderRegistrarSuplidor}
+                onSubmit={registrarSuplidor}
+                
+
+            />
+
             {/* 
             <VerSuplidorModal
                 suplidor={suplidorSeleccionado}
@@ -908,16 +920,7 @@ export default function Suplidores({ setToast }) {
                 mostrarRegistrarCompra={mostrarRegistrarCompra}
             />
 
-            <RegistrarSuplidorModal
-                mostrar={mostrarRegistrarSuplidor}
-                mostrarRegistrarSuplidor={mostrarRegistrarSuplidor}
-                setMostrarRegistrarSuplidor={setMostrarRegistrarSuplidor}
-                setLoaderRegistrarSuplidor={setLoaderRegistrarSuplidor}
-                loaderRegistrarSuplidor={loaderRegistrarSuplidor}
-                onSubmit={registrarSuplidor}
-                
-
-            />
+           
 
             <EliminarSuplidorModal
                 mostrar={mostrarEliminarSuplidor}

@@ -41,18 +41,17 @@ export default function Sesiones() {
     }
 
 
-    const cargarSesiones = useCallback(async ({ silencioso = false } = {}) => {
 
+    const cargarSesiones = useCallback(async ({ silencioso = false } = {}) => {
         if (!silencioso) setLoading(true);
 
         try {
-
             const parametros = new URLSearchParams({
+                pagina: String(pagina),
+                por_pagina: String(porPagina),
                 busqueda,
                 estado,
-                ordenar,
-                pagina: String(pagina),
-                porPagina: String(porPagina)
+                ordenar
             });
 
             if (cajaFiltro) {
@@ -77,11 +76,19 @@ export default function Sesiones() {
                 );
             }
 
-            setSesiones(data.data || []);
+            setSesiones(
+                Array.isArray(data.data) ? data.data : []
+            );
+
             setTotalSesiones(Number(data.total) || 0);
 
-        } catch (error) {
+            const paginaRespuesta = Number(data.pagina);
 
+            if (Number.isInteger(paginaRespuesta) && paginaRespuesta > 0) {
+                setPagina(paginaRespuesta);
+            }
+
+        } catch (error) {
             console.error("ERROR CARGANDO SESIONES:", error);
 
             if (!silencioso) {
@@ -90,9 +97,7 @@ export default function Sesiones() {
             }
 
         } finally {
-
             if (!silencioso) setLoading(false);
-
         }
 
     }, [
@@ -103,6 +108,7 @@ export default function Sesiones() {
         pagina,
         porPagina
     ]);
+
 
     useEffect(() => {
         cargarSesiones();

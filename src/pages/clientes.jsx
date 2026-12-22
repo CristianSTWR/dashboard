@@ -1,13 +1,13 @@
 import "../styles/clientes.css";
 import VerClienteModal from "../components/VerClienteModal";
-
+import EliminarClienteModal from "../components/EliminarClienteModal";
 import EditarClienteModal from "../components/EditarClienteModal";
 import RegistrarClienteModal from "../components/RegistrarClienteModal";
 /* 
 import RegistrarClienteModal from "../components/RegistrarClienteModal"; 
 
 import VerCliente from "../components/VerCliente";
-import EliminarClienteModal from "../components/EliminarClienteModal";
+
 */
 import {
     Search,
@@ -262,7 +262,11 @@ export default function Clientes({ setEmpresaCache }) {
 
             setMostrarRegistrarClientes(false);
 
-            cargarClientes?.();
+            if (res.data) {
+                setClientes(prev => [res.data, ...prev].slice(0, porPagina));
+                setTotal(prev => prev + 1);
+                setTotalClientes(prev => prev + 1);
+            }
 
         } catch (error) {
             console.error("ERROR REGISTRANDO CLIENTE:", error);
@@ -484,83 +488,73 @@ export default function Clientes({ setEmpresaCache }) {
     }
 
     async function eliminarClienteConfirmar({ cliente, contraseña }) {
-
-
         try {
+            if (loaderEliminarCliente) return;
 
             setLoaderEliminarCliente(true);
 
             if (!cliente?.id) {
-                setToast({
-                    msg: "Error: No se ha seleccionado un cliente válido",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-                return
+                throw new Error("No se ha seleccionado un cliente válido");
             }
-
 
             if (!contraseña?.trim()) {
-                setToast({
-                    msg: "Por favor, ingresa tu contraseña para confirmar",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-                return
+                throw new Error("Por favor, ingresa tu contraseña para confirmar");
             }
 
-            const res = await window.clientes.eliminar(
+            const response = await apiFetch(
+                `${API}/clientes/${cliente.id}`,
                 {
-                    cliente_id: cliente.id,
-                    contraseña: contraseña.trim(),
-                    version: cliente.version
+                    method: "DELETE",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        contraseña: contraseña.trim()
+                    })
                 }
             );
 
-            if (!res.ok) {
-                setToast({
-                    msg: res.message || "Error al eliminar el cliente",
-                    type: "error",
-                    visible: true
-                });
+            const res = await response.json();
 
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
+            if (!response.ok) {
+                const mensaje = Array.isArray(res.detail)
+                    ? res.detail.map(error => error.msg).join(", ")
+                    : res.detail || "No se pudo eliminar el cliente";
 
-                return
+                throw new Error(mensaje);
             }
 
-            /* toast.success(res.message); */
-
-
-
+            if (!res.ok) {
+                throw new Error(
+                    res.message || "No se pudo eliminar el cliente"
+                );
+            }
 
             setToast({
-                msg: res.message,
+                msg: res.message || "Cliente eliminado correctamente",
                 type: "success",
                 visible: true
             });
+
             setTimeout(() => {
                 setToast(t => ({ ...t, visible: false }));
             }, 4000);
 
             setMostrarEliminarCliente(false);
-            setMostrarEliminarCliente(false)
-            setLoaderEliminarCliente(false);
+
+            setClientes(prev =>
+                prev.filter(item => item.id !== cliente.id)
+            );
+
+            setTotal(prev => Math.max(0, prev - 1));
+            setTotalClientes(prev => Math.max(0, prev - 1));
 
         } catch (error) {
+            console.error("ERROR ELIMINANDO CLIENTE:", error);
 
             setToast({
-                msg: res.message || "Error al eliminar la caja",
+                msg: error.message || "Ocurrió un error al eliminar el cliente",
                 type: "error",
                 visible: true
             });
@@ -570,12 +564,9 @@ export default function Clientes({ setEmpresaCache }) {
             }, 4000);
 
         } finally {
-
             setLoaderEliminarCliente(false);
-
         }
-
-    };
+    }
 
     return (
         <div className="pagina-web">
@@ -972,22 +963,22 @@ export default function Clientes({ setEmpresaCache }) {
                 onSubmit={registrarCliente}
             />
 
+            <EliminarClienteModal
+                mostrar={mostrarEliminarCliente}
+                cliente={mostrarEliminarCliente}
+                onClose={() => setMostrarEliminarCliente(false)}
+                onSubmit={eliminarClienteConfirmar}
+                permisos={permisos}
+                loader={loaderEliminarCliente}
 
+            />
 
 
             {/* 
 
       
 
-      <EliminarClienteModal
-        mostrar={mostrarEliminarCliente}
-        cliente={mostrarEliminarCliente}
-        onClose={() => setMostrarEliminarCliente(false)}
-        onSubmit={eliminarClienteConfirmar}
-        permisos={permisos}
-        loader={loaderEliminarCliente}
-
-      /> */}
+      */}
 
             <Toast
                 visible={toast.visible}
