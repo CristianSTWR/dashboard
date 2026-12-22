@@ -230,6 +230,16 @@ body {
     overflow: hidden;
 }
 
+.blur-encabezado h2{
+    padding: 0;
+    margin: 0;
+}
+
+.blur-encabezado p{
+    padding: 0;
+    margin: 0;
+}
+
 /* CONTENEDOR DEL MODAL */
 
 .blur-contenedor {
