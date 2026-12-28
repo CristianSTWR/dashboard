@@ -1,0 +1,306 @@
+.autocomplete-productos {
+    margin-top: -1px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-bottom-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 2px 4px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.autocomplete-lista {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.autocomplete-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background .15s ease;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-item:hover {
+    background: #f8fafc;
+}
+
+.autocomplete-item strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.autocomplete-item span {
+    font-size: 14px;
+    color: #111827;
+}
+
+.autocomplete-lista::-webkit-scrollbar {
+    width: 8px;
+}
+
+.autocomplete-lista::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.autocomplete-lista::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+
+.autocomplete-lista::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+
+.compra-tabla-contenedor {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-top: 12px;
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.compra-tabla {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+.compra-tabla thead th {
+    background: var(--fondo-secundario, #f8fafc);
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--borde, #e2e8f0);
+}
+
+.compra-tabla tbody td {
+    padding: 14px;
+    border-bottom: 1px solid var(--borde, #e2e8f0);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.compra-tabla tbody tr {
+    transition: background 0.15s ease;
+}
+
+.compra-tabla tbody tr:hover {
+    background: var(--fondo-hover, #f8fafc);
+}
+
+.compra-tabla-producto {
+    font-weight: 700;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.compra-tabla-total {
+    font-weight: 600;
+}
+
+.compra-tabla tfoot td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--borde, #e2e8f0);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.compra-tabla-total-label {
+    text-align: right;
+}
+
+.compra-tabla-total-general {
+    text-align: left;
+    color: var(--texto);
+}
+
+.compra-tabla-vacia {
+    text-align: center;
+    padding: 25px !important;
+    color: var(--texto-secundario, #64748b);
+}
+
+.compra-tabla-eliminar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    padding: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.compra-tabla-eliminar:hover {
+    background: var(--fondo-hover, #f1f5f9);
+}
+
+.compra-tabla-eliminar svg {
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .compra-tabla {
+        font-size: 11px;
+        min-width: 700px;
+    }
+
+    .compra-tabla thead th,
+    .compra-tabla tbody td,
+    .compra-tabla tfoot td {
+        padding: 10px;
+    }
+
+    .compra-tabla-producto {
+        max-width: 160px;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .compra-tabla.tabla-dashboard--movil-cards tbody tr:not(.tabla-fila-estado) {
+        display: block !important;
+        position: relative;
+        padding: 14px !important;
+        margin-bottom: 12px;
+        border: 1px solid var(--borde, #e2e8f0);
+        border-radius: 12px;
+        background: var(--fondo, #fff);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .compra-tabla tbody td {
+        display: flex !important;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center !important;
+        gap: 4px;
+        width: 50%;
+        box-sizing: border-box;
+        padding: 8px 0 !important;
+        border: none !important;
+        text-align: left !important;
+        font-size: 13px;
+    }
+
+    .compra-tabla tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--texto-secundario, #64748b);
+    }
+
+    .compra-tabla tbody td[data-label="Código"] {
+        width: 100%;
+        padding-right: 35px !important;
+    }
+
+    .compra-tabla tbody td[data-label="Producto"] {
+        width: 100%;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .compra-tabla tbody td[data-label="Cantidad"],
+    .compra-tabla tbody td[data-label="Costo"],
+    .compra-tabla tbody td[data-label="Precio venta"],
+    .compra-tabla tbody td[data-label="Total"] {
+        display: inline-flex !important;
+        vertical-align: top;
+        width: 49%;
+    }
+
+    .compra-tabla tbody td[data-label="Total"] {
+        font-weight: 700;
+    }
+
+    .compra-tabla tbody td[data-label="Acción"] {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: auto !important;
+        padding: 0 !important;
+    }
+
+    .compra-tabla tbody td[data-label="Acción"]::before {
+        display: none;
+    }
+
+    .compra-tabla-eliminar {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 8px;
+        background: var(--fondo-secundario, #f8fafc);
+    }
+
+    .compra-tabla tfoot tr {
+        display: flex !important;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 4px;
+    }
+
+    .compra-tabla tfoot td {
+        display: block !important;
+        width: auto !important;
+        padding: 0 !important;
+        border: none !important;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .compra-tabla-contenedor {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .compra-tabla {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100%;
+        table-layout: fixed;
+    }
+
+    .compra-tabla tbody {
+        width: 100%;
+    }
+
+    .compra-tabla tbody tr:not(.tabla-fila-estado) {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .compra-tabla tbody td {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}

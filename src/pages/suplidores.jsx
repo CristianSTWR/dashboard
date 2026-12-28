@@ -15,6 +15,7 @@ import {
     Trash2
 } from "lucide-react";
 import VerSuplidorModal from "../components/VerSuplidorModal.jsx"
+import RegistrarCompraModal from "../components/RegistrarCompraModal.jsx";
 /* 
 import EliminarSuplidorModal from "../components/EliminarSuplidorModal.jsx";
 import EditarSuplidorModal from "../components/EditarSuplidorModal"; */
@@ -513,26 +514,26 @@ export default function Suplidores({ setToast }) {
         }
     }
 
-    const renderMenuAccionesSuplidor = (cliente) => (
+    const renderMenuAccionesSuplidor = (suplidor) => (
         <div className="inventario-menu-acciones" ref={menuSuplidorRef}>
-            <button onClick={() => verDetallesSuplidor(cliente)}>
+            <button onClick={() => verDetallesSuplidor(suplidor)}>
                 <Eye size={17} />
                 Ver suplidor
             </button>
 
-            <button onClick={() => editarCliente(cliente)}>
+            <button onClick={() => RegistrarCompraSuplidor(suplidor)}>
                 <Plus size={17} />
                 Registrar compra
             </button>
 
-            <button onClick={() => editarCliente(cliente)}>
+            <button onClick={() => editarSuplidor(suplidor)}>
                 <Pencil size={17} />
                 Editar suplidor
             </button>
 
             <button
                 className="inventario-accion-eliminar"
-                onClick={() => eliminarCliente(cliente)}
+                onClick={() => eliminarSuplidor(suplidor)}
             >
                 <Trash2 size={17} />
                 Eliminar suplidor
@@ -890,6 +891,16 @@ export default function Suplidores({ setToast }) {
                 mostrarVerSuplidor={mostrarVerSuplidor}
                 setSuplidorSeleccionado={setSuplidorSeleccionado}
 
+            />
+
+            <RegistrarCompraModal
+                mostrar={mostrarRegistrarCompra}
+                suplidor={suplidorSeleccionado}
+                suplidores={suplidores}
+                setToast={setToast}
+                permisos={permisos}
+                setMostrarRegistrarCompra={setMostrarRegistrarCompra}
+                mostrarRegistrarCompra={mostrarRegistrarCompra}
             />
 
             {/* 
