@@ -622,9 +622,9 @@ export default function RegistrarCompraModal({
                                                 onClick={() => {
                                                     setProductoSeleccionado(producto);
                                                     setBusqueda(producto.nombre);
-                                                    setCosto(String(producto.costo_unitario || 0));
-                                                    setPrecioVenta(String(producto.precio_venta || 0));
-                                                    setMargen(String(producto.margen || 0));
+                                                    setCosto(String(producto.costo_unitario || ""));
+                                                    setPrecioVenta(String(producto.precio_venta || ""));
+                                                    setMargen(String(producto.margen || ""));
                                                     setMostrarProductos(false);
                                                 }}
                                             >
