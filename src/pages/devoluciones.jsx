@@ -505,7 +505,7 @@ useEffect(() => {
 
             </div>
 
-            <div className="tabla-dashboard-wrap tabla-encabezado-fijo">
+            <div className="tabla-dashboard-wrap tabla-dashboard-wrap--movil-cards">
 
                 <table className="tabla-dashboard tabla-dashboard--ventas tabla-dashboard--movil-cards" style={{ cursor: "pointer" }}>
     <thead>
