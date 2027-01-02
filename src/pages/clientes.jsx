@@ -537,10 +537,6 @@ export default function Clientes({ setEmpresaCache }) {
                 visible: true
             });
 
-            setTimeout(() => {
-                setToast(t => ({ ...t, visible: false }));
-            }, 4000);
-
             setMostrarEliminarCliente(false);
 
             setClientes(prev =>

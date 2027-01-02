@@ -401,82 +401,86 @@ export default function Suplidores() {
 
     }
 
-    async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
-        try {
-            setLoaderEliminarSuplidor(true);
+    
+async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
+    try {
+        if (loaderEliminarSuplidor) return;
 
-            if (!suplidor?.id) {
-                setToast({
-                    msg: "Error: No se ha seleccionado un suplidor válido",
-                    type: "error",
-                    visible: true
-                });
+        setLoaderEliminarSuplidor(true);
 
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-                return;
-            }
-
-            if (!contraseña?.trim()) {
-                setToast({
-                    msg: "Por favor, ingresa tu contraseña para confirmar",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-                return;
-            }
-
-            const res = await window.suplidores.eliminar({
-                suplidor_id: suplidor.id,
-                contraseña: contraseña.trim(),
-                version: suplidor.version
-            });
-
-            if (!res.ok) {
-                setToast({
-                    msg: res.message || "Error al eliminar el suplidor",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast(t => ({ ...t, visible: false }));
-                }, 4000);
-
-                return;
-            }
-
-            setToast({
-                msg: res.message,
-                type: "success",
-                visible: true
-            });
-            setTimeout(() => {
-                setToast(t => ({ ...t, visible: false }));
-            }, 4000);
-
-            setMostrarEliminarSuplidor(false);
-            setLoaderEliminarSuplidor(false);
-            cargarSuplidoresTwo();
-        } catch (error) {
-            setToast({
-                msg: error.message || "Error al eliminar el suplidor",
-                type: "error",
-                visible: true
-            });
-
-            setTimeout(() => {
-                setToast(t => ({ ...t, visible: false }));
-            }, 4000);
-        } finally {
-            setLoaderEliminarSuplidor(false);
+        if (!suplidor?.id) {
+            throw new Error("No se ha seleccionado un suplidor válido");
         }
+
+        if (!contraseña?.trim()) {
+            throw new Error("Por favor, ingresa tu contraseña para confirmar");
+        }
+
+        const response = await apiFetch(
+            `${API}/suplidores/${suplidor.id}`,
+            {
+                method: "DELETE",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    contraseña: contraseña.trim()
+                })
+            }
+        );
+
+        const res = await response.json();
+
+        if (!response.ok) {
+            const mensaje = Array.isArray(res.detail)
+                ? res.detail.map(error => error.msg).join(", ")
+                : res.detail || "No se pudo eliminar el suplidor";
+
+            throw new Error(mensaje);
+        }
+
+        if (!res.ok) {
+            throw new Error(
+                res.message || "No se pudo eliminar el suplidor"
+            );
+        }
+
+        setToast({
+            msg: res.message || "Suplidor eliminado correctamente",
+            type: "success",
+            visible: true
+        });
+
+        setMostrarEliminarSuplidor(false);
+
+        setSuplidores(prev =>
+            prev.filter(item => item.id !== suplidor.id)
+        );
+
+        setTotal(prev => Math.max(0, prev - 1));
+
+    } catch (error) {
+        console.error("ERROR ELIMINANDO SUPLIDOR:", error);
+
+        setToast({
+            msg: error.message || "Ocurrió un error al eliminar el suplidor",
+            type: "error",
+            visible: true
+        });
+
+        setTimeout(() => {
+            setToast(t => ({
+                ...t,
+                visible: false
+            }));
+        }, 4000);
+
+    } finally {
+        setLoaderEliminarSuplidor(false);
     }
+}
+
 
     /* Editar suplidor */
 
