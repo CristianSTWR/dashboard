@@ -567,7 +567,7 @@ useEffect(() => {
                         </td>
 
                         <td data-label="Total">
-                            ${formatoMoneda(devolucion.total)}
+                            {formatoMoneda(devolucion.total)}
                         </td>
 
                         <td data-label="Fecha">
