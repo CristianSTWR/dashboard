@@ -7,7 +7,7 @@ import Dashboard from "./pages/dashboard";
 import Inventario from "./pages/inventario";
 import Sesiones from "./pages/sesiones";
 import Clientes from "./pages/clientes";
-
+import Devoluciones from "./pages/devoluciones";
 import Suplidores from "./pages/suplidores";
 import Ventas from "./pages/ventas";
 import useSesion from "./hooks/useSesion";
@@ -57,6 +57,7 @@ function App() {
                         <Route path="/sesiones" element={<Sesiones />} />
                         <Route path="/suplidores" element={<Suplidores />} />
                         <Route path="/clientes" element={<Clientes />} />
+                        <Route path="/devoluciones" element={<Devoluciones />} />
                         <Route path="/ventas" element={<Ventas />} />
                     </Route>
                 </Route>
