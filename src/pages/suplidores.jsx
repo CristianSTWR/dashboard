@@ -14,10 +14,15 @@ import {
     Pencil,
     Trash2
 } from "lucide-react";
+
 import VerSuplidorModal from "../components/VerSuplidorModal.jsx"
 import RegistrarCompraModal from "../components/RegistrarCompraModal.jsx";
-/* 
 import EliminarSuplidorModal from "../components/EliminarSuplidorModal.jsx";
+
+import useToast from "../hooks/useToast";
+import Toast from "../components/Toast"
+/* 
+
 import EditarSuplidorModal from "../components/EditarSuplidorModal"; */
 
 
@@ -28,7 +33,7 @@ import { usePermisos } from "../context/PermisosContext";
 
 import API, { apiFetch } from "../config/apiClient";
 
-export default function Suplidores({ setToast }) {
+export default function Suplidores() {
 
     const [suplidores, setSuplidores] = useState([]);
 
@@ -70,6 +75,7 @@ export default function Suplidores({ setToast }) {
     const puedeEliminarSuplidores = permisos.includes("suplidores.eliminar")
     const puedeEditarSuplidores = permisos.includes("suplidores.editar")
 
+    const [toast, setToast] = useToast();
 
 
     async function cargarSuplidores() {
@@ -865,6 +871,12 @@ export default function Suplidores({ setToast }) {
                 </div>
             </div>
 
+            <Toast
+                visible={toast.visible}
+                type={toast.type}
+                msg={toast.msg}
+            />
+
             <Paginacion
                 pagina={pagina}
                 setPagina={setPagina}
@@ -903,6 +915,17 @@ export default function Suplidores({ setToast }) {
                 mostrarRegistrarCompra={mostrarRegistrarCompra}
             />
 
+            <EliminarSuplidorModal
+                mostrar={mostrarEliminarSuplidor}
+                suplidor={mostrarEliminarSuplidor}
+                onClose={() => setMostrarEliminarSuplidor(false)}
+                onSubmit={eliminarSuplidorConfirmar}
+                permisos={permisos}
+                loader={loaderEliminarSuplidor}
+                setToast={setToast}
+
+            />
+
             {/* 
             
 
@@ -918,15 +941,7 @@ export default function Suplidores({ setToast }) {
 
            
 
-            <EliminarSuplidorModal
-                mostrar={mostrarEliminarSuplidor}
-                suplidor={mostrarEliminarSuplidor}
-                onClose={() => setMostrarEliminarSuplidor(false)}
-                onSubmit={eliminarSuplidorConfirmar}
-                permisos={permisos}
-                loader={loaderEliminarSuplidor}
-
-            />
+            
 
             <EditarSuplidorModal
                 mostrar={mostrarEditarSuplidor}

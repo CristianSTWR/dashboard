@@ -78,7 +78,6 @@ export default function RegistrarCompraModal({
         mostrar,
         () => setMostrarRegistrarCompra(false),
         contenidoRef
-
     );
     useEffect(() => {
 
@@ -208,75 +207,79 @@ export default function RegistrarCompraModal({
             0
         );
 
+
     async function registrarCompra() {
-
         try {
-
             if (!suplidorId) {
-
                 setToast({
                     msg: "Seleccione un suplidor",
                     type: "error",
                     visible: true
                 });
-
                 return;
             }
 
             if (!detalleCompra.length) {
-
                 setToast({
                     msg: "Debe agregar al menos un producto",
                     type: "error",
                     visible: true
                 });
-
                 return;
             }
 
-            const suplidorSeleccionado =
-                suplidores.find(
-                    s => s.id === suplidorId
-                );
+            const suplidorSeleccionado = suplidores.find(
+                s => s.id === suplidorId
+            );
 
-            const subtotal =
-                detalleCompra.reduce(
-                    (acc, item) =>
-                        acc + item.subtotal,
-                    0
-                );
-
-            const res =
-                await window.suplidores.compraRegistrar({
-
-                    suplidor_id:
-                        suplidorId,
-
-                    nombre_suplidor:
-                        suplidorSeleccionado?.nombre,
-
-                    factura: factura || null,
-
-                    subtotal,
-
-                    total:
-                        subtotal,
-
-                    detalles: detalleCompra
-
-                });
-
-            if (!res.ok) {
-
+            if (!suplidorSeleccionado) {
                 setToast({
-                    msg:
-                        res.message ||
-                        "No se pudo registrar la compra",
+                    msg: "El suplidor seleccionado no existe",
                     type: "error",
                     visible: true
                 });
-
                 return;
+            }
+
+            const subtotal = detalleCompra.reduce(
+                (acc, item) => acc + Number(item.subtotal || 0),
+                0
+            );
+
+            const compra = {
+                suplidor_id: suplidorId,
+                nombre_suplidor: suplidorSeleccionado.nombre,
+                factura: factura || null,
+                subtotal,
+                total: subtotal,
+                detalles: detalleCompra.map(item => ({
+                    producto_id: item.producto_id,
+                    cantidad: Number(item.cantidad),
+                    costo: Number(item.costo),
+                    precio_venta: Number(item.precio_venta),
+                    margen: item.margen !== null && item.margen !== undefined
+                        ? Number(item.margen)
+                        : null,
+                    subtotal: Number(item.subtotal)
+                }))
+            };
+
+            const response = await apiFetch(`${API}/compras`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(compra)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(
+                    data.detail ||
+                    data.message ||
+                    "No se pudo registrar la compra"
+                );
             }
 
             setToast({
@@ -295,18 +298,16 @@ export default function RegistrarCompraModal({
             setMostrarRegistrarCompra(false);
 
         } catch (error) {
-
-            console.error(error);
+            console.error("ERROR REGISTRANDO COMPRA:", error);
 
             setToast({
-                msg: error.message,
+                msg: error.message || "Error al registrar la compra",
                 type: "error",
                 visible: true
             });
-
         }
-
     }
+
 
 
     const precioCalculado = useMemo(() => {
