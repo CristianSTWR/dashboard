@@ -469,12 +469,6 @@ async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
             visible: true
         });
 
-        setTimeout(() => {
-            setToast(t => ({
-                ...t,
-                visible: false
-            }));
-        }, 4000);
 
     } finally {
         setLoaderEliminarSuplidor(false);
