@@ -402,6 +402,7 @@ export default function Suplidores() {
     }
 
     
+
 async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
     try {
         if (loaderEliminarSuplidor) return;
@@ -454,11 +455,7 @@ async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
 
         setMostrarEliminarSuplidor(false);
 
-        setSuplidores(prev =>
-            prev.filter(item => item.id !== suplidor.id)
-        );
-
-        setTotal(prev => Math.max(0, prev - 1));
+        await cargarSuplidoresTwo();
 
     } catch (error) {
         console.error("ERROR ELIMINANDO SUPLIDOR:", error);
@@ -469,11 +466,18 @@ async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
             visible: true
         });
 
+        setTimeout(() => {
+            setToast(t => ({
+                ...t,
+                visible: false
+            }));
+        }, 4000);
 
     } finally {
         setLoaderEliminarSuplidor(false);
     }
 }
+
 
 
     /* Editar suplidor */
