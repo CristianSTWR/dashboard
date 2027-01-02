@@ -33,11 +33,13 @@ import Paginacion from "../components/Paginacion";
 import { usePermisos } from "../context/PermisosContext";
 
 import API, { apiFetch } from "../config/apiClient";
+import { useEmpresaCompartida } from "../components/EmpresaContext";
 
 export default function Suplidores() {
 
     const [suplidores, setSuplidores] = useState([]);
 
+    const { empresa } = useEmpresaCompartida();
     const { permisos } = usePermisos();
 
     const firstLoad = useRef(true);
@@ -986,6 +988,7 @@ async function eliminarSuplidorConfirmar({ suplidor, contraseña }) {
                 suplidores={suplidores}
                 setToast={setToast}
                 permisos={permisos}
+                empresaCache={empresa}
                 setMostrarRegistrarCompra={setMostrarRegistrarCompra}
                 mostrarRegistrarCompra={mostrarRegistrarCompra}
                 
