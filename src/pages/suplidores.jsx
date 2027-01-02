@@ -324,62 +324,91 @@ export default function Suplidores() {
 
     const [loaderRegistrarSuplidor, setLoaderRegistrarSuplidor] = useState(false);
 
+   
     async function registrarSuplidor(data) {
         try {
+            console.log("Registrar suplidor con datos:", data);
             if (loaderRegistrarSuplidor) return;
 
             setLoaderRegistrarSuplidor(true);
 
-            const res = await window.suplidores.registrar({
-                nombre: data.nombre,
-                documento: data.documento,
-                contacto: data.contacto,
-                telefono: data.telefono,
-                correo: data.correo,
-                direccion: data.direccion
-            });
-
-            if (!res) {
-                alert("No se recibió respuesta del servidor.");
-                return;
+            if (!data?.nombre?.trim()) {
+                throw new Error("El nombre del suplidor es obligatorio");
             }
 
-            console.log(res)
+            const suplidor = {
+                nombre: data.nombre.trim(),
+                rnc: data.documento || null,
+                contacto: data.contacto || null,
+                telefono: data.telefono || null,
+                correo: data.correo || null,
+                direccion: data.direccion || null
+            };
+
+            const response = await apiFetch(
+                `${API}/suplidores`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(suplidor)
+                }
+            );
+
+            const res = await response.json();
+
+            if (!response.ok) {
+                const mensaje = Array.isArray(res.detail)
+                    ? res.detail.map(error => error.msg).join(", ")
+                    : res.detail || "No se pudo registrar el suplidor";
+
+                throw new Error(mensaje);
+            }
 
             if (!res.ok) {
-
-                setToast({
-                    msg: res.message || "No se pudo registrar el suplidor",
-                    type: "error",
-                    visible: true
-                });
-
-                setTimeout(() => {
-                    setToast((t) => ({ ...t, visible: false }));
-                }, 4000);
-                return;
+                throw new Error(
+                    res.message || "No se pudo registrar el suplidor"
+                );
             }
 
             setToast({
-                msg: `Suplidor registrado con éxito`,
+                msg: res.message || "Suplidor registrado con éxito",
                 type: "success",
                 visible: true
             });
 
-            setTimeout(() => {
-                setToast((t) => ({ ...t, visible: false }));
-            }, 4000);
 
             setMostrarRegistrarSuplidor(false);
-            cargarSuplidoresTwo()
+            if (res.data) {
+                setSuplidores(prev => [
+                    res.data,
+                    ...prev
+                ]);
+            }
 
         } catch (error) {
-            console.error(error);
-            alert("Ocurrió un error al registrar el suplidor.");
+            console.error("ERROR REGISTRANDO SUPLIDOR:", error);
+
+            setToast({
+                msg: error.message || "Ocurrió un error al registrar el suplidor",
+                type: "error",
+                visible: true
+            });
+
+            setTimeout(() => {
+                setToast(t => ({
+                    ...t,
+                    visible: false
+                }));
+            }, 4000);
+
         } finally {
             setLoaderRegistrarSuplidor(false);
         }
     }
+
 
 
     /*  */

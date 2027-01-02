@@ -68,7 +68,9 @@ export default function RegistrarSuplidorModal({
     };
 
     const handleSubmit = async (e) => {
+    
         e?.preventDefault();
+        console.log("Formulario enviado con datos:", form);
     
         if (!formularioValido) return;
     
@@ -113,6 +115,7 @@ export default function RegistrarSuplidorModal({
 
                 <div className="cuerpo contenido-scroll">
                     <form onSubmit={handleSubmit}
+                    id="formulario-registrar-suplidor"
                         style={{
                             paddingLeft: "0.5rem",
                             paddingRight: "0.5rem",
@@ -364,6 +367,8 @@ export default function RegistrarSuplidorModal({
 
                             <button
                                 className="boton-general"
+                                type="submit"
+                                form="formulario-registrar-suplidor"
                                
                                 style={{
                                     backgroundColor: formularioValido ? "var(--card)" : "#bfc3c7",
