@@ -20,6 +20,7 @@ export default function RegistrarCompraModal({
     mostrarRegistrarCompra,
     setMostrarVerSuplidor,
     setToast,
+    onClose,
     cajasConfig
 }) {
 
@@ -75,10 +76,11 @@ export default function RegistrarCompraModal({
     useBloqueoModal(mostrar);
 
     const cerrarModal = useModalDismiss(
-        mostrar,
-        () => setMostrarRegistrarCompra(false),
-        contenidoRef
-    );
+            mostrar && !!suplidor,
+            onClose,
+            contenidoRef
+        );
+
     useEffect(() => {
 
         if (!mostrar) return;

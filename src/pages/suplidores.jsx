@@ -19,11 +19,12 @@ import VerSuplidorModal from "../components/VerSuplidorModal.jsx"
 import RegistrarCompraModal from "../components/RegistrarCompraModal.jsx";
 import EliminarSuplidorModal from "../components/EliminarSuplidorModal.jsx";
 
+import EditarSuplidorModal from "../components/EditarSuplidorModal";
+
 import useToast from "../hooks/useToast";
 import Toast from "../components/Toast"
 /* 
-
-import EditarSuplidorModal from "../components/EditarSuplidorModal"; */
+ */
 
 
 import RegistrarSuplidorModal from "../components/RegistrarSuplidorModal.jsx";
@@ -187,31 +188,41 @@ export default function Suplidores() {
 
             SetLoadingTwo(true);
 
-            const res = await window.suplidores.cargar({
+             const parametros = new URLSearchParams({
                 busqueda,
                 estado,
                 ordenar,
-                pagina,
-                porPagina
+                pagina: String(pagina),
+                porPagina: String(porPagina)
             });
 
-            if (!res.ok) {
+            const response = await apiFetch(
+                `${API}/suplidores/cargar?${parametros.toString()}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
 
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
                 setToast({
                     tipo: "error",
-                    mensaje: res.message
+                    mensaje: data.detail || "No se pudieron cargar los suplidores"
                 });
 
                 return;
             }
 
             setSuplidores(
-                res.data
+                Array.isArray(data.data) ? data.data : []
             );
 
-            console.log(res.data)
+            setTotalSuplidores(
+                Number(data.total) || 0
+            );
 
-            setTotalSuplidores(res.total);
 
         } catch (error) {
 
@@ -477,48 +488,81 @@ export default function Suplidores() {
 
     }
 
-    /* Guardar editar cliente */
+    /* Guardar editar suplidor */
 
 
+    
     async function guardarEditarSuplidor(data) {
-        if (!mostrarEditarSuplidor) return;
+        try {
+            if (!mostrarEditarSuplidor) return;
 
-        const res = await window.suplidores.actualizar({
-            id: data.id,
-            nombre: data.nombre,
-            rnc: data.documento,
-            contacto: data.contacto,
-            telefono: data.telefono,
-            correo: data.correo,
-            direccion: data.direccion
-        });
+            if (!data?.id) {
+                throw new Error("No se indicó el suplidor");
+            }
 
-        console.log(data)
+            if (!data.nombre?.trim()) {
+                throw new Error("El nombre del suplidor es obligatorio");
+            }
 
-        if (res.ok) {
+            const suplidor = {
+                nombre: data.nombre.trim(),
+                rnc: data.documento || null,
+                contacto: data.contacto || null,
+                telefono: data.telefono || null,
+                correo: data.correo || null,
+                direccion: data.direccion || null
+            };
+
+            const response = await apiFetch(
+                `${API}/suplidores/${data.id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(suplidor)
+                }
+            );
+
+            const resultado = await response.json();
+
+            if (!response.ok || !resultado.ok) {
+                throw new Error(
+                    resultado.detail ||
+                    resultado.message ||
+                    "No se pudo actualizar el suplidor"
+                );
+            }
+
             setToast({
-                msg: `Suplidor actualizado con éxito`,
+                msg: "Suplidor actualizado con éxito",
                 type: "success",
                 visible: true
             });
 
-            setTimeout(() => {
-                setToast((t) => ({ ...t, visible: false }));
-            }, 4000);
 
-            setMostrarEditarSuplidor(false)
-            cargarSuplidoresTwo()
-        } else {
+            setMostrarEditarSuplidor(false);
+
+            await cargarSuplidoresTwo();
+
+        } catch (error) {
+            console.error("ERROR ACTUALIZANDO SUPLIDOR:", error);
+
             setToast({
-                msg: res.message || "No se pudo actualizar el suplidor",
+                msg: error.message || "Error al actualizar el suplidor",
                 type: "error",
                 visible: true
             });
+
             setTimeout(() => {
-                setToast((t) => ({ ...t, visible: false }));
+                setToast(t => ({
+                    ...t,
+                    visible: false
+                }));
             }, 4000);
         }
     }
+
 
     const renderMenuAccionesSuplidor = (suplidor) => (
         <div className="inventario-menu-acciones" ref={menuSuplidorRef}>
@@ -913,6 +957,8 @@ export default function Suplidores() {
                 permisos={permisos}
                 setMostrarRegistrarCompra={setMostrarRegistrarCompra}
                 mostrarRegistrarCompra={mostrarRegistrarCompra}
+                
+                onClose={() => setMostrarRegistrarCompra(false)}
             />
 
             <EliminarSuplidorModal
@@ -926,30 +972,13 @@ export default function Suplidores() {
 
             />
 
-            {/* 
-            
-
-            <RegistrarCompraModal
-                mostrar={mostrarRegistrarCompra}
-                suplidor={suplidorSeleccionado}
-                suplidores={suplidores}
-                setToast={setToast}
-                permisos={permisos}
-                setMostrarRegistrarCompra={setMostrarRegistrarCompra}
-                mostrarRegistrarCompra={mostrarRegistrarCompra}
-            />
-
-           
-
-            
-
-            <EditarSuplidorModal
+           <EditarSuplidorModal
                 mostrar={mostrarEditarSuplidor}
                 suplidor={mostrarEditarSuplidor}
                 onClose={() => setMostrarEditarSuplidor(false)}
                 permisos={permisos}
                 onSubmit={guardarEditarSuplidor}
-            /> */}
+            /> 
 
         </div>
     )
